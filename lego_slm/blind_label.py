@@ -1,0 +1,111 @@
+"""双标：用 27B 对冻结集独立标注，与主标注算一致率和 Cohen's Kappa。
+
+第二标注者只看到任务文本和标注规范，不看到主标注标签/理由，
+避免锚定效应。结果写入 frozen_blind.json，含逐条对照与一致性统计。
+
+运行：python -m lego_slm.blind_label
+"""
+
+import json
+import re
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+FROZEN = ROOT / "frozen_test.json"
+OUT = ROOT / "frozen_blind.json"
+ENDPOINT = "http://127.0.0.1:11434/api/generate"
+MODEL = "qwen3.5:27b"
+
+SYSTEM = """你是标注员。请按下面的规范，把每个任务判为 1（单块）或 3（组合），只输出数字。
+
+规范：
+- 标签 1：只涉及一个技能域，一个单体小模型可独立完成。
+- 标签 3：涉及多个技能域，或含 2 个以上步骤/编排动作，需要多块协同。
+- 核心：只看任务要求的技能组合，不看文本长度。长句也可能是日常，短句也可能是复杂。
+- 技能域：code(代码/函数/脚本/实现/表格)、verify(校验/审核/检查/核对/边界/验证)、
+  retrieve(检索/资料/搜索/查询/调研)、plan(设计/流程/步骤/拆解/分配/规划/方案/清单/安排)、
+  general(提醒/改写/文案/润色/翻译/总结/问答/写作)。
+- 步骤词：先、再、然后、最后、接着、之后、首先、其次、随后。
+- 编排动作：拆解、分配、梳理、制定、跟踪、安排、规划、设计、检查、校验、审核、检索、总结、验证、实现、优化。
+- 重要：单词命中不构成组合。若任务只有一个专门域且仅由一个非动作词命中、无 2+ 步骤或 2+ 编排支撑，判 1。
+  例如「把这句话改得更正式：下周再讨论这个方案」只有 plan 域单词「方案」弱命中，判 1。
+
+输出格式：每行一条，严格为「编号:标签」，例如 F01:1。不要任何解释、不要表头。"""
+
+
+def call_model(prompt: str) -> tuple:
+    payload = json.dumps({
+        "model": MODEL, "prompt": prompt, "stream": False, "think": False,
+        "options": {"temperature": 0.0, "num_predict": 400},
+    }).encode("utf-8")
+    req = urllib.request.Request(ENDPOINT, data=payload, headers={"Content-Type": "application/json"})
+    t0 = time.time()
+    with urllib.request.urlopen(req, timeout=600) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    return body.get("response", ""), round(time.time() - t0, 1), body.get("eval_count", 0)
+
+
+def kappa(pairs: list) -> float:
+    """pairs: [(主标签, 盲标标签)]，二分类 Cohen's Kappa。"""
+    n = len(pairs)
+    if n == 0:
+        return 0.0
+    po = sum(a == b for a, b in pairs) / n
+    labels = {1, 3}
+    pa = {x: sum(a == x for a, _ in pairs) / n for x in labels}
+    pb = {x: sum(b == x for _, b in pairs) / n for x in labels}
+    pe = sum(pa[x] * pb[x] for x in labels)
+    return (po - pe) / (1 - pe) if pe < 1 else 1.0
+
+
+def main() -> None:
+    data = json.loads(FROZEN.read_text(encoding="utf-8"))
+    tasks = data["tasks"]
+    lines = [SYSTEM, "\n\n请标注以下 {} 条任务：\n".format(len(tasks))]
+    for t in tasks:
+        lines.append("{}. {}\n".format(t["id"], t["task"]))
+    text, elapsed, tokens = call_model("".join(lines))
+    print("27B 标注完成 | {:.1f}s | {} tokens".format(elapsed, tokens))
+
+    found = dict(re.findall(r"\b(F\d{2})\s*[:：]\s*([13])\b", text))
+    rows = []
+    pairs = []
+    for t in tasks:
+        blind = int(found[t["id"]]) if t["id"] in found else None
+        rows.append({
+            "id": t["id"], "task": t["task"], "main": t["label"], "blind": blind,
+            "agree": blind == t["label"] if blind is not None else None,
+        })
+        if blind is not None:
+            pairs.append((t["label"], blind))
+
+    missing = [r["id"] for r in rows if r["blind"] is None]
+    agree_n = sum(1 for r in rows if r["agree"] is True)
+    valid = len(pairs)
+    out = {
+        "meta": {
+            "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "model": MODEL, "latency_s": elapsed, "tokens": tokens,
+            "count": len(tasks), "parsed": valid, "missing": missing,
+            "agreement": round(agree_n / valid, 4) if valid else 0.0,
+            "kappa": round(kappa(pairs), 4) if valid else 0.0,
+            "raw_response": text[:2000],
+        },
+        "rows": rows,
+    }
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("解析 {}/{} | 一致 {}/{} = {:.1%} | Kappa {:.3f}".format(
+        valid, len(tasks), agree_n, valid, out["meta"]["agreement"], out["meta"]["kappa"]))
+    if missing:
+        print("未解析:", missing)
+    disagreements = [r for r in rows if r["agree"] is False]
+    for r in disagreements:
+        print("  分歧 {} 主={} 盲={} | {}".format(r["id"], r["main"], r["blind"], r["task"]))
+    print("结果已写入:", OUT)
+
+
+if __name__ == "__main__":
+    main()

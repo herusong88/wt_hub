@@ -7,8 +7,9 @@
   2. audit_fusion_output  融合输出五项扫描（来源/引导语/标记/复述/空答案）
   3. drift_report 中的阈值余量（从报告文本提取；该脚本本身只打印不返回非零）
   4. 标注文档阈值同步检查（gen_annotation_doc --check，防止整篇重生成导致回退）
+  5. 冻结集完整性：SHA256 未被改动，且训练/回归/漂移脚本未读取 frozen_test.json
 
-信息性步骤（不阻断）：drift_report 全文输出，便于人工看漂移状况。
+信息性步骤（不阻断）：drift_report 全文输出；冻结集评测结果（90% 为已知过拟合证据）。
 
 用法（项目根目录）：
   python lego_slm/ci_check.py
@@ -35,6 +36,30 @@ CHECKS = [
 MARGIN_RE = re.compile(
     r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)"
 )
+
+FROZEN_SHA = "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"
+# 这些脚本在训练/调参/回归/漂移阶段运行，绝不允许读取冻结集
+FROZEN_FORBIDDEN_READERS = (
+    "train_router.py", "test_regression.py", "drift_report.py", "gen_annotation_doc.py",
+)
+
+
+def check_frozen() -> list:
+    """冻结集只能被 evaluate_frozen.py / compare_eval.py 读取。"""
+    import hashlib
+
+    problems = []
+    frozen = ROOT / "lego_slm" / "frozen_test.json"
+    if not frozen.exists():
+        return ["缺少 frozen_test.json"]
+    sha = hashlib.sha256(frozen.read_bytes()).hexdigest()
+    if sha != FROZEN_SHA:
+        problems.append("frozen_test.json SHA256 不符：{}".format(sha))
+    for name in FROZEN_FORBIDDEN_READERS:
+        path = ROOT / "lego_slm" / name
+        if path.exists() and "frozen_test" in path.read_text(encoding="utf-8"):
+            problems.append("{} 不应读取 frozen_test.json".format(name))
+    return problems
 
 
 def run(cmd: list) -> subprocess.CompletedProcess:
@@ -87,6 +112,15 @@ def main() -> int:
         failures.append("漂移报告余量不达标")
     else:
         print("  双侧余量均 >= {:.2f}，PASS".format(MARGIN_FLOOR))
+
+    print("\n>>> 冻结集完整性 (阻断)")
+    frozen_problems = check_frozen()
+    if frozen_problems:
+        for p in frozen_problems:
+            print("  FAIL:", p)
+        failures.append("冻结集完整性检查失败")
+    else:
+        print("  SHA256 一致，训练/回归脚本未读取冻结集，PASS")
 
     print("\n" + "=" * 68)
     if failures:

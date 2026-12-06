@@ -1,3 +1,6 @@
 # Python 缓存
 __pycache__/
 *.py[cod]
+
+# 评测运行日志
+compare_eval.log

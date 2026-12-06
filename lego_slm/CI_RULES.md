@@ -84,11 +84,12 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 3. 运行 `python -m lego_slm.drift_report`（仅信息，脚本自身永远返回 0）。
 4. 从漂移报告 stdout 用 `MARGIN_RE` 提取双侧余量；字段缺失或低于 0.10 记为失败（阻断）。
 5. 运行 `python -m lego_slm.gen_annotation_doc --check`（阻断），确认标注文档里的生效阈值与模型一致。
-6. 汇总所有失败项；有失败返回 1，否则返回 0 并打印 `CI 检查全部通过 ✅`。
+6. 内联校验冻结集 SHA256 与读取方隔离（阻断）；冻结集准确率仅作信息，不阻断。
+7. 汇总所有失败项；有失败返回 1，否则返回 0 并打印 `CI 检查全部通过 ✅`。
 
 ---
 
-## 4. 四项检查规则明细
+## 4. 五项检查规则明细
 
 ### 4.1 回归测试 + 阈值余量（`test_regression.py`，阻断）
 
@@ -142,6 +143,18 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 - 匹配不到任何上下文时也拒绝写入，防止格式变化导致静默失败。
 
 日常用法：`python -m lego_slm.gen_annotation_doc`（阈值变了就跑一次，就地同步 6 处）。
+
+### 4.5 冻结集完整性（`ci_check.py` 内联，阻断）
+
+旧的 `test 16/16 = 100%` 因测试集在训练过程中被反复查看，不能作为泛化证据。新增冻结集 `lego_slm/frozen_test.json`（50 条新任务，日常 25 / 复杂 25，与旧集零重复），作为唯一独立验收口径。
+
+| 检查项 | 规则 |
+|---|---|
+| SHA256 | 必须等于 `b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c`（按落盘字节算，Windows 为 CRLF） |
+| 读取方隔离 | `train_router.py` / `test_regression.py` / `drift_report.py` / `gen_annotation_doc.py` 源码中不得出现 `frozen_test` |
+| 允许读取方 | 仅 `evaluate_frozen.py`（路由评测）与 `compare_eval.py`（三方对照） |
+
+**冻结集准确率不设阻断**：当前实测 45/50 = 90%，这是真实结论而非代码缺陷；设为阻断会诱发"为过测试而调参"，破坏独立性。改进必须新建 `frozen_test_v2`，不得回头改 v1。详见 `FROZEN_TEST_REPORT.md`。
 
 ---
 
