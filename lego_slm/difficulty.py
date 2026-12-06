@@ -195,12 +195,21 @@ def calibrate_threshold(
 
 
 class DifficultyModel:
-    def __init__(self, w: Sequence[float], b: float, means: Sequence[float], stds: Sequence[float], threshold: float):
+    def __init__(
+        self,
+        w: Sequence[float],
+        b: float,
+        means: Sequence[float],
+        stds: Sequence[float],
+        threshold: float,
+        prev_threshold: float | None = None,
+    ):
         self.w = list(w)
         self.b = b
         self.means = list(means)
         self.stds = list(stds)
         self.threshold = threshold
+        self.prev_threshold = prev_threshold  # 上次校准阈值，用于漂移报告中的 delta 指标
 
     def score(self, task: str) -> float:
         f = extract_features(task)
@@ -242,6 +251,7 @@ class DifficultyModel:
             "means": self.means,
             "stds": self.stds,
             "threshold": self.threshold,
+            "prev_threshold": self.prev_threshold,
             "threshold_note": "由验证集校准：日常误触发权重 x2，零损失区间取中点以最大化双侧余量",
         }
 
@@ -251,7 +261,10 @@ class DifficultyModel:
     @classmethod
     def load(cls, path: Path = MODEL_PATH) -> "DifficultyModel":
         d = json.loads(path.read_text(encoding="utf-8"))
-        return cls(d["weights"], d["bias"], d["means"], d["stds"], d["threshold"])
+        return cls(
+            d["weights"], d["bias"], d["means"], d["stds"], d["threshold"],
+            d.get("prev_threshold"),
+        )
 
 
 def train_from_rows(rows: Sequence[Sequence[float]], labels: Sequence[int]) -> DifficultyModel:

@@ -98,6 +98,7 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 | 审计接口自洽 | `intervene()` 的 `raw_n` / `final_n` / `score` 必须与 `raw_predict_n()` / `score()` 一致 |
 | 漂移探针 | 2 条 id18 同类句，裸模型也必须判单块，不许靠护栏兜底 |
 | 阈值余量 | `threshold - 最高日常` 与 `最低复杂 - threshold` 都必须 ≥ 0.10 |
+| 阈值历史 | 模型必须记录 `prev_threshold`，且相对上次变动 ≤ `MAX_THRESHOLD_SHIFT`（0.10） |
 | 词典契约 | `核对 / 比对 / 校对` 必须留在 verify 域，防止 id54 退化成单词弱命中 |
 
 任一项失败 → 退出码 1。
@@ -122,7 +123,9 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 
 - 数据集内护栏介入条目及是否掩盖误判。
 - 5 条历史边界探针的裸判/终判与分数。
-- 掩盖漂移数、裸模型准确率、最高日常 / 最低复杂分数。
+- 6 条外部基准探针（`benchmark_results.json`）的裸判/终判与分数。
+- 掩盖漂移数（含数据集 / 历史探针 / 外部基准分项）、唯一介入任务数、裸模型准确率、最高日常 / 最低复杂分数。
+- 阈值相对上次变动 delta：上次 / 当前阈值，超过 0.10 标 `[警告]`，超过 0.200 标 `[提醒]`。
 - `日常侧余量` 与 `复杂侧余量` 两行固定格式文本。
 
 该脚本自身永远返回 0，所以被 `ci_check.py` 标为“仅信息”。但 `ci_check.py` 会抓取上面两行文本做硬断言：缺字段或余量 < 0.10 即失败。
@@ -134,12 +137,14 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 | 名称 | 当前值 | 定义位置 | 含义 |
 |---|---|---|---|
 | 难度阈值 | `0.467` | `lego_slm/difficulty_model.json` | 单块 / 组合分界线 |
+| 上次阈值 `prev_threshold` | `0.467` | `lego_slm/difficulty_model.json` | 漂移报告 delta 的基准，重训时由 `train_router.py` 写入 |
 | `MARGIN_FLOOR` | `0.10` | `ci_check.py`、`test_regression.py`、`train_router.py` | 阈值双侧最小安全余量 |
 | `ECHO_MIN_RATIO` | `0.70` | `fusion.py` | 判定“复述任务”的相似度下限 |
 | 边界案例数 | 15 | `test_regression.py` | 固化的路由回归用例 |
 | 标注集条数 | 66 | `lego_slm/labels.json` | 人工标注全集 |
 | 漂移探针数 | 2 | `test_regression.py` | id18 同类裸判探针 |
 | 历史探针数 | 5 | `drift_report.py` | 漂移诊断固定探针 |
+| 外部基准探针数 | 6 | `benchmark_results.json` | 现已纳入漂移扫描 |
 | 组合答案快照数 | 6 | `benchmark_results.json` | 输出审计对象 |
 
 ---
@@ -153,8 +158,9 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 | 审计接口 | PASS |
 | 漂移探针 | 2/2 通过 |
 | 阈值 / 余量 | 0.467；日常 0.281，复杂 0.317，均 ≥ 0.10 |
+| 阈值历史 | 上次 0.467 / 当前 0.467，delta 0.000 |
 | 融合输出审计 | 6/6 干净；来源 / 引导语 / 标记 / 复述 / 空答案均 0/6 |
-| 漂移诊断 | 掩盖误判 0 条；裸模型 66/66 |
+| 漂移诊断 | 介入 8 次（含外部基准 1）、唯一 5 条；掩盖误判 0 条；裸模型 66/66 |
 | 提交拦截实测 | 正常 commit 通过（`bf0af36`）；注入 `好的，` 后 commit 被阻断，钩子 exit 1 |
 
 ---
@@ -184,5 +190,5 @@ python -m lego_slm.drift_report             # 只看漂移诊断
 
 - 入口与配置：`.git/hooks/pre-commit`、`.pre-commit-config.yaml`、`.github/workflows/ci.yml`、`.gitlab-ci.yml`
 - 检查脚本：`lego_slm/ci_check.py`、`lego_slm/test_regression.py`、`lego_slm/audit_fusion_output.py`、`lego_slm/drift_report.py`
-- 规则/数据：`lego_slm/difficulty.py`、`lego_slm/difficulty_model.json`、`lego_slm/labels.json`、`benchmark_results.json`、`lego_slm/fusion.py`
-- 配套文档：`lego_slm/VERIFICATION_CHECKLIST.md`、`lego_slm/CHANGELOG_FUSION_OUTPUT_CLEANUP.md`、`lego_slm/THRESHOLD_GUARD_RULES.md`
+- 规则/数据：`lego_slm/difficulty.py`、`lego_slm/difficulty_model.json`、`lego_slm/train_router.py`、`lego_slm/labels.json`、`benchmark_results.json`、`lego_slm/fusion.py`
+- 配套文档：`lego_slm/REGRESSION_DRIFT_REPORT.md`、`lego_slm/VERIFICATION_CHECKLIST.md`、`lego_slm/CHANGELOG_FUSION_OUTPUT_CLEANUP.md`、`lego_slm/THRESHOLD_GUARD_RULES.md`

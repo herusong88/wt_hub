@@ -188,6 +188,8 @@ def main() -> None:
         elif shift_problem:
             print("  - 无上一版模型可回滚；已阻止写入")
         raise SystemExit(1)
+    # 记录本次校准前的阈值，供 drift_report 输出相对上次的变动
+    model.prev_threshold = prev_threshold
     model.save(MODEL_OUT)
 
     print("\n=== 权重 ===")

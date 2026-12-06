@@ -5,6 +5,9 @@
          被护栏降为单块后看起来"判对了"，漂移却被隐藏。现已通过
          主题名词抑制修复，裸模型也判单块；本脚本持续让这类漂移可见、可量化。
 
+探针来源：labels.json 全量、5 条历史边界探针、benchmark_results.json 外部基准 6 条。
+指标：护栏介入数、掩盖误判数、裸模型准确率、双侧阈值余量、阈值相对上次变动 delta。
+
 运行：cd 工作区 && python -m lego_slm.drift_report
 """
 
@@ -12,6 +15,11 @@ import json
 from pathlib import Path
 
 from .difficulty import DifficultyModel
+from .train_router import (
+    ALERT_THRESHOLD_SHIFT,
+    MAX_THRESHOLD_SHIFT,
+    load_external,
+)
 
 MODEL = DifficultyModel.load()
 LABELS = Path(__file__).resolve().parent / "labels.json"
@@ -24,6 +32,9 @@ PROBES = [
     "帮我记一下购物清单：牛奶、鸡蛋、面包和水果。",  # id22
     "查一下资料。",
 ]
+
+# 外部基准：benchmark_results.json 中的真实 Ollama 任务，此前未纳入漂移扫描
+EXTERNAL_ROWS = load_external()
 
 
 def scan(tasks: list) -> list:
@@ -69,17 +80,35 @@ def main() -> None:
         ))
         print("      {} | {}".format(h["reason"], h["task"]))
 
-    # 3. 漂移量化——只有"护栏改判且裸模型判组合"才算掩盖漂移
-    ds_drift = [h for h in ds_hits if h["raw_n"] == 3]
-    total_intervene = len(ds_hits) + len(probe_hits)
-    total_drift = len(ds_drift) + len(drifted)
+    # 3. 外部基准探针——真实 Ollama 基准，此前未纳入漂移扫描
+    ext_tasks = [t for t, _, _ in EXTERNAL_ROWS]
+    ext_hits = scan(ext_tasks)
+    ext_drift = [h for h in ext_hits if h["raw_n"] == 3]
+    print("\n【3】外部基准探针（{} 条）护栏介入: {} 条，其中掩盖漂移: {} 条".format(
+        len(ext_tasks), len(ext_hits), len(ext_drift)
+    ))
+    for h in ext_hits:
+        flag = "⚠ 漂移被挡" if h["raw_n"] == 3 else "  裸判正确"
+        rel = "超阈值" if h["score"] >= h["threshold"] else "低于阈值"
+        print("  {} score={:.3f} ({}{:.3f}) 裸n={}→终n={}".format(
+            flag, h["score"], rel, h["threshold"], h["raw_n"], h["final_n"]
+        ))
+        print("      {} | {}".format(h["reason"], h["task"]))
 
-    print("\n【3】漂移指标")
-    print("  护栏介入总数        : {} 条（数据集 {} + 探针 {}）".format(
-        total_intervene, len(ds_hits), len(probe_hits)))
+    # 4. 漂移量化——只有"护栏改判且裸模型判组合"才算掩盖漂移
+    ds_drift = [h for h in ds_hits if h["raw_n"] == 3]
+    total_intervene = len(ds_hits) + len(probe_hits) + len(ext_hits)
+    total_drift = len(ds_drift) + len(drifted) + len(ext_drift)
+    unique_intervene = len({h["task"] for h in ds_hits + probe_hits + ext_hits})
+
+    print("\n【4】漂移指标")
+    print("  护栏介入总数        : {} 条（数据集 {} + 历史探针 {} + 外部基准 {}）".format(
+        total_intervene, len(ds_hits), len(probe_hits), len(ext_hits)))
+    print("  唯一介入任务        : {} 条（跨集合去重）".format(unique_intervene))
     print("  其中真正掩盖误判    : {} 条  ← 裸模型判组合、被护栏降为单块".format(total_drift))
     print("    · 数据集内        : {} 条".format(len(ds_drift)))
     print("    · 历史探针        : {} 条".format(len(drifted)))
+    print("    · 外部基准        : {} 条".format(len(ext_drift)))
     wrong_raw = sum(1 for x in data["tasks"]
                     if MODEL.raw_predict_n(x["task"]) != (1 if x["label"] == 1 else 3))
     print("  数据集裸模型准确率  : {}/{} = {:.1%}（无护栏）".format(
@@ -92,8 +121,20 @@ def main() -> None:
     print("  最高日常 / 最低复杂: {:.3f} / {:.3f}".format(max_daily, min_complex))
     print("  日常侧余量          : {:.3f}（阈值 - 最高日常）".format(MODEL.threshold - max_daily))
     print("  复杂侧余量          : {:.3f}（最低复杂 - 阈值）".format(min_complex - MODEL.threshold))
+    if MODEL.prev_threshold is None:
+        print("  阈值相对上次变动    : N/A（模型未记录上次阈值）")
+    else:
+        delta = abs(MODEL.threshold - MODEL.prev_threshold)
+        flag = ""
+        if delta > ALERT_THRESHOLD_SHIFT:
+            flag = "  [提醒] 超过上限 {:.3f}".format(ALERT_THRESHOLD_SHIFT)
+        elif delta > MAX_THRESHOLD_SHIFT:
+            flag = "  [警告] 超过允许变动 {:.3f}".format(MAX_THRESHOLD_SHIFT)
+        print("  上次 / 当前阈值     : {:.3f} / {:.3f}".format(
+            MODEL.prev_threshold, MODEL.threshold))
+        print("  阈值相对上次变动    : {:.3f}{}".format(delta, flag))
     print("\n解读：数据集内裸模型全对，护栏只是冗余防线；id18 同类漂移已通过")
-    print("      主题名词抑制修复，裸模型也判单块。护栏仍会介入但不改判，")
+    print("      主题名词抑制修复，裸模型也判单块。外部基准已纳入扫描，")
     print("      报告用于确认漂移不再被掩盖。")
 
 

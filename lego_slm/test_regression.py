@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 from .difficulty import DOMAIN_PATTERNS, DifficultyModel, guard_reason
+from .train_router import MAX_THRESHOLD_SHIFT
 
 MODEL = DifficultyModel.load()
 LABELS = Path(__file__).resolve().parent / "labels.json"
@@ -104,6 +105,18 @@ def check_threshold_margin() -> int:
     return 0 if ok else 1
 
 
+def check_threshold_history() -> int:
+    """漂移报告需要 prev_threshold；变动不得超出重训允许范围。"""
+    if MODEL.prev_threshold is None:
+        print("阈值历史: FAIL | 模型未记录 prev_threshold，漂移报告无法输出 delta")
+        return 1
+    delta = abs(MODEL.threshold - MODEL.prev_threshold)
+    ok = delta <= MAX_THRESHOLD_SHIFT
+    print("阈值历史: {} | 上次 {:.3f} 当前 {:.3f} delta {:.3f}".format(
+        "PASS" if ok else "FAIL", MODEL.prev_threshold, MODEL.threshold, delta))
+    return 0 if ok else 1
+
+
 def main() -> None:
     print("=== 边界案例回归 ===")
     passed = 0
@@ -123,11 +136,12 @@ def main() -> None:
     print("漂移探针（裸模型必须判单块）:")
     drift_bad = check_drift_probes()
     margin_bad = check_threshold_margin()
+    history_bad = check_threshold_history()
     # 词典契约：核对类动词必须在 verify 域，否则 id54 会退化成单词弱命中
     assert all(w in DOMAIN_PATTERNS["verify"] for w in ("核对", "比对", "校对")), \
         "verify 词典缺少核对类动词"
 
-    total_fail = (len(CASES) - passed) + bad + api_bad + drift_bad + margin_bad
+    total_fail = (len(CASES) - passed) + bad + api_bad + drift_bad + margin_bad + history_bad
     print("\n总计: {} 个失败".format(total_fail) if total_fail else "\n全部通过 ✅")
     if total_fail:
         raise SystemExit(1)
