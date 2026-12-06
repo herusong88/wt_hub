@@ -1,0 +1,17 @@
+# GitLab CI：跑统一检查，任一硬检查失败即流水线失败（阻断合并）。
+# 项目只用 Python 标准库，无需安装依赖。
+# benchmark_results.json 随仓库提交，作为真实答案快照供审计。
+
+stages:
+  - verify
+
+ci-check:
+  stage: verify
+  image: python:3.11-slim
+  timeout: 10m
+  script:
+    - python lego_slm/ci_check.py
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'

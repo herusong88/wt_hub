@@ -1,0 +1,100 @@
+"""CI 统一检查入口：任一硬检查失败即退出码 1，阻断提交/合并。
+
+平台无关——GitHub Actions / GitLab CI / pre-commit 都只调用这一个脚本。
+
+硬检查（失败即阻断）：
+  1. test_regression  回归测试 + 阈值余量断言
+  2. audit_fusion_output  融合输出五项扫描（来源/引导语/标记/复述/空答案）
+  3. drift_report 中的阈值余量（从报告文本提取；该脚本本身只打印不返回非零）
+
+信息性步骤（不阻断）：drift_report 全文输出，便于人工看漂移状况。
+
+用法（项目根目录）：
+  python lego_slm/ci_check.py
+  python -m lego_slm.ci_check
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PY = sys.executable
+
+MARGIN_FLOOR = 0.10  # 与 train_router.py / test_regression.py 保持一致
+
+CHECKS = [
+    ("回归测试 + 阈值余量", [PY, "-m", "lego_slm.test_regression"], True),
+    ("融合输出审计", [PY, "-m", "lego_slm.audit_fusion_output"], True),
+    ("漂移诊断（信息）", [PY, "-m", "lego_slm.drift_report"], False),
+]
+
+MARGIN_RE = re.compile(
+    r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)"
+)
+
+
+def run(cmd: list) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace"
+    )
+
+
+def check_margins(output: str) -> list:
+    """从 drift_report 文本里提取双侧余量，低于下限则记为失败。"""
+    found = {name: float(val) for name, val in MARGIN_RE.findall(output)}
+    problems = []
+    for key in ("日常侧余量", "复杂侧余量"):
+        if key not in found:
+            problems.append("未能在漂移报告中找到 {}，无法校验".format(key))
+        elif found[key] < MARGIN_FLOOR:
+            problems.append("{} {:.3f} < {:.2f}".format(key, found[key], MARGIN_FLOOR))
+    return problems
+
+
+def main() -> int:
+    print("=" * 68)
+    print("lego_slm CI 检查")
+    print("工作目录:", ROOT)
+    print("=" * 68)
+
+    failures = []
+    drift_output = ""
+    for name, cmd, blocking in CHECKS:
+        print("\n>>> {} {}".format(name, "(阻断)" if blocking else "(仅信息)"))
+        proc = run(cmd)
+        out = proc.stdout + proc.stderr
+        if out.strip():
+            print(out.rstrip())
+        if name.startswith("漂移诊断"):
+            drift_output = out
+        if proc.returncode != 0:
+            msg = "{} 退出码 {}".format(name, proc.returncode)
+            if blocking:
+                failures.append(msg)
+            else:
+                print("[warn] {}，但不阻断".format(msg))
+
+    # 漂移报告本身永远返回 0，这里补一道余量硬断言
+    print("\n>>> 漂移报告余量断言 (阻断)")
+    margin_problems = check_margins(drift_output)
+    if margin_problems:
+        for p in margin_problems:
+            print("  FAIL:", p)
+        failures.append("漂移报告余量不达标")
+    else:
+        print("  双侧余量均 >= {:.2f}，PASS".format(MARGIN_FLOOR))
+
+    print("\n" + "=" * 68)
+    if failures:
+        print("CI 检查失败，阻断提交：")
+        for f in failures:
+            print("  -", f)
+        return 1
+    print("CI 检查全部通过 ✅")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

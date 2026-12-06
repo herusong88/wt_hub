@@ -1,0 +1,192 @@
+"""难度路由学习：从任务文本提取意图特征，学习激活块数阈值。
+
+设计原则：
+1. 不依赖字符长度单变量——长度只是弱信号，多意图/多步骤才是组合的真实理由。
+2. 纯 Python 实现逻辑回归，零第三方依赖，便于在边缘设备部署。
+3. 权重由合成任务集训练，决策阈值由 benchmark_results.json 的真实任务校准。
+"""
+
+import json
+import math
+import re
+from pathlib import Path
+from typing import Dict, List, Sequence, Tuple
+
+MODEL_PATH = Path(__file__).resolve().parent / "difficulty_model.json"
+
+# 意图词典：命中不同域才说明需要不同技能的积木块协同
+DOMAIN_PATTERNS: Dict[str, str] = {
+    "code": r"代码|python|脚本|函数|编程|实现|程序|汇总成表",
+    "verify": r"校验|审核|检查|漏洞|边界|验证|复核|自洽",
+    "retrieve": r"检索|资料|搜索|查询|查找|文献|调研",
+    "plan": r"设计|流程|步骤|规划|拆解|分配|调度|方案|清单|安排|制定|跟踪|梳理",
+    "general": r"提醒|改写|文案|润色|翻译|朋友圈|写一句话|总结",
+}
+
+STEP_MARKERS = (
+    "先", "再", "然后", "最后", "接着", "之后", "首先", "其次", "随后", "并", "且", "同时",
+)
+
+CLAUSE_RE = re.compile(r"[、，,；;。!！?？:：]")
+
+# 编排型动作：即使没有“先/再/最后”，多个动作并列也说明需要多块协同
+ACTION_VERBS = (
+    "拆解", "分配", "梳理", "制定", "设定", "跟踪", "整理", "安排", "规划",
+    "设计", "检查", "校验", "审核", "检索", "总结", "验证", "实现", "优化",
+)
+
+
+def extract_features(task: str) -> List[float]:
+    """返回 10 维特征向量，刻意弱化长度权重，强调意图组合与步骤结构。"""
+    text = task.strip()
+    domains = [name for name, pat in DOMAIN_PATTERNS.items() if re.search(pat, text, re.I)]
+    steps = sum(text.count(m) for m in STEP_MARKERS)
+    clauses = len(CLAUSE_RE.findall(text))
+    actions = sum(1 for v in ACTION_VERBS if v in text)
+    verbs = len(set(domains))
+    return [
+        math.log1p(len(text)) / 5.0,        # 0: 长度（弱信号）
+        float(verbs),                       # 1: 不同意图域数量
+        float(steps),                       # 2: 步骤连接词数量
+        float(clauses),                     # 3: 子句数量
+        1.0 if "code" in domains else 0.0,  # 4: 代码意图
+        1.0 if "verify" in domains else 0.0,# 5: 校验意图
+        1.0 if "retrieve" in domains else 0.0,# 6: 检索意图
+        1.0 if "plan" in domains else 0.0,  # 7: 规划意图
+        float(len(domains) >= 2),           # 8: 跨域组合标志
+        float(actions),                     # 9: 编排型动作动词数量
+    ]
+
+
+FEATURE_NAMES = [
+    "log_len", "domains", "steps", "clauses",
+    "code", "verify", "retrieve", "plan", "cross_domain", "actions",
+]
+
+
+def oracle_n(task: str) -> int:
+    """结构oracle：按任务需要的技能域数判定应激活几块（用于生成训练标签）。"""
+    f = extract_features(task)
+    if f[8] >= 1.0 or f[2] >= 2.0 or f[1] >= 3.0:
+        return 3
+    return 1
+
+
+def _sigmoid(z: float) -> float:
+    if z >= 0:
+        return 1.0 / (1.0 + math.exp(-z))
+    e = math.exp(z)
+    return e / (1.0 + e)
+
+
+def standardize(rows: Sequence[Sequence[float]]) -> Tuple[List[List[float]], List[float], List[float]]:
+    n = len(rows[0])
+    means = [sum(r[j] for r in rows) / len(rows) for j in range(n)]
+    stds = []
+    for j in range(n):
+        var = sum((r[j] - means[j]) ** 2 for r in rows) / max(1, len(rows) - 1)
+        stds.append(math.sqrt(var) or 1.0)
+    out = [[(r[j] - means[j]) / stds[j] for j in range(n)] for r in rows]
+    return out, means, stds
+
+
+def fit_logistic(
+    rows: Sequence[Sequence[float]],
+    labels: Sequence[int],
+    lr: float = 0.15,
+    epochs: int = 1200,
+    l2: float = 0.02,
+) -> Tuple[List[float], float]:
+    """L2 正则逻辑回归，纯 Python 梯度下降。"""
+    x, _, _ = standardize(rows)
+    n = len(x[0])
+    w = [0.0] * n
+    b = 0.0
+    m = len(x)
+    # 标签 1 -> 0（单块），3 -> 1（组合）
+    y = [1.0 if v == 3 else 0.0 for v in labels]
+    for _ in range(epochs):
+        gw = [0.0] * n
+        gb = 0.0
+        for xi, yi in zip(x, y):
+            p = _sigmoid(sum(a * c for a, c in zip(w, xi)) + b)
+            d = p - yi
+            for j in range(n):
+                gw[j] += d * xi[j]
+            gb += d
+        for j in range(n):
+            w[j] -= lr * (gw[j] / m + l2 * w[j])
+        b -= lr * gb / m
+    return w, b
+
+
+def calibrate_threshold(
+    rows: Sequence[Sequence[float]],
+    labels: Sequence[int],
+    w: Sequence[float],
+    b: float,
+    means: Sequence[float],
+    stds: Sequence[float],
+    margin: float = 0.15,
+) -> float:
+    """用真实基准数据校准阈值：日常误触发组合的代价高于复杂漏触发。"""
+    scores = []
+    for r, lab in zip(rows, labels):
+        z = sum(w[j] * (r[j] - means[j]) / stds[j] for j in range(len(w))) + b
+        scores.append((_sigmoid(z), lab))
+    candidates = [i / 200.0 for i in range(40, 161)]
+    best_t, best_loss = 0.5, float("inf")
+    for t in candidates:
+        loss = 0.0
+        for s, lab in scores:
+            if lab == 1:  # 日常：应低于阈值，误触发重罚
+                loss += max(0.0, s - t + margin) * 2.0
+            else:         # 复杂：应高于阈值
+                loss += max(0.0, t - s + margin)
+        if loss < best_loss:
+            best_loss, best_t = loss, t
+    return best_t
+
+
+class DifficultyModel:
+    def __init__(self, w: Sequence[float], b: float, means: Sequence[float], stds: Sequence[float], threshold: float):
+        self.w = list(w)
+        self.b = b
+        self.means = list(means)
+        self.stds = list(stds)
+        self.threshold = threshold
+
+    def score(self, task: str) -> float:
+        f = extract_features(task)
+        z = sum(self.w[j] * (f[j] - self.means[j]) / self.stds[j] for j in range(len(self.w))) + self.b
+        return _sigmoid(z)
+
+    def predict_n(self, task: str) -> int:
+        return 3 if self.score(task) >= self.threshold else 1
+
+    def to_dict(self) -> dict:
+        return {
+            "version": 1,
+            "feature_names": FEATURE_NAMES,
+            "weights": self.w,
+            "bias": self.b,
+            "means": self.means,
+            "stds": self.stds,
+            "threshold": self.threshold,
+            "threshold_note": "由 benchmark_results.json 的 6 个真实任务校准，日常误触发权重 x2",
+        }
+
+    def save(self, path: Path = MODEL_PATH) -> None:
+        path.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+
+    @classmethod
+    def load(cls, path: Path = MODEL_PATH) -> "DifficultyModel":
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return cls(d["weights"], d["bias"], d["means"], d["stds"], d["threshold"])
+
+
+def train_from_rows(rows: Sequence[Sequence[float]], labels: Sequence[int]) -> DifficultyModel:
+    """训练权重；阈值先取 0.5，随后由 calibrate_threshold 用真实数据覆盖。"""
+    w, b = fit_logistic(rows, labels)
+    _, means, stds = standardize(rows)
+    return DifficultyModel(w, b, means, stds, 0.5)

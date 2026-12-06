@@ -1,0 +1,22 @@
+# 本地提交钩子：git commit 时跑统一检查，异常直接阻断提交。
+#
+# 启用方式（项目需先 git init）：
+#   pip install pre-commit          # 若尚未安装
+#   pre-commit install              # 装到 .git/hooks/pre-commit
+# 之后每次 git commit 自动触发；也可手动预演：
+#   pre-commit run --all-files
+#
+# 说明：
+#   - 只用 Python 标准库，language: system 直接调用系统 python。
+#   - pass_filenames: false —— ci_check.py 不接受文件参数。
+#   - always_run: true —— 即使本次没改 .py 文件也检查（阈值/基准快照可能变化）。
+
+repos:
+  - repo: local
+    hooks:
+      - id: lego-slm-ci
+        name: lego_slm CI 检查（回归 + 审计 + 余量）
+        entry: python lego_slm/ci_check.py
+        language: system
+        pass_filenames: false
+        always_run: true
