@@ -1,0 +1,188 @@
+# lego_slm CI 规则说明
+
+> 本地 pre-commit、GitHub Actions、GitLab CI 三套配置共用同一个检查入口：`python lego_slm/ci_check.py`。
+> 任一硬检查失败都会以退出码 1 结束：本地表现为提交被阻断，远端表现为流水线失败 / 合并受阻。
+
+---
+
+## 1. 三套入口对照
+
+| 场景 | 配置文件 | 触发条件 | 运行环境 | 执行命令 | 失败效果 |
+|---|---|---|---|---|---|
+| 本地提交 | `.git/hooks/pre-commit` + `.pre-commit-config.yaml` | 每次 `git commit` | 本机 Python 3.13，无需虚拟环境 | `python lego_slm/ci_check.py` | `git commit` 中止，改动留在暂存区 |
+| GitHub Actions | `.github/workflows/ci.yml` | push 到 `main/master`、pull_request、workflow_dispatch | `ubuntu-latest` + Python 3.11 | `python lego_slm/ci_check.py` | Job 失败，PR 检查不通过 |
+| GitLab CI | `.gitlab-ci.yml` | push、merge_request_event、web | `python:3.11-slim` | `python lego_slm/ci_check.py` | Pipeline 失败，MR 受阻 |
+
+共同点：
+
+- 项目只用 Python 标准库，三套环境都**不需要 `pip install`**。
+- `benchmark_results.json` 随仓库提交，作为真实答案快照供审计脚本读取。
+- 三套入口不各自维护规则，规则只在 `ci_check.py` 及其调用的子脚本里定义，避免本地与远端漂移。
+
+---
+
+## 2. pre-commit 钩子内部机制
+
+`.git/hooks/pre-commit` 由 `python -m pre_commit install` 生成，核心逻辑是：
+
+```sh
+INSTALL_PYTHON='C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python.exe'
+ARGS=(hook-impl --config=.pre-commit-config.yaml --hook-type=pre-commit)
+exec "$INSTALL_PYTHON" -mpre_commit "${ARGS[@]}"
+```
+
+`.pre-commit-config.yaml` 定义唯一钩子：
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: lego-slm-ci
+        name: lego_slm CI 检查（回归 + 审计 + 余量）
+        entry: python lego_slm/ci_check.py
+        language: system
+        pass_filenames: false
+        always_run: true
+```
+
+字段含义：
+
+- `repo: local`：检查脚本就在本仓库，不拉外部仓库。
+- `language: system`：直接用当前 Python，不建独立环境。
+- `pass_filenames: false`：不追加本次暂存文件名，脚本自己决定检查范围。
+- `always_run: true`：即使本次没改 `.py` 文件也会运行，因为阈值、模型 JSON、基准答案变化同样可能导致问题。
+- 该钩子是**只读检查**，不会自动改写文件；不同于 black / flake8 那类自动修复钩子。
+
+新同事启用本地钩子：
+
+```bash
+pip install pre-commit
+python -m pre_commit install
+```
+
+手动预演（不需要真的提交）：
+
+```bash
+python -m pre_commit run --all-files
+```
+
+---
+
+## 3. 统一入口 `lego_slm/ci_check.py`
+
+关键常量：
+
+```python
+MARGIN_FLOOR = 0.10
+MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
+```
+
+执行流程：
+
+1. 运行 `python -m lego_slm.test_regression`（阻断）。
+2. 运行 `python -m lego_slm.audit_fusion_output`（阻断）。
+3. 运行 `python -m lego_slm.drift_report`（仅信息，脚本自身永远返回 0）。
+4. 从漂移报告 stdout 用 `MARGIN_RE` 提取双侧余量；字段缺失或低于 0.10 记为失败（阻断）。
+5. 汇总所有失败项；有失败返回 1，否则返回 0 并打印 `CI 检查全部通过 ✅`。
+
+---
+
+## 4. 三项检查规则明细
+
+### 4.1 回归测试 + 阈值余量（`test_regression.py`，阻断）
+
+| 检查项 | 规则 |
+|---|---|
+| 边界案例 | 15 条：5 条假组合必须被护栏降单块；7 条真组合不得误伤；3 条日常任务不误触发 |
+| 数据集一致性 | `labels.json` 66 条，模型预测必须等于人工标签 |
+| 审计接口自洽 | `intervene()` 的 `raw_n` / `final_n` / `score` 必须与 `raw_predict_n()` / `score()` 一致 |
+| 漂移探针 | 2 条 id18 同类句，裸模型也必须判单块，不许靠护栏兜底 |
+| 阈值余量 | `threshold - 最高日常` 与 `最低复杂 - threshold` 都必须 ≥ 0.10 |
+| 词典契约 | `核对 / 比对 / 校对` 必须留在 verify 域，防止 id54 退化成单词弱命中 |
+
+任一项失败 → 退出码 1。
+
+### 4.2 融合输出审计（`audit_fusion_output.py`，阻断）
+
+只读扫描 `benchmark_results.json` 中 `mode == mixture` 的答案；单块答案不经过融合清洗，不参与审计。
+
+| 检查项 | 判定规则 |
+|---|---|
+| 来源标识泄漏 | 命中 `LEAK_RE`：小脑A-D / 通用块 / 代码块 / 校验块 / 草稿N / 助手 / 综合N块 / 主答案 / 综合各 / 作答内容 / 补充： |
+| 开头引导语 | 命中 `LEAD_RE`：`好的/当然/没问题/收到/明白了` 开头、`根据您的要求：`、`以下是综合后的答案：`、`…。以下是…答案：` |
+| prompt 标记残影 | 命中 `MARK_RE`：`^\*{0,2}(最终答案\|最终回答\|最终输出\|答案)\*{0,2}\s*[：:]` |
+| 残留任务复述 | 答案首句与原任务的 `SequenceMatcher` 相似度 ≥ `ECHO_MIN_RATIO`（0.70） |
+| 空答案 | `answer.strip()` 为空 |
+
+相似度比对直接复用 `fusion.py` 的 `TASK_ECHO_SENT_RE` / `_purify_for_compare()` / `ECHO_MIN_RATIO`，保证审计标准与清洗标准一致。任一条异常 → 退出码 1。
+
+### 4.3 漂移诊断与余量断言（`drift_report.py` + `ci_check.py`）
+
+`drift_report.py` 打印：
+
+- 数据集内护栏介入条目及是否掩盖误判。
+- 5 条历史边界探针的裸判/终判与分数。
+- 掩盖漂移数、裸模型准确率、最高日常 / 最低复杂分数。
+- `日常侧余量` 与 `复杂侧余量` 两行固定格式文本。
+
+该脚本自身永远返回 0，所以被 `ci_check.py` 标为“仅信息”。但 `ci_check.py` 会抓取上面两行文本做硬断言：缺字段或余量 < 0.10 即失败。
+
+---
+
+## 5. 关键常量与阈值
+
+| 名称 | 当前值 | 定义位置 | 含义 |
+|---|---|---|---|
+| 难度阈值 | `0.467` | `lego_slm/difficulty_model.json` | 单块 / 组合分界线 |
+| `MARGIN_FLOOR` | `0.10` | `ci_check.py`、`test_regression.py`、`train_router.py` | 阈值双侧最小安全余量 |
+| `ECHO_MIN_RATIO` | `0.70` | `fusion.py` | 判定“复述任务”的相似度下限 |
+| 边界案例数 | 15 | `test_regression.py` | 固化的路由回归用例 |
+| 标注集条数 | 66 | `lego_slm/labels.json` | 人工标注全集 |
+| 漂移探针数 | 2 | `test_regression.py` | id18 同类裸判探针 |
+| 历史探针数 | 5 | `drift_report.py` | 漂移诊断固定探针 |
+| 组合答案快照数 | 6 | `benchmark_results.json` | 输出审计对象 |
+
+---
+
+## 6. 当前验收快照（2026-12-06）
+
+| 项目 | 结果 |
+|---|---|
+| 边界案例 | 15/15 通过 |
+| 数据集一致性 | 66/66 通过 |
+| 审计接口 | PASS |
+| 漂移探针 | 2/2 通过 |
+| 阈值 / 余量 | 0.467；日常 0.281，复杂 0.317，均 ≥ 0.10 |
+| 融合输出审计 | 6/6 干净；来源 / 引导语 / 标记 / 复述 / 空答案均 0/6 |
+| 漂移诊断 | 掩盖误判 0 条；裸模型 66/66 |
+| 提交拦截实测 | 正常 commit 通过（`bf0af36`）；注入 `好的，` 后 commit 被阻断，钩子 exit 1 |
+
+---
+
+## 7. 维护约定
+
+1. **改检查逻辑**：只需改 `ci_check.py` 或其调用的子脚本，三套入口不用改，因为它们都指向同一个命令。
+2. **改阈值 / 词典 / 特征**：先重训并回归，再确认 `difficulty_model.json` 的双侧余量仍 ≥ 0.10。
+3. **改融合清洗规则 / 提示词**：必须先重跑真实 benchmark 覆盖 `benchmark_results.json`，否则审计检查的是旧答案，结果不可信。时间戳上 `benchmark_results.json` 应晚于 `fusion.py`。
+4. **改 `.pre-commit-config.yaml`**：配置会被实时读取，一般无需重装；只有钩子脚本本身需要重建时才重新 `python -m pre_commit install`。
+5. **绕过检查**：`git commit --no-verify` 可以跳过钩子，但仅建议用于与规则无关的临时提交；阈值、融合、标注变更时禁止绕过。
+6. **失败处理**：先看 pre-commit / CI 输出的失败项名称，定位到对应子脚本；修复后重跑 `python lego_slm/ci_check.py`，通过再提交。
+
+相关命令：
+
+```bash
+python lego_slm/ci_check.py                 # 完整检查，含详细输出
+python -m pre_commit run --all-files        # 模拟本地钩子
+python -m lego_slm.test_regression          # 只跑回归
+python -m lego_slm.audit_fusion_output      # 只跑融合审计
+python -m lego_slm.drift_report             # 只看漂移诊断
+```
+
+---
+
+## 8. 相关文件索引
+
+- 入口与配置：`.git/hooks/pre-commit`、`.pre-commit-config.yaml`、`.github/workflows/ci.yml`、`.gitlab-ci.yml`
+- 检查脚本：`lego_slm/ci_check.py`、`lego_slm/test_regression.py`、`lego_slm/audit_fusion_output.py`、`lego_slm/drift_report.py`
+- 规则/数据：`lego_slm/difficulty.py`、`lego_slm/difficulty_model.json`、`lego_slm/labels.json`、`benchmark_results.json`、`lego_slm/fusion.py`
+- 配套文档：`lego_slm/VERIFICATION_CHECKLIST.md`、`lego_slm/CHANGELOG_FUSION_OUTPUT_CLEANUP.md`、`lego_slm/THRESHOLD_GUARD_RULES.md`
