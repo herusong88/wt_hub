@@ -6,6 +6,7 @@
   1. test_regression  回归测试 + 阈值余量断言
   2. audit_fusion_output  融合输出五项扫描（来源/引导语/标记/复述/空答案）
   3. drift_report 中的阈值余量（从报告文本提取；该脚本本身只打印不返回非零）
+  4. 标注文档阈值同步检查（gen_annotation_doc --check，防止整篇重生成导致回退）
 
 信息性步骤（不阻断）：drift_report 全文输出，便于人工看漂移状况。
 
@@ -28,6 +29,7 @@ CHECKS = [
     ("回归测试 + 阈值余量", [PY, "-m", "lego_slm.test_regression"], True),
     ("融合输出审计", [PY, "-m", "lego_slm.audit_fusion_output"], True),
     ("漂移诊断（信息）", [PY, "-m", "lego_slm.drift_report"], False),
+    ("标注文档阈值同步", [PY, "-m", "lego_slm.gen_annotation_doc", "--check"], True),
 ]
 
 MARGIN_RE = re.compile(
