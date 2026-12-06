@@ -103,6 +103,19 @@
 | 上次 / 当前阈值 | 0.467 / 0.467 |
 | 阈值相对上次变动 | 0.000 |
 
+### 3.5 重训实测（delta 归零验证）
+
+执行 `python -m lego_slm.train_router` 完整重训一次：
+
+- 训练前从 `difficulty_model.json` 读取 `threshold = 0.46749999999999997` 作为 `prev_threshold`（代码读取磁盘值，非硬编码）。
+- 重新划分 38/12/16、重学权重、在 12 条验证集上重新校准阈值，得到相同值。
+- 训练前后模型文件 md5 均为 `b48ea96fe6c020d70b3ef52d2f5f8278`，`cmp` 逐字节一致。
+- 全精度核验：`threshold = 0.46749999999999997`、`prev_threshold = 0.46749999999999997`、`abs(delta) = 0.0`。
+- 评测：train 38/38、val 12/12、test 16/16、external 6/6；长度基线 test 9/16。
+- 重训后回归、漂移诊断、CI 与 pre-commit 全部通过，护栏掩盖误判仍为 0 条。
+
+备份留在 `lego_slm/_backup_pre_retrain/`。结论：delta 为 0 是真实重训结果，不是仅靠写入 `prev_threshold` 伪造。
+
 ---
 
 ## 4. 假组合拦截专项结论
