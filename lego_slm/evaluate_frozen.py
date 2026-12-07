@@ -11,7 +11,8 @@
       python -m lego_slm.evaluate_frozen --v3      （v3 第二轮诊断集）
       python -m lego_slm.evaluate_frozen --v4      （v4 第三轮验证集）
       python -m lego_slm.evaluate_frozen --v5      （v5：Y28 修复后已被污染，94% 非纯验证）
-      python -m lego_slm.evaluate_frozen --v6      （v6 纯验证集：检验「写几条」修法泛化）
+      python -m lego_slm.evaluate_frozen --v6      （v6 纯验证集：检验「写几条」修法泛化，74%）
+      python -m lego_slm.evaluate_frozen --v7      （v7：先冻结测基线再改，改后验证集）
 """
 
 import argparse
@@ -32,6 +33,7 @@ FROZEN_SETS = {
     "v4": ("frozen_test_v4.json", "c602b18c79aad34431667fbfd7e40f6093573bb76617eb4e22e8cfded6ddda8c"),
     "v5": ("frozen_test_v5.json", "efef7916bda9e35a6b77d413165c7ec2b523b3f7b48e22d2f7bb5f4770569f02"),
     "v6": ("frozen_test_v6.json", "b21339df462b3958e27346585e7ec74d75e78e5d0159f542af6a77cd9d890871"),
+    "v7": ("frozen_test_v7.json", "14a3a4f5b24e6d0a1348915b482f333572da6667f769a328f70bef8004aeb19a"),
 }
 
 
@@ -55,10 +57,11 @@ def main() -> None:
     ap.add_argument("--v4", action="store_true", help="评测 v4 第三轮验证集（默认 v1 诊断集）")
     ap.add_argument("--v5", action="store_true", help="评测 v5（Y28 修复后已污染，非纯验证）")
     ap.add_argument("--v6", action="store_true", help="评测 v6 纯验证集（默认 v1 诊断集）")
+    ap.add_argument("--v7", action="store_true", help="评测 v7（先冻结测基线再改的改后验证集）")
     ap.add_argument("--tag", default="", help="结果标签，用于区分改进前/后基线，如 '改进前基线'")
     args = ap.parse_args()
-    version = ("v6" if args.v6 else ("v5" if args.v5 else ("v4" if args.v4 else (
-        "v3" if args.v3 else ("v2" if args.v2 else "v1")))))
+    version = ("v7" if args.v7 else ("v6" if args.v6 else ("v5" if args.v5 else ("v4" if args.v4 else (
+        "v3" if args.v3 else ("v2" if args.v2 else "v1"))))))
     fname, expected_sha = FROZEN_SETS[version]
     frozen = ROOT / fname
 

@@ -7,7 +7,7 @@
   2. audit_fusion_output  融合输出五项扫描（来源/引导语/标记/复述/空答案）
   3. drift_report 中的阈值余量（从报告文本提取；该脚本本身只打印不返回非零）
   4. 标注文档阈值同步检查（gen_annotation_doc --check，防止整篇重生成导致回退）
-  5. 冻结集完整性：v1 / v2 / v3 / v4 / v5 / v6 的 SHA256 均未被改动，且训练/回归/漂移脚本未读取任一冻结集
+  5. 冻结集完整性：v1 / v2 / v3 / v4 / v5 / v6 / v7 的 SHA256 均未被改动，且训练/回归/漂移脚本未读取任一冻结集
 
 信息性步骤（不阻断）：drift_report 全文输出；冻结集评测结果（v1 诊断集 100%、v2 验证集 90%、v3 诊断集 96%、v4 100% 经两轮调整、v5 纯验证集为两轮修复的独立泛化结论，均为已知证据）。
 
@@ -44,6 +44,7 @@ FROZEN_SETS = {
     "frozen_test_v4.json": "c602b18c79aad34431667fbfd7e40f6093573bb76617eb4e22e8cfded6ddda8c",
     "frozen_test_v5.json": "efef7916bda9e35a6b77d413165c7ec2b523b3f7b48e22d2f7bb5f4770569f02",
     "frozen_test_v6.json": "b21339df462b3958e27346585e7ec74d75e78e5d0159f542af6a77cd9d890871",
+    "frozen_test_v7.json": "14a3a4f5b24e6d0a1348915b482f333572da6667f769a328f70bef8004aeb19a",
 }
 # 这些脚本在训练/调参/回归/漂移阶段运行，绝不允许读取任一冻结集
 FROZEN_FORBIDDEN_READERS = (
@@ -132,7 +133,7 @@ def main() -> int:
             print("  FAIL:", p)
         failures.append("冻结集完整性检查失败")
     else:
-        print("  v1/v2/v3/v4/v5/v6 SHA256 一致，训练/回归脚本未读取任一冻结集，PASS")
+        print("  v1/v2/v3/v4/v5/v6/v7 SHA256 一致，训练/回归脚本未读取任一冻结集，PASS")
 
     print("\n" + "=" * 68)
     if failures:

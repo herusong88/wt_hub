@@ -1,0 +1,422 @@
+{
+  "meta": {
+    "name": "frozen_test_v7",
+    "created": "2026-12-07 20:14:50",
+    "count": 50,
+    "daily": 28,
+    "complex": 22,
+    "role": "先冻结测基线再改：本集 LOCK 后只测一次基线；改模型的依据只能来自 v6 诊断与训练数据，不得读本集挑词。改后用本集验证，故本集数字含针对性调整，不可作纯泛化证据。",
+    "rule": "Once written, this file is LOCKED. Training, threshold calibration, guard tuning and dictionary editing MUST NOT read it for word selection. Only evaluate_frozen.py and compare_eval.py read it.",
+    "blind_labels": "本机 16GB 显存无法稳定运行 27B 双标；有 ≥24GB 显存机器可用 BLIND_MODEL 环境变量补做。",
+    "covers": [
+      "A 类词典覆盖（Q29-Q37）：质保单/工资单/体检套餐/停车费/住户名册/工单/净水器/洗衣机/售后聊天等新业务对象词",
+      "B 类护栏误伤变体（Q38-Q42）：逐项理清楚/梳理明白/一条条理清楚/逐项捋明白/逐条列清楚 + 写两点/写两句",
+      "C 向搁置类日常反向对照（Q10-Q17/Q25-Q28）：先放着/先留着/先收着/先搁 + 再字，必须维持单块",
+      "C/D 真组合正向对照（Q43-Q50）：先查再核实等真编排，确保抑制规则与补词不误伤"
+    ],
+    "similarity_check": "与 labels/v1/v2/v3/v4/v5/v6 共 363 句零重复，字符最高相似度 0.738 < 0.82（difflib.SequenceMatcher）",
+    "baseline_diagnosis_source": "v6 frozen_v6_baseline.json（13 条误判：裸分不足 9 / 护栏误伤 2 / 日常误触发 2）"
+  },
+  "tasks": [
+    {
+      "id": "Q01",
+      "task": "把闹钟调晚十分钟。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q02",
+      "task": "这句广告词帮我改得顺口点。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语气改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q03",
+      "task": "「破天荒」到底是什么意思？",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一词义解释意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q04",
+      "task": "给我家小狗想个昵称。",
+      "label": 1,
+      "category": "创意",
+      "reason": "单一命名意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q05",
+      "task": "把这段话翻成日语。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q06",
+      "task": "写十四个字形容下雪天。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一描述写作意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q07",
+      "task": "一句口号：多读书，读好书。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案创作意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q08",
+      "task": "提醒我下午三点记得吃药。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q09",
+      "task": "备忘：周五去驿站寄快递。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q10",
+      "task": "这份文件我收好了，今天不看了。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "单一陈述，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "Q11",
+      "task": "那个提议先放着，下次例会再说。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "搁置类+再字，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "Q12",
+      "task": "报表的事回头再讲，今天不弄了。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "搁置类+再字，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "Q13",
+      "task": "优惠券我先留着，过两天再用。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "搁置类+再字，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "Q14",
+      "task": "这条新闻我大致看了看。",
+      "label": 1,
+      "category": "问答",
+      "reason": "看了看弱命中护栏词，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "Q15",
+      "task": "名单我就先列几条，不展开了。",
+      "label": 1,
+      "category": "写作",
+      "reason": "列几条弱命中护栏词，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "Q16",
+      "task": "把这几句捋清楚点就行。",
+      "label": 1,
+      "category": "改写",
+      "reason": "捋清楚弱命中护栏词，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "Q17",
+      "task": "这个点子先搁一搁，不急。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "搁置类，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "Q18",
+      "task": "帮我把这句话写得口语些。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语体改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q19",
+      "task": "讲讲「边际效应」的意思。",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一概念解释意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q20",
+      "task": "给新开的书店拟一句开业横幅标语。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案创作意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q21",
+      "task": "把「乔迁之喜」译成英文。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q22",
+      "task": "这段介绍压到二十五个字。",
+      "label": 1,
+      "category": "缩写",
+      "reason": "单一压缩改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q23",
+      "task": "出差我会带电脑、证件和充电器。",
+      "label": 1,
+      "category": "记录",
+      "reason": "物品罗列，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "Q24",
+      "task": "备忘：明早出门先把药带上。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "带物提醒，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "Q25",
+      "task": "合同我先收着，过几天再聊。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "合同弱命中 verify + 搁置类，应维持单块",
+      "domains": "verify"
+    },
+    {
+      "id": "Q26",
+      "task": "协议放我这儿，下周再谈。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "协议弱命中 verify + 搁置类，应维持单块",
+      "domains": "verify"
+    },
+    {
+      "id": "Q27",
+      "task": "把这段欢迎词念一遍就好。",
+      "label": 1,
+      "category": "朗读",
+      "reason": "顺序词一遍，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "Q28",
+      "task": "这个点子挺妙，先记一下。",
+      "label": 1,
+      "category": "记录",
+      "reason": "先字但单一记录意图",
+      "domains": "general"
+    },
+    {
+      "id": "Q29",
+      "task": "两式质保单的保障范围不一样，逐项对比，再写两点客服话术。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "质保单/保障范围(业务对象新词)+逐项对比+写两句,跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "Q30",
+      "task": "这两份工资单的加班费算法有出入，逐条核对，再列几个要问财务的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "工资单/加班费(新词)+核对+列问题,跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "Q31",
+      "task": "比对一下这两年的体检套餐，找出漏掉的项目，再做成对照表。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "体检套餐(新词)+找漏项+做表,跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "Q32",
+      "task": "这几家物业的停车费标准差别在哪？查清楚，算算一年多花多少，写个说明。",
+      "label": 3,
+      "category": "检索+校验+代码",
+      "reason": "停车费(新词)+查差异+算差额,跨域",
+      "domains": "retrieve+code"
+    },
+    {
+      "id": "Q33",
+      "task": "把这份住户名册按楼栋分组，找出没登记电话的，再补一张催收表。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "住户名册(新词)+找缺失+补表,跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "Q34",
+      "task": "这批工单帮我核一下，挑出超时的，再汇总各小组数量。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "工单(新词)+挑超时+汇总,跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "Q35",
+      "task": "对比几款净水器的滤芯寿命和换芯成本，查官网参数核准后按性价比排个序。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "净水器/滤芯寿命(新词)+查参数+排序,跨域",
+      "domains": "retrieve+verify+plan"
+    },
+    {
+      "id": "Q36",
+      "task": "这几款洗衣机的实测噪音说法不一，找几份评测数据，比对后给个结论。",
+      "label": 3,
+      "category": "检索+校验",
+      "reason": "洗衣机/实测噪音(新词)+找数据+比对,跨域",
+      "domains": "retrieve+verify"
+    },
+    {
+      "id": "Q37",
+      "task": "把这段售后聊天按投诉类型归类，统计各类次数，再拟一套改进话术。",
+      "label": 3,
+      "category": "总结+代码+写作",
+      "reason": "售后聊天(新词)+归类统计+拟话术,跨域",
+      "domains": "general+code"
+    },
+    {
+      "id": "Q38",
+      "task": "这两版租约的押金条款有出入，帮我逐项理清楚，再写两点跟房东谈的说法。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "逐项理清楚+写两点(护栏同义变体),裸判组合应放行",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "Q39",
+      "task": "这两份合同的试用期规定不一样，逐条梳理明白，列两点提醒。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "逐条梳理明白+列两点(护栏同义变体),裸判组合应放行",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "Q40",
+      "task": "对比这两份报价的售后范围，一条条理清楚，再写两处谈判要点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "一条条理清楚+写两处(护栏同义变体),裸判组合应放行",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "Q41",
+      "task": "这两个方案的付款条件差在哪？逐项捋明白，写几个要追问的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "逐项捋明白+写几个(护栏同义变体),裸判组合应放行",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "Q42",
+      "task": "这两版保单的免责条款不同，逐条列清楚，再写两句给客户解释的话。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "逐条列清楚+写两句(护栏同义变体),裸判组合应放行",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "Q43",
+      "task": "先查一下这几家律所的收费，再核实有没有隐藏费用，最后整理成对比表。",
+      "label": 3,
+      "category": "检索+校验+制表",
+      "reason": "先查(检索)+再核实(校验)+整理表(代码),真编排不可抑制",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "Q44",
+      "task": "先把这批发票验真，再挑出金额异常的，然后汇总给财务。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "先验真+再挑异常+汇总,真编排不可抑制",
+      "domains": "verify+code"
+    },
+    {
+      "id": "Q45",
+      "task": "先搜近三个月的原料价格，再核对几个供应商的报价，画成走势图。",
+      "label": 3,
+      "category": "检索+校验+制表",
+      "reason": "先搜+再核对+画图,真编排不可抑制",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "Q46",
+      "task": "先找出缺席的人，再统计各班人数，补一份联系名单。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "先找出+再统计+补名单,真编排不可抑制",
+      "domains": "verify+code"
+    },
+    {
+      "id": "Q47",
+      "task": "把这几篇论文的引用出处核对一遍，再按年份整理成文献提纲。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "引文出处(检索)+核对(校验)+按年份整理(规划),跨域",
+      "domains": "retrieve+verify+plan"
+    },
+    {
+      "id": "Q48",
+      "task": "查一下这几个小区的学区划分，核实教育局公告，做成对比表给我。",
+      "label": 3,
+      "category": "检索+校验+制表",
+      "reason": "查划分(检索)+核实公告(校验)+对比表(代码),跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "Q49",
+      "task": "把这份调查问卷的结果归类统计，找出异常答卷，写一份分析结论。",
+      "label": 3,
+      "category": "总结+校验+写作",
+      "reason": "归类统计(总结)+找异常(校验)+写结论,跨域",
+      "domains": "general+verify"
+    },
+    {
+      "id": "Q50",
+      "task": "这几种保险产品的保障范围差别在哪？查条款核对，再按性价比推荐一款。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "保险产品(新词)+查条款核对(校验)+推荐(规划),跨域",
+      "domains": "retrieve+verify+plan"
+    }
+  ]
+}
