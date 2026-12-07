@@ -1,0 +1,414 @@
+{
+  "meta": {
+    "name": "frozen_test_v4",
+    "created": "2026-12-07 10:44:46",
+    "count": 50,
+    "daily": 27,
+    "complex": 23,
+    "role": "第三轮验证集：检验基于 v3 诊断的补词（护栏编排动词 + 场景/动作词典）是否泛化，同时验证护栏对真日常单词弱命中的拦截没有失效。",
+    "rule": "Once written, this file is LOCKED. Training, threshold calibration, guard tuning and dictionary editing MUST NOT read it. Only evaluate_frozen.py and compare_eval.py read it.",
+    "blind_labels": "v3 因本机 16GB 显存无法稳定运行 27B 双标未完成；v4 双标视环境决定是否补做。"
+  },
+  "tasks": [
+    {
+      "id": "X01",
+      "task": "提醒我后天上午九点半去剪头发。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒意图",
+      "domains": "general"
+    },
+    {
+      "id": "X02",
+      "task": "把「这事我回头处理」说得客气点。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语气改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "X03",
+      "task": "帮我润色这段民宿介绍，读起来亲切些。",
+      "label": 1,
+      "category": "润色",
+      "reason": "单一润色意图",
+      "domains": "general"
+    },
+    {
+      "id": "X04",
+      "task": "把「瑞雪兆丰年」译成英文。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译意图",
+      "domains": "general"
+    },
+    {
+      "id": "X05",
+      "task": "写一条面包店开业的朋友圈短文案。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案创作意图",
+      "domains": "general"
+    },
+    {
+      "id": "X06",
+      "task": "写一段 45 字左右描写傍晚江边的短文。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一描述写作意图",
+      "domains": "general"
+    },
+    {
+      "id": "X07",
+      "task": "用大白话给小孩讲讲「机会成本」是啥意思。",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一概念解释意图",
+      "domains": "general"
+    },
+    {
+      "id": "X08",
+      "task": "一句话跟同事说说物业费都包含哪些服务。",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一概念解释意图",
+      "domains": "general"
+    },
+    {
+      "id": "X09",
+      "task": "把这段地铁换乘说明压成两句话。",
+      "label": 1,
+      "category": "总结",
+      "reason": "单一概括意图，无跨域",
+      "domains": "general"
+    },
+    {
+      "id": "X10",
+      "task": "备忘录写一条：周末去植物园，带望远镜和遮阳帽。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录意图",
+      "domains": "general"
+    },
+    {
+      "id": "X11",
+      "task": "「漏洞」这词太冲，在这份通知里换个委婉的说法。",
+      "label": 1,
+      "category": "改写",
+      "reason": "漏洞弱命中 verify，但仅单一替换改写、无编排",
+      "domains": "general"
+    },
+    {
+      "id": "X12",
+      "task": "把这段资料里的英文术语统一改成斜体。",
+      "label": 1,
+      "category": "改写",
+      "reason": "资料弱命中 retrieve，但仅格式改写",
+      "domains": "general"
+    },
+    {
+      "id": "X13",
+      "task": "清单上把「葱」那行删掉就行。",
+      "label": 1,
+      "category": "改写",
+      "reason": "清单弱命中 plan，但仅单一修改",
+      "domains": "general"
+    },
+    {
+      "id": "X14",
+      "task": "提醒我周六去超市买酸奶和纸巾。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒意图",
+      "domains": "general"
+    },
+    {
+      "id": "X15",
+      "task": "帮我给缸里新买的蝈蝈想三个名字。",
+      "label": 1,
+      "category": "创意",
+      "reason": "单一命名创意意图",
+      "domains": "general"
+    },
+    {
+      "id": "X16",
+      "task": "写一句祝贺同事搬新家的短消息。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一祝福语写作意图",
+      "domains": "general"
+    },
+    {
+      "id": "X17",
+      "task": "把「A friend in need is a friend indeed」翻成中文。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译意图",
+      "domains": "general"
+    },
+    {
+      "id": "X18",
+      "task": "这段关于茶园的解说词，压到五十字以内。",
+      "label": 1,
+      "category": "缩写",
+      "reason": "单一压缩改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "X19",
+      "task": "请问「启用」和「起用」哪个更合适？",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一词义辨析意图",
+      "domains": "general"
+    },
+    {
+      "id": "X20",
+      "task": "帮我配两句发小红书的文字，内容是周末去摘草莓。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案创作意图",
+      "domains": "general"
+    },
+    {
+      "id": "X21",
+      "task": "把这句书面通知说得像聊天：本店明日暂停营业。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语体改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "X22",
+      "task": "出门骑行我会带水、头盔和修车工具。",
+      "label": 1,
+      "category": "记录",
+      "reason": "物品罗列，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "X23",
+      "task": "「钱什么时候还」这句话太生硬，帮我换个客气的说法。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语气改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "X24",
+      "task": "写一句欢迎客户来参观的标语。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一短标语写作意图",
+      "domains": "general"
+    },
+    {
+      "id": "X25",
+      "task": "设个提醒：睡前记得给鱼缸换水。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒意图，无编排动作",
+      "domains": "general"
+    },
+    {
+      "id": "X26",
+      "task": "这份房屋租约里藏着些不对劲的条款，帮我逐条揪出来，再拟几句谈判时用的话。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "揪出条款(校验)+拟话术(编排)，verify 单域多动作",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "X27",
+      "task": "这段异常捕获代码看着不牢靠，哪里会出问题？指出来，再把防护补上。",
+      "label": 3,
+      "category": "代码+校验",
+      "reason": "指出问题(校验)+补防护(代码)，code 单域多动作",
+      "domains": "code+verify"
+    },
+    {
+      "id": "X28",
+      "task": "化验单上有几个指标超了，帮我圈出来，再逐项说说可能是什么原因。",
+      "label": 3,
+      "category": "校验+写作",
+      "reason": "圈出异常(校验)+说成因(写作)，verify 单域多动作",
+      "domains": "verify+general"
+    },
+    {
+      "id": "X29",
+      "task": "两版劳务合同改动在哪？一条条列清楚，再帮我写份谈判用的要点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "列改动(校验)+写要点(编排)",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "X30",
+      "task": "那份机构章程里目标定得虚，你帮我看看哪几条不现实，再提点修改意见。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "看不现实(校验)+提意见(规划)，verify 单域多动作",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "X31",
+      "task": "这一摞差旅发票有没有不合规的？挑出来，再写段整改要求。",
+      "label": 3,
+      "category": "校验+写作",
+      "reason": "挑不合规(校验)+写要求(写作)",
+      "domains": "verify+general"
+    },
+    {
+      "id": "X32",
+      "task": "这段程序在极端输入下会不会崩？把临界情况一条条写出来，再配几组测试数据。",
+      "label": 3,
+      "category": "代码+校验",
+      "reason": "写临界(校验)+配数据(代码)",
+      "domains": "code+verify"
+    },
+    {
+      "id": "X33",
+      "task": "投标要求里对资质的硬性条件，帮我摘出来，再逐条核对我们缺什么。",
+      "label": 3,
+      "category": "校验+检索",
+      "reason": "摘条件(校验)+核对缺失(检索)",
+      "domains": "verify+retrieve"
+    },
+    {
+      "id": "X34",
+      "task": "这份保单的免责部分藏了坑，帮我指出来，再列几个该追问的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "指出坑(校验)+列问题(编排)",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "X35",
+      "task": "合伙协议里对我方最不利的条款是哪条？圈出来，再拟个修改版。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "圈条款(校验)+拟改版(编排)",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "X36",
+      "task": "这份方案先放一放，下周再说。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "方案弱命中 plan，无步骤无动作，护栏应判单块",
+      "domains": "plan"
+    },
+    {
+      "id": "X37",
+      "task": "帮我缩一句：那份资料周五再收拾。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "概括意图+资料弱命中，无编排，护栏应判单块",
+      "domains": "retrieve"
+    },
+    {
+      "id": "X38",
+      "task": "查一下本市家政服务的补贴细则，核实申请门槛后整理成对照表。",
+      "label": 3,
+      "category": "检索+校验+制表",
+      "reason": "查政策(检索)+核实(校验)+对照表(代码),跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "X39",
+      "task": "这些支付日志总是报错，写个小程序把错误类型汇总一下，再统计各自出现了多少次。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "报错(校验)+写小程序汇总统计(代码)，跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "X40",
+      "task": "收集三家家政公司的报价和服务内容，验证是否还在营业，整理成一张表。",
+      "label": 3,
+      "category": "检索+校验+制表",
+      "reason": "收集(检索)+验证(校验)+制表(代码),跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "X41",
+      "task": "把这批客户留言按主题归堆，找出高频抱怨，再提三条改进建议。",
+      "label": 3,
+      "category": "总结+规划",
+      "reason": "归堆/找高频/提建议,多动作编排",
+      "domains": "general+plan"
+    },
+    {
+      "id": "X42",
+      "task": "筹划一次客户沙龙：定主题，排流程，最后列个物料清单。",
+      "label": 3,
+      "category": "规划编排",
+      "reason": "筹划/安排/列清单,多编排动作",
+      "domains": "plan"
+    },
+    {
+      "id": "X43",
+      "task": "量一下这个服务端点在高并发下的响应耗时，记下数据，再画成折线图。",
+      "label": 3,
+      "category": "代码+校验+制表",
+      "reason": "测响应(代码)+记录(校验)+画图(制表),跨域",
+      "domains": "code+verify"
+    },
+    {
+      "id": "X44",
+      "task": "看看这段数据库查询语句，指出全表扫描的位置，改完再比对执行计划。",
+      "label": 3,
+      "category": "代码+校验",
+      "reason": "读SQL/指出(校验)+改写比对(代码),跨域",
+      "domains": "code+verify"
+    },
+    {
+      "id": "X45",
+      "task": "这三个基金哪个更适合我？先弄清风险等级差别，再说说该怎么分配。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "弄清风险(校验)/差别/分配,跨域",
+      "domains": "retrieve+verify+plan"
+    },
+    {
+      "id": "X46",
+      "task": "把这份会议的签到表核一遍，挑出重复登记的，再汇总各部门人数。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "核一遍/挑重复(校验)+汇总(代码),跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "X47",
+      "task": "这几篇稿子的参考文献好像有问题，帮我查错、统一格式，再把漏掉的书目信息补上。",
+      "label": 3,
+      "category": "检索+校验",
+      "reason": "查错/统一格式/补信息,多动作",
+      "domains": "retrieve+verify"
+    },
+    {
+      "id": "X48",
+      "task": "把这份年度目标拆成季度任务，分给三个小组，再设两个检查点。",
+      "label": 3,
+      "category": "规划编排",
+      "reason": "拆成/分给/设检查点,多编排动作",
+      "domains": "plan"
+    },
+    {
+      "id": "X49",
+      "task": "查查二手手机的保值率数据，归纳影响因素，再评估该不该换机。",
+      "label": 3,
+      "category": "检索+总结+规划",
+      "reason": "查数据/归纳/评估,跨域",
+      "domains": "retrieve+general+plan"
+    },
+    {
+      "id": "X50",
+      "task": "问卷里有几份明显是乱填的，剔除后帮我重新算均值，再写一段结论。",
+      "label": 3,
+      "category": "校验+代码+写作",
+      "reason": "剔无效(校验)+重算(代码)+写结论(写作),跨域",
+      "domains": "verify+code+general"
+    }
+  ]
+}

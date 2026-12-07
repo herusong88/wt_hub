@@ -8,7 +8,8 @@
 
 运行：python -m lego_slm.evaluate_frozen           （v1 诊断集）
       python -m lego_slm.evaluate_frozen --v2      （v2 验证集）
-      python -m lego_slm.evaluate_frozen --v3      （v3 第二轮验证集）
+      python -m lego_slm.evaluate_frozen --v3      （v3 第二轮诊断集）
+      python -m lego_slm.evaluate_frozen --v4      （v4 第三轮验证集）
 """
 
 import argparse
@@ -26,6 +27,7 @@ FROZEN_SETS = {
     "v1": ("frozen_test.json", "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"),
     "v2": ("frozen_test_v2.json", "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec"),
     "v3": ("frozen_test_v3.json", "bb4ee0e6b27cb0fd63a8dbd6565896c28ac9d2277bed5f35663418f355152299"),
+    "v4": ("frozen_test_v4.json", "c602b18c79aad34431667fbfd7e40f6093573bb76617eb4e22e8cfded6ddda8c"),
 }
 
 
@@ -36,7 +38,7 @@ def verify_frozen(frozen: Path, expected_sha: str) -> bool:
     sha = hashlib.sha256(frozen.read_bytes()).hexdigest()
     if sha != expected_sha:
         print("[冻结校验] SHA256 不符！期望 {}，实际 {}".format(expected_sha, sha))
-        print("             冻结集不可修改；若确需换集，请新建 v3 并同步更新哈希。")
+        print("             冻结集不可修改；若确需换集，请新建下一版本并同步更新哈希。")
         return False
     print("[冻结校验] {} SHA256 一致，文件未被改动".format(frozen.name))
     return True
@@ -45,10 +47,11 @@ def verify_frozen(frozen: Path, expected_sha: str) -> bool:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--v2", action="store_true", help="评测 v2 验证集（默认 v1 诊断集）")
-    ap.add_argument("--v3", action="store_true", help="评测 v3 第二轮验证集（默认 v1 诊断集）")
+    ap.add_argument("--v3", action="store_true", help="评测 v3 第二轮诊断集（默认 v1 诊断集）")
+    ap.add_argument("--v4", action="store_true", help="评测 v4 第三轮验证集（默认 v1 诊断集）")
     ap.add_argument("--tag", default="", help="结果标签，用于区分改进前/后基线，如 '改进前基线'")
     args = ap.parse_args()
-    version = "v3" if args.v3 else ("v2" if args.v2 else "v1")
+    version = "v4" if args.v4 else ("v3" if args.v3 else ("v2" if args.v2 else "v1"))
     fname, expected_sha = FROZEN_SETS[version]
     frozen = ROOT / fname
 
