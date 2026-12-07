@@ -397,18 +397,57 @@ v4 经过二次补词（X28/X30/X42）与护栏修复（X29/X32）两轮针对�
 - 五集结果：v1 100%、v2 90%、v3 96%、v4 100% 零退化；**v5 92%→94%**（47/50，日常误触发 1/27、复杂漏 2/23，剩 Y36/Y42/Y46）。回归 15/15 + 66/66 + 探针全过，CI 全绿。
 - 过拟合风险：「写几条」全库只命中 Y28 一条，换「列明白/写两条」即可能再失效——泛化能力须新建 `frozen_test_v6` 独立验证，不得用 v5 自证。
 
+## v6 纯验证集：检验「写几条」修法的独立泛化（74% 基线）
+
+### 为什么要建 v6
+
+Y28 按用户指定照句补了「写几条」后，v5 已被污染（94% 不可作泛化证据）。按纪律新建 v6：**先冻结、只测一次、绝不据其结果改模型**。
+
+### 建集与纪律
+
+- `frozen_test_v6.json`（Z01–Z50，日常 28 / 复杂 22），SHA `b21339df462b3958e27346585e7ec74d75e78e5d0159f542af6a77cd9d890871`。
+- 与 v1–v5 / labels 共 313 句零重复，字符最高相似度 **0.788**（Z38）、零条 ≥0.82。
+- 覆盖四类：① Y28 修法泛化探针（原词「写几条」vs 同义变体「写两点/写两处/写几句/逐条列明」）；② Y42 规划词变体；③ Y36 误触发反向对照；④ 常规跨域真组合 + Y46 类词典边界。另设日常含护栏词但无编排的反向对照。
+- `evaluate_frozen.py` / `ci_check.py` 已同步 v6 哈希并确认训练/回归/漂移脚本禁读；`blind_label.py` 补齐 v4/v5/v6 参数与 Z 前缀解析。
+
+### 结果：74%——当前模型的真实泛化基线
+
+| 指标 | v5（已污染） | v6（纯验证基线） |
+|---|---|---|
+| 准确率 | 47/50 = 94% | **37/50 = 74.0%** |
+| 日常误触发 | 1/27 | **2/28** |
+| 复杂漏触发 | 2/23 | **11/22** |
+| 阈值 | 0.465 | 0.465（未改） |
+
+**v6 74% 远低于 v2 90% / v5 92%**——这是当前模型在全新样本上的真实泛化水平。归因：裸分不足 9 条（词典覆盖不足，域命中为空或单词命中）、护栏误伤 2 条（Z30/Z33）、日常误触发 2 条（Z37/Z39，协议/合同 + 两步词，与 Y36 同类）。按纪律**未据 v6 改任何词表/护栏/阈值**。落盘 `frozen_v6_baseline.json`。
+
+### Y28 修法泛化探针：证明「写几条」几乎不泛化
+
+| 条目 | 说法 | score | 终判 | 结果 |
+|---|---|---|---|---|
+| Z26 | 一条条列清楚 + **写几条**（原词） | 0.692 | 3 | ✅ 通过 |
+| Z32 | 一条条写出来 + **写几条**（原词） | 0.450 | 1 | ❌ 裸分不足 |
+| Z27/Z29/Z30/Z31/Z33 | 写两点/写两处/写几句/逐条列明/逐条捋清楚（同义变体） | 0.115–0.725 | 1 | ❌ 全错 |
+
+原词两条只过一条，同义变体 5 条全错——**「写几条」修法只认原句字面，泛化能力极弱**，与 X42「排流程/列个」的过拟合结论一致。
+
+### 方法论结论
+
+v6 74% 暴露的核心短板是**词典覆盖**（9 条裸分不足），而非护栏或阈值。这说明把「照具体句子补词」当改进手段，会在集内造出虚高分数、却在新样本上大规模失效。正确方向是补通用语义类（而非具体词形）并逐轮用全新冻结集验证。若要处理 v6 短板，须新建 `frozen_test_v7`，先冻结测基线再改。
+
 ## 维护约定
 
-- 冻结集哈希变更 = 冻结失效，CI 阻断；确需换集须新建 `frozen_test_v6`（v1–v5 均已用于诊断或验证），并在本报告与 `evaluate_frozen.py` / `ci_check.py` 同步更新哈希。
+- 冻结集哈希变更 = 冻结失效，CI 阻断；确需换集须新建 `frozen_test_v7`（v1–v6 均已用于诊断或验证），并在本报告与 `evaluate_frozen.py` / `ci_check.py` 同步更新哈希。
 - 冻结集准确率**不设 CI 阻断**——v1 100%（诊断集）、v2 90%、v3 96%（诊断集）、v4 100%（含两轮针对性调整）、v5 94%（先 92% 纯验证，后照句补「写几条」修 Y28 已污染）是真实水平的结论，不是代码缺陷；把它设成阻断会诱发"为过测试而调参"的作弊。
-- 任何声称"100% 准确"的对外说法，必须同时注明是在训练/调参集或 v1/v4 集上，并附上独立验证数字（**v2 90%**；v5 曾为纯验证 92%，但 Y28 修复后已被污染，94% 不可作泛化证据）。**对外必须以 v2 90% 为准**——v1 是诊断集、v4 含针对性过拟合、v5 现含 Y28 照句补词，均不可作纯泛化证据。
-- v5 原本是检验两轮修复泛化的纯验证集（92%），但用户明确指定用「写几条」修 Y28 后，v5 已失去纯验证资格；继续提升须新建 `frozen_test_v6`，先冻结测基线再改，改进依据只能来自 v5 诊断与训练数据。
+- 任何声称"100% 准确"的对外说法，必须同时注明是在训练/调参集或 v1/v4 集上。**对外必须以 v2 90% 与 v6 74% 为准**——v1 是诊断集、v4 含针对性过拟合、v5 现含 Y28 照句补词（94% 已污染），均不可作纯泛化证据。v6 74% 是当前模型在全新冻结集上的真实泛化基线。
+- v5 原本是纯验证集（92%），用户指定用「写几条」修 Y28 后失去纯验证资格；v6 是新建的纯验证集（74% 基线），已测一次、不据其结果改模型。继续提升须新建 `frozen_test_v7`，先冻结测基线再改，改进依据只能来自 v6 诊断与训练数据。
 
 ## 相关文件
 
-- 建集：`lego_slm/build_frozen_test.py`（v1）、`build_frozen_test_v2.py`（v2）、`build_frozen_test_v3.py`（v3）、`build_frozen_test_v4.py`（v4）、`build_frozen_test_v5.py`（v5 纯验证）
-- 双标：`lego_slm/blind_label.py`（`--v2` / `--v3` / `--v4` / `--v5`，支持 `BLIND_MODEL` 环境变量）→ `frozen_blind.json`、`frozen_blind_v2.json`（v3/v4/v5 因显存限制未完成，见上）
-- 路由评测：`lego_slm/evaluate_frozen.py`（`--v2` / `--v3` / `--v4` / `--v5`）
-- 评测结果快照：`frozen_v2_baseline.json` / `frozen_v2_improved.json`；`frozen_v3_baseline.json` / `frozen_v3_improved.json`；`frozen_v4_baseline.json` / `frozen_v4_improved.json`（首轮 90%）；`frozen_v4_patch_improved.json`（二次补词 96%）；`frozen_v4_guard_improved.json`（护栏修复 100%）；`frozen_v5_result.json`（纯验证 92%）
+- 建集：`lego_slm/build_frozen_test.py`（v1）、`build_frozen_test_v2.py`（v2）、`build_frozen_test_v3.py`（v3）、`build_frozen_test_v4.py`（v4）、`build_frozen_test_v5.py`（v5 纯验证→已污染）、`build_frozen_test_v6.py`（v6 纯验证）
+- 双标：`lego_slm/blind_label.py`（`--v2` / `--v3` / `--v4` / `--v5` / `--v6`，支持 `BLIND_MODEL` 环境变量）→ `frozen_blind.json`、`frozen_blind_v2.json`（v3–v6 因显存限制未完成，见上）
+- 路由评测：`lego_slm/evaluate_frozen.py`（`--v2` / `--v3` / `--v4` / `--v5` / `--v6`）
+- 评测结果快照：`frozen_v2_baseline.json` / `frozen_v2_improved.json`；`frozen_v3_baseline.json` / `frozen_v3_improved.json`；`frozen_v4_baseline.json` / `frozen_v4_improved.json`（首轮 90%）；`frozen_v4_patch_improved.json`（二次补词 96%）；`frozen_v4_guard_improved.json`（护栏修复 100%）；`frozen_v5_result.json`（纯验证 92%）；`frozen_v6_baseline.json`（v6 纯验证基线 74%）
+- Y28 修法对照：`y28_baseline.json`（修前基线）、`_backup_pre_y28_guard/`（备份）、`ablation_y42_result.json`（X42 照句补词消融）
 - 改进备份：`lego_slm/_backup_pre_v2_dict/`（词典）、`lego_slm/_backup_pre_v3_guard/`（护栏）、`lego_slm/_backup_pre_v4_dict/`（v4 补词前）、`lego_slm/_backup_pre_v5_dict/`（v4 二次补词前词典+模型）、`lego_slm/_backup_pre_v6_guard/`（X29/X32 护栏修复前）
 - 三方对照：`lego_slm/compare_eval.py`（`--v2`）→ `compare_results.json`、`compare_results_v2.json`
