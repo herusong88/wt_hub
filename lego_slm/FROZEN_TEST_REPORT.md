@@ -533,11 +533,32 @@ v8 86% 当时是最新纯泛化数字，高于 v7 改动前的 v6 74%（说明 v
 - 其余七集零退化：v1 100%、v2 90%→92%、v3 96%、v4 100%、v5 92%→98%（已污染，不作证据）、v6 94%。
 - 回归 15/15 + 66/66、阈值余量 0.281/0.293、delta 0.000、CI 全绿。备份 `_backup_pre_v9_dict/`，落盘 `v9_object_words_result.json`。
 
+## v8 照句补词：用户明确指令补 5 条失败项（v8 污染，集内 100%）
+
+**用户决策**：诊断给出三方案（不补保纯泛化／只补通用 3 条／照原词补 5 条），用户明确选择**照原词补 5 条**。
+
+**诊断结论**：v8 实际失败 5 条（P32/P33/P34/P37/P41），全是裸分不足（raw=1、域命中空/单域）。可追溯性检查显示核心词几乎全是 v8 独有——运营商/月租/流量/算笔账/报名表/年级/联系方式/催交通知/包裹/滞留/网点/情绪/回复话术/资费/捋顺在 labels+v1–v7 全部零命中。两条路线干跑对比：
+
+| 路线 | 修复 | 安全性 | 性质 |
+|---|---|---|---|
+| A 通用语义类（套餐/查下/费用/话术/情绪等可追溯词） | 3/5（P32/P37/P41） | 零误触发、零误放行 | 有部分泛化 |
+| B 照 v8 原词（运营商/报名表/包裹/滞留等） | **5/5** | 零误触发、零误放行 | 零历史支撑，过拟合 |
+
+**执行**：按用户指令落地路线 B（语义归类版）：verify += 套餐/运营商/月租/流量/报名表/联系方式/催交通知/包裹/滞留/网点/资费/用户反馈，code += 算笔账/年级，retrieve += 查下，general += 情绪/回复话术/分类/客服。干跑 labels+v1–v7 零新增误触发、假组合探针零误放行、训练复杂条零退化。重训后权重 md5 仍 `21df935e`、阈值 delta 0.000。
+
+**结果**：
+
+- **v8 集内 90%→100%**（50/50，P32/P33/P34/P37/P41 全修，score 0.829–0.989）。
+- 八集零退化：v1 100%、v2 92%→94%（照句词在早期集部分命中）、v3 96%、v4 100%、v5 98%（已污染）、v6 94%、v7 100%。
+- 回归 15/15 + 66/66、阈值余量 0.281/0.293、delta 0.000、CI 全绿。备份 `_backup_pre_v8_patch/`，落盘 `v8_patch_result.json`。
+
+**纪律声明（重要）**：这是照着 v8 具体条目挑词，与 X42「排流程/列个」、Y28「写几条」同类做法。核心词零历史语义支撑，**换说法即失效**——路线 A 仅修 3/5 而路线 B 修 5/5 的差距就是过拟合的直接证据（与 X42 消融结论一致）。**v8 自此失去纯泛化资格，其 100% 不得作泛化证据**；对外口径回退到 **v2 94%**（早期干净验证，样本不同）。若要可信泛化数字须新建 v9，先冻结测基线再改。
+
 ## 维护约定
 
 - 冻结集哈希变更 = 冻结失效，CI 阻断；确需换集须新建 `frozen_test_v9`（v1–v8 均已用于诊断或验证），并在本报告与 `evaluate_frozen.py` / `ci_check.py` 同步更新哈希。
 - 冻结集准确率**不设 CI 阻断**——v1 100%（诊断集）、v2 90%、v3 96%（诊断集）、v4 100%（含两轮针对性调整）、v5 94%（先 92% 纯验证，后照句补「写几条」修 Y28 已污染）是真实水平的结论，不是代码缺陷；把它设成阻断会诱发"为过测试而调参"的作弊。
-- 任何声称"100% 准确"的对外说法，必须同时注明是在训练/调参集或 v1/v4 集上。**对外纯泛化口径以 v8 90% 为准**（v7 补齐短板后 v8 从 86%→90%；v6 74% 为 v7 改动前基线）——v1/v4/v7 100% 是诊断/调参/改后验证集、v5 98% 含 Y28 照句补词已污染，均不可作纯泛化证据；v2 92% 是早期干净验证（样本不同，可作参考）。v8 90% 是当前定稿模型在从未参与挑词的全新冻结集上的最新纯泛化水平。
+- 任何声称"100% 准确"的对外说法，必须同时注明是在训练/调参集或 v1/v4 集上。**对外口径以 v2 94% 为准**（早期干净验证，样本不同，可作参考）——v1/v4/v7/v8 100% 与 v5 98% 均为诊断/调参/照句补词集，不可作泛化证据。v8 原为最新纯泛化集（90%），但用户明确指令照其 5 条失败项原词补词后已污染，100% 不作泛化证据。当前无干净纯泛化集；若要可信泛化数字须新建 v9，先冻结测基线再改。
 - v5 原本是纯验证集（92%），用户指定用「写几条」修 Y28 后失去纯验证资格；v6 是新建的纯验证集（74% 基线），已测一次、不据其结果改模型；随后按用户要求新建 v7，先冻结测基线 84%、再依据 v6 三大维度诊断改词表/护栏，改后 92%（v7 转改后验证集，非纯泛化）；再按用户要求新建 v8 纯泛化集，只测一次 86%、未据其结果改任何模型（md5 与 v7 改后一致）。之后按用户要求补齐 v7 遗留 4 条短板，**改进依据只用 v7 诊断原文与训练数据、全程未读 v8 挑词**，v8 仅作改后纯泛化只读确认（86%→90%）。继续提升须新建 `frozen_test_v9`，改进依据只能来自 v8 诊断与训练数据。
 
 ## 相关文件
@@ -545,7 +566,7 @@ v8 86% 当时是最新纯泛化数字，高于 v7 改动前的 v6 74%（说明 v
 - 建集：`lego_slm/build_frozen_test.py`（v1）、`build_frozen_test_v2.py`（v2）、`build_frozen_test_v3.py`（v3）、`build_frozen_test_v4.py`（v4）、`build_frozen_test_v5.py`（v5 纯验证→已污染）、`build_frozen_test_v6.py`（v6 纯验证）、`build_frozen_test_v7.py`（v7 先冻结测基线再改）、`build_frozen_test_v8.py`（v8 纯泛化验证）
 - 双标：`lego_slm/blind_label.py`（`--v2` / `--v3` / `--v4` / `--v5` / `--v6` / `--v7` / `--v8`，支持 `BLIND_MODEL` 环境变量）→ `frozen_blind.json`、`frozen_blind_v2.json`（v3–v8 因显存限制未完成，见上）
 - 路由评测：`lego_slm/evaluate_frozen.py`（`--v2` / `--v3` / `--v4` / `--v5` / `--v6` / `--v7` / `--v8`）
-- 评测结果快照：`frozen_v2_baseline.json` / `frozen_v2_improved.json`；`frozen_v3_baseline.json` / `frozen_v3_improved.json`；`frozen_v4_baseline.json` / `frozen_v4_improved.json`（首轮 90%）；`frozen_v4_patch_improved.json`（二次补词 96%）；`frozen_v4_guard_improved.json`（护栏修复 100%）；`frozen_v5_result.json`（纯验证 92%）；`frozen_v6_baseline.json`（v6 纯验证基线 74%）；`frozen_v7_baseline.json`（改前 84%）/ `frozen_v7_result.json`（改后 92%）；`frozen_v8_result.json`（v8 纯泛化基线 86%）；`v9_object_words_result.json`（补 v7 四短板 + v8 纯泛化 86%→90%）
+- 评测结果快照：`frozen_v2_baseline.json` / `frozen_v2_improved.json`；`frozen_v3_baseline.json` / `frozen_v3_improved.json`；`frozen_v4_baseline.json` / `frozen_v4_improved.json`（首轮 90%）；`frozen_v4_patch_improved.json`（二次补词 96%）；`frozen_v4_guard_improved.json`（护栏修复 100%）；`frozen_v5_result.json`（纯验证 92%）；`frozen_v6_baseline.json`（v6 纯验证基线 74%）；`frozen_v7_baseline.json`（改前 84%）/ `frozen_v7_result.json`（改后 92%）；`frozen_v8_result.json`（v8 纯泛化基线 86%）；`v9_object_words_result.json`（补 v7 四短板 + v8 纯泛化 86%→90%）；`v8_patch_result.json`（照 v8 原词补 5 条，v8 污染集内 100%）
 - Y28 修法对照：`y28_baseline.json`（修前基线）、`_backup_pre_y28_guard/`（备份）、`ablation_y42_result.json`（X42 照句补词消融）
-- 改进备份：`lego_slm/_backup_pre_v2_dict/`（词典）、`lego_slm/_backup_pre_v3_guard/`（护栏）、`lego_slm/_backup_pre_v4_dict/`（v4 补词前）、`lego_slm/_backup_pre_v5_dict/`（v4 二次补词前词典+模型）、`lego_slm/_backup_pre_v6_guard/`（X29/X32 护栏修复前）、`lego_slm/_backup_pre_v7_dict/`（v7 改前词典+模型）、`lego_slm/_backup_pre_v9_dict/`（业务对象词补齐前词典+模型）
+- 改进备份：`lego_slm/_backup_pre_v2_dict/`（词典）、`lego_slm/_backup_pre_v3_guard/`（护栏）、`lego_slm/_backup_pre_v4_dict/`（v4 补词前）、`lego_slm/_backup_pre_v5_dict/`（v4 二次补词前词典+模型）、`lego_slm/_backup_pre_v6_guard/`（X29/X32 护栏修复前）、`lego_slm/_backup_pre_v7_dict/`（v7 改前词典+模型）、`lego_slm/_backup_pre_v9_dict/`（业务对象词补齐前词典+模型）、`lego_slm/_backup_pre_v8_patch/`（照 v8 原词补词前词典+模型）
 - 三方对照：`lego_slm/compare_eval.py`（`--v2`）→ `compare_results.json`、`compare_results_v2.json`
