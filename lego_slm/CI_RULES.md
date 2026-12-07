@@ -146,15 +146,20 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 
 ### 4.5 冻结集完整性（`ci_check.py` 内联，阻断）
 
-旧的 `test 16/16 = 100%` 因测试集在训练过程中被反复查看，不能作为泛化证据。新增冻结集 `lego_slm/frozen_test.json`（50 条新任务，日常 25 / 复杂 25，与旧集零重复），作为唯一独立验收口径。
+旧的 `test 16/16 = 100%` 因测试集在训练过程中被反复查看，不能作为泛化证据。新增两批冻结集作为独立验收口径：
+
+- `lego_slm/frozen_test.json`（v1 诊断集，50 条，日常 25 / 复杂 25）——用来**发现**弱点。
+- `lego_slm/frozen_test_v2.json`（v2 验证集，50 条，全新场景与说法）——用来**验证**基于 v1 诊断所做的改进是否泛化。
 
 | 检查项 | 规则 |
 |---|---|
-| SHA256 | 必须等于 `b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c`（按落盘字节算，Windows 为 CRLF） |
-| 读取方隔离 | `train_router.py` / `test_regression.py` / `drift_report.py` / `gen_annotation_doc.py` 源码中不得出现 `frozen_test` |
+| SHA256（v1） | 必须等于 `b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c` |
+| SHA256（v2） | 必须等于 `8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec` |
+| 哈希口径 | 按落盘字节算，Windows 为 CRLF；任一冻结集被改动即阻断 |
+| 读取方隔离 | `train_router.py` / `test_regression.py` / `drift_report.py` / `gen_annotation_doc.py` 源码中不得出现 `frozen_test`（覆盖 v1 与 v2 文件名） |
 | 允许读取方 | 仅 `evaluate_frozen.py`（路由评测）与 `compare_eval.py`（三方对照） |
 
-**冻结集准确率不设阻断**：当前实测 45/50 = 90%，这是真实结论而非代码缺陷；设为阻断会诱发"为过测试而调参"，破坏独立性。改进必须新建 `frozen_test_v2`，不得回头改 v1。详见 `FROZEN_TEST_REPORT.md`。
+**冻结集准确率不设阻断**：v1 实测 45/50 = 90%，v2 改进前 31/50 = 62%、改进后 42/50 = 84%。这些是真实结论而非代码缺陷；设为阻断会诱发"为过测试而调参"，破坏独立性。铁律：**先冻结 + 测基线，再改模型**；改进依据只能来自 v1 诊断与训练数据，不得看 v2 调参。若需继续改进，须新建 `frozen_test_v3`，不得回头改 v1 / v2。详见 `FROZEN_TEST_REPORT.md`。
 
 ---
 
@@ -162,12 +167,13 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 
 | 名称 | 当前值 | 定义位置 | 含义 |
 |---|---|---|---|
-| 难度阈值 | `0.467` | `lego_slm/difficulty_model.json` | 单块 / 组合分界线 |
+| 难度阈值 | `0.465` | `lego_slm/difficulty_model.json` | 单块 / 组合分界线（v2 验证阶段按 v1 诊断扩充词典后重训得到） |
 | 上次阈值 `prev_threshold` | `0.467` | `lego_slm/difficulty_model.json` | 漂移报告 delta 的基准，重训时由 `train_router.py` 写入 |
 | `MARGIN_FLOOR` | `0.10` | `ci_check.py`、`test_regression.py`、`train_router.py` | 阈值双侧最小安全余量 |
 | `ECHO_MIN_RATIO` | `0.70` | `fusion.py` | 判定“复述任务”的相似度下限 |
 | 边界案例数 | 15 | `test_regression.py` | 固化的路由回归用例 |
 | 标注集条数 | 66 | `lego_slm/labels.json` | 人工标注全集 |
+| 冻结集 v1 / v2 条数 | 50 / 50 | `frozen_test.json`、`frozen_test_v2.json` | 独立验收口径，训练/调参禁读 |
 | 漂移探针数 | 2 | `test_regression.py` | id18 同类裸判探针 |
 | 历史探针数 | 5 | `drift_report.py` | 漂移诊断固定探针 |
 | 外部基准探针数 | 6 | `benchmark_results.json` | 现已纳入漂移扫描 |
@@ -175,7 +181,7 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 
 ---
 
-## 6. 当前验收快照（2026-12-06）
+## 6. 当前验收快照（2026-12-07，v2 验证阶段后）
 
 | 项目 | 结果 |
 |---|---|
@@ -183,10 +189,12 @@ MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 | 数据集一致性 | 66/66 通过 |
 | 审计接口 | PASS |
 | 漂移探针 | 2/2 通过 |
-| 阈值 / 余量 | 0.467；日常 0.281，复杂 0.317，均 ≥ 0.10 |
-| 阈值历史 | 上次 0.467 / 当前 0.467，delta 0.000 |
+| 阈值 / 余量 | 0.465；日常 0.279，复杂 0.297，均 ≥ 0.10 |
+| 阈值历史 | 上次 0.467 / 当前 0.465，delta 0.003（≤ 0.10，未触发回滚） |
 | 融合输出审计 | 6/6 干净；来源 / 引导语 / 标记 / 复述 / 空答案均 0/6 |
 | 漂移诊断 | 介入 8 次（含外部基准 1）、唯一 5 条；掩盖误判 0 条；裸模型 66/66 |
+| 冻结集 v1（诊断） | 45/50 = 90%，日常误触发 0/25，复杂漏触发 5/25 |
+| 冻结集 v2（验证） | 改进前 31/50 = 62%（复杂漏触发 19/25）；改进后 42/50 = 84%（复杂漏触发 8/25，日常误触发 0/25） |
 | 提交拦截实测 | 正常 commit 通过（`bf0af36`）；注入 `好的，` 后 commit 被阻断，钩子 exit 1 |
 
 ---

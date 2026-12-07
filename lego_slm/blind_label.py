@@ -62,7 +62,13 @@ def kappa(pairs: list) -> float:
 
 
 def main() -> None:
-    data = json.loads(FROZEN.read_text(encoding="utf-8"))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--v2", action="store_true", help="标注 frozen_test_v2.json（默认 v1）")
+    args = ap.parse_args()
+    frozen = ROOT / ("frozen_test_v2.json" if args.v2 else "frozen_test.json")
+    out_path = ROOT / ("frozen_blind_v2.json" if args.v2 else "frozen_blind.json")
+    data = json.loads(frozen.read_text(encoding="utf-8"))
     tasks = data["tasks"]
     lines = [SYSTEM, "\n\n请标注以下 {} 条任务：\n".format(len(tasks))]
     for t in tasks:
@@ -70,7 +76,8 @@ def main() -> None:
     text, elapsed, tokens = call_model("".join(lines))
     print("27B 标注完成 | {:.1f}s | {} tokens".format(elapsed, tokens))
 
-    found = dict(re.findall(r"\b(F\d{2})\s*[:：]\s*([13])\b", text))
+    # v1 id 前缀 F，v2 前缀 V，两者都要解析
+    found = dict(re.findall(r"\b([FV]\d{2})\s*[:：]\s*([13])\b", text))
     rows = []
     pairs = []
     for t in tasks:
@@ -88,6 +95,7 @@ def main() -> None:
     out = {
         "meta": {
             "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "frozen_set": "frozen_test_v2" if args.v2 else "frozen_test_v1",
             "model": MODEL, "latency_s": elapsed, "tokens": tokens,
             "count": len(tasks), "parsed": valid, "missing": missing,
             "agreement": round(agree_n / valid, 4) if valid else 0.0,
@@ -96,7 +104,7 @@ def main() -> None:
         },
         "rows": rows,
     }
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("解析 {}/{} | 一致 {}/{} = {:.1%} | Kappa {:.3f}".format(
         valid, len(tasks), agree_n, valid, out["meta"]["agreement"], out["meta"]["kappa"]))
     if missing:
@@ -104,7 +112,7 @@ def main() -> None:
     disagreements = [r for r in rows if r["agree"] is False]
     for r in disagreements:
         print("  分歧 {} 主={} 盲={} | {}".format(r["id"], r["main"], r["blind"], r["task"]))
-    print("结果已写入:", OUT)
+    print("结果已写入:", out_path)
 
 
 if __name__ == "__main__":

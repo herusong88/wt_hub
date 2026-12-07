@@ -6,9 +6,11 @@
   - 训练脚本 train_router.py、回归 test_regression.py、漂移 drift_report.py
     一律不得读取本文件，避免冻结集被间接用于调参。
 
-运行：python -m lego_slm.evaluate_frozen
+运行：python -m lego_slm.evaluate_frozen           （v1 诊断集）
+      python -m lego_slm.evaluate_frozen --v2      （v2 验证集）
 """
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -16,36 +18,47 @@ from pathlib import Path
 from .difficulty import DifficultyModel
 
 ROOT = Path(__file__).resolve().parent
-FROZEN = ROOT / "frozen_test.json"
 MODEL = ROOT / "difficulty_model.json"
 
-# 冻结时记录的哈希；任何对 frozen_test.json 的修改都会导致校验失败。
-EXPECTED_SHA = "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"
+# 冻结时记录的哈希；任何对冻结集的修改都会导致校验失败。
+FROZEN_SETS = {
+    "v1": ("frozen_test.json", "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"),
+    "v2": ("frozen_test_v2.json", "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec"),
+}
 
 
-def verify_frozen() -> bool:
-    if not FROZEN.exists():
-        print("[冻结校验] 缺少 frozen_test.json")
+def verify_frozen(frozen: Path, expected_sha: str) -> bool:
+    if not frozen.exists():
+        print("[冻结校验] 缺少 {}".format(frozen.name))
         return False
-    sha = hashlib.sha256(FROZEN.read_bytes()).hexdigest()
-    if sha != EXPECTED_SHA:
-        print("[冻结校验] SHA256 不符！期望 {}，实际 {}".format(EXPECTED_SHA, sha))
-        print("             冻结集不可修改；若确需换集，请新建 frozen_test_v2 并同步更新哈希。")
+    sha = hashlib.sha256(frozen.read_bytes()).hexdigest()
+    if sha != expected_sha:
+        print("[冻结校验] SHA256 不符！期望 {}，实际 {}".format(expected_sha, sha))
+        print("             冻结集不可修改；若确需换集，请新建 v3 并同步更新哈希。")
         return False
-    print("[冻结校验] SHA256 一致，文件未被改动")
+    print("[冻结校验] {} SHA256 一致，文件未被改动".format(frozen.name))
     return True
 
 
 def main() -> None:
-    if not verify_frozen():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--v2", action="store_true", help="评测 v2 验证集（默认 v1 诊断集）")
+    ap.add_argument("--tag", default="", help="结果标签，用于区分改进前/后基线，如 '改进前基线'")
+    args = ap.parse_args()
+    version = "v2" if args.v2 else "v1"
+    fname, expected_sha = FROZEN_SETS[version]
+    frozen = ROOT / fname
+
+    if not verify_frozen(frozen, expected_sha):
         raise SystemExit(1)
-    data = json.loads(FROZEN.read_text(encoding="utf-8"))
+    data = json.loads(frozen.read_text(encoding="utf-8"))
     tasks = data["tasks"]
     model = DifficultyModel.load()
 
     hits = daily_false = complex_miss = 0
     daily_total = complex_total = 0
-    print("\n=== 冻结集评测（{} 条，训练/调参全程未接触）===".format(len(tasks)))
+    tag = " | {}".format(args.tag) if args.tag else ""
+    print("\n=== 冻结集 {} 评测（{} 条，训练/调参全程未接触）{} ===".format(version, len(tasks), tag))
     print("阈值 {:.3f} | 模型 md5 {}".format(
         model.threshold, hashlib.md5(MODEL.read_bytes()).hexdigest()[:12]))
     for t in tasks:

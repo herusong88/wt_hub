@@ -21,12 +21,15 @@ from .ollama_block import build_real_blocks
 from .orchestrator import Orchestrator
 
 ROOT = Path(__file__).resolve().parent
-FROZEN = ROOT / "frozen_test.json"
-OUT = ROOT.parent / "compare_results.json"
 ENDPOINT = "http://127.0.0.1:11434/api/generate"
 BIG_MODEL = "qwen3.5:27b"
 JUDGE_MODEL = "qwen3.8:27b"  # 裁判与作答大模型不同，降低自我偏好
-EXPECTED_SHA = "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"
+FROZEN_SETS = {
+    "v1": ("frozen_test.json", "compare_results.json",
+           "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"),
+    "v2": ("frozen_test_v2.json", "compare_results_v2.json",
+           "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec"),
+}
 
 JUDGE_SYSTEM = """你是严格的答案评审员。下面是一批任务，每个任务有三份匿名答案（标记 A/B/C）。
 请逐条按 4 个维度打分，每项 1-5 的整数分，然后给出总分（四项相加，满分 20）。
@@ -39,7 +42,8 @@ JUDGE_SYSTEM = """你是严格的答案评审员。下面是一批任务，每�
 
 要求：
 - 三份答案一视同仁，不要猜测来源，不要因为风格偏好打分。
-- 只输出 JSON，格式：{"F01":{"A":[完成度,准确性,结构,简洁],"B":[...],"C":[...]},...}
+- 只输出 JSON，格式：{"任务编号":{"A":[完成度,准确性,结构,简洁],"B":[...],"C":[...]},...}
+  任务编号直接用题目里的编号（可能是 F01 或 V01），原样照抄。
 - 不输出任何解释文字、不加代码块标记。"""
 
 
@@ -151,15 +155,20 @@ def summarize(rows: list, judge: dict) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=50, help="评测条数，默认 50")
+    ap.add_argument("--v2", action="store_true", help="评测 v2 验证集（默认 v1 诊断集）")
     ap.add_argument("--judge-only", action="store_true", help="只重跑裁判，复用已有三方答案（裁判 JSON 被截断时用）")
     args = ap.parse_args()
+    version = "v2" if args.v2 else "v1"
+    fname, outname, expected_sha = FROZEN_SETS[version]
+    frozen = ROOT / fname
+    out = ROOT.parent / outname
 
-    if hashlib.sha256(FROZEN.read_bytes()).hexdigest() != EXPECTED_SHA:
+    if hashlib.sha256(frozen.read_bytes()).hexdigest() != expected_sha:
         raise SystemExit("冻结集 SHA256 不符，拒绝评测")
 
     if args.judge_only:
-        prev = json.loads(OUT.read_text(encoding="utf-8"))
-        by_id = {t["id"]: t for t in json.loads(FROZEN.read_text(encoding="utf-8"))["tasks"]}
+        prev = json.loads(out.read_text(encoding="utf-8"))
+        by_id = {t["id"]: t for t in json.loads(frozen.read_text(encoding="utf-8"))["tasks"]}
         rows = []
         for p in prev["rows"]:
             rows.append({
@@ -170,7 +179,7 @@ def main() -> None:
             })
         print("复用已有 {} 条三方答案，仅重跑裁判".format(len(rows)))
     else:
-        data = json.loads(FROZEN.read_text(encoding="utf-8"))
+        data = json.loads(frozen.read_text(encoding="utf-8"))
         rows = build_answers(data["tasks"], min(args.limit, len(data["tasks"])))
 
     print("\n开始盲评（{} 条 × 3 方）...".format(len(rows)))
@@ -182,7 +191,8 @@ def main() -> None:
     result = {
         "meta": {
             "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "frozen_sha": EXPECTED_SHA,
+            "frozen_set": version,
+            "frozen_sha": expected_sha,
             "n": len(rows),
             "big_model": BIG_MODEL,
             "judge_model": JUDGE_MODEL,
@@ -193,7 +203,7 @@ def main() -> None:
         "rows": summary,
         "blind_mapping": judge["mapping"],
     }
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print("\n=== 盲评汇总（满分 20）===")
     for label, name in (("single", "单块3B"), ("mixture", "组合3B"), ("big", "大模型27B")):
@@ -203,7 +213,7 @@ def main() -> None:
         if vals:
             print("{:<10} 平均分 {:.2f}/20 | 平均 token {:.0f} | 平均延迟 {:.1f}s | n={}".format(
                 name, sum(vals)/len(vals), sum(toks)/len(toks), sum(lats)/len(lats), len(vals)))
-    print("\n结果已写入:", OUT)
+    print("\n结果已写入:", out)
 
 
 if __name__ == "__main__":

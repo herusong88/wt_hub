@@ -1,0 +1,30 @@
+{
+  "version": "v2_baseline_before_dict_expand",
+  "threshold": 0.46749999999999997,
+  "model_md5": "b48ea96fe6c020d70b3ef52d2f5f8278",
+  "frozen_v2_sha": "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec",
+  "accuracy": "31/50=62.0%",
+  "daily_false": "0/25",
+  "complex_miss": "19/25",
+  "missed_ids": [
+    "V26",
+    "V27",
+    "V28",
+    "V29",
+    "V30",
+    "V32",
+    "V33",
+    "V34",
+    "V36",
+    "V37",
+    "V38",
+    "V40",
+    "V41",
+    "V42",
+    "V44",
+    "V46",
+    "V47",
+    "V48",
+    "V50"
+  ]
+}

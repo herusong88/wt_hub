@@ -7,9 +7,9 @@
   2. audit_fusion_output  融合输出五项扫描（来源/引导语/标记/复述/空答案）
   3. drift_report 中的阈值余量（从报告文本提取；该脚本本身只打印不返回非零）
   4. 标注文档阈值同步检查（gen_annotation_doc --check，防止整篇重生成导致回退）
-  5. 冻结集完整性：SHA256 未被改动，且训练/回归/漂移脚本未读取 frozen_test.json
+  5. 冻结集完整性：v1 与 v2 的 SHA256 均未被改动，且训练/回归/漂移脚本未读取任一冻结集
 
-信息性步骤（不阻断）：drift_report 全文输出；冻结集评测结果（90% 为已知过拟合证据）。
+信息性步骤（不阻断）：drift_report 全文输出；冻结集评测结果（v1 诊断集 90%、v2 验证集改进前 62%/改进后 84% 均为已知证据）。
 
 用法（项目根目录）：
   python lego_slm/ci_check.py
@@ -37,8 +37,11 @@ MARGIN_RE = re.compile(
     r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)"
 )
 
-FROZEN_SHA = "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"
-# 这些脚本在训练/调参/回归/漂移阶段运行，绝不允许读取冻结集
+FROZEN_SETS = {
+    "frozen_test.json": "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c",
+    "frozen_test_v2.json": "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec",
+}
+# 这些脚本在训练/调参/回归/漂移阶段运行，绝不允许读取任一冻结集
 FROZEN_FORBIDDEN_READERS = (
     "train_router.py", "test_regression.py", "drift_report.py", "gen_annotation_doc.py",
 )
@@ -49,16 +52,21 @@ def check_frozen() -> list:
     import hashlib
 
     problems = []
-    frozen = ROOT / "lego_slm" / "frozen_test.json"
-    if not frozen.exists():
-        return ["缺少 frozen_test.json"]
-    sha = hashlib.sha256(frozen.read_bytes()).hexdigest()
-    if sha != FROZEN_SHA:
-        problems.append("frozen_test.json SHA256 不符：{}".format(sha))
+    for fname, expected in FROZEN_SETS.items():
+        frozen = ROOT / "lego_slm" / fname
+        if not frozen.exists():
+            problems.append("缺少 {}".format(fname))
+            continue
+        sha = hashlib.sha256(frozen.read_bytes()).hexdigest()
+        if sha != expected:
+            problems.append("{} SHA256 不符：{}".format(fname, sha))
     for name in FROZEN_FORBIDDEN_READERS:
         path = ROOT / "lego_slm" / name
-        if path.exists() and "frozen_test" in path.read_text(encoding="utf-8"):
-            problems.append("{} 不应读取 frozen_test.json".format(name))
+        if path.exists():
+            txt = path.read_text(encoding="utf-8")
+            for fname in FROZEN_SETS:
+                if fname.replace(".json", "") in txt:
+                    problems.append("{} 不应读取 {}".format(name, fname))
     return problems
 
 
@@ -120,7 +128,7 @@ def main() -> int:
             print("  FAIL:", p)
         failures.append("冻结集完整性检查失败")
     else:
-        print("  SHA256 一致，训练/回归脚本未读取冻结集，PASS")
+        print("  v1/v2 SHA256 一致，训练/回归脚本未读取任一冻结集，PASS")
 
     print("\n" + "=" * 68)
     if failures:
