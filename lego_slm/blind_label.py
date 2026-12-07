@@ -71,9 +71,10 @@ def main() -> None:
     ap.add_argument("--v5", action="store_true", help="标注 frozen_test_v5.json（默认 v1）")
     ap.add_argument("--v6", action="store_true", help="标注 frozen_test_v6.json（默认 v1）")
     ap.add_argument("--v7", action="store_true", help="标注 frozen_test_v7.json（默认 v1）")
+    ap.add_argument("--v8", action="store_true", help="标注 frozen_test_v8.json（默认 v1）")
     args = ap.parse_args()
-    version = ("v7" if args.v7 else ("v6" if args.v6 else ("v5" if args.v5 else ("v4" if args.v4 else (
-        "v3" if args.v3 else ("v2" if args.v2 else "v1"))))))
+    version = ("v8" if args.v8 else ("v7" if args.v7 else ("v6" if args.v6 else ("v5" if args.v5 else ("v4" if args.v4 else (
+        "v3" if args.v3 else ("v2" if args.v2 else "v1")))))))
     files = {
         "v1": ("frozen_test.json", "frozen_blind.json"),
         "v2": ("frozen_test_v2.json", "frozen_blind_v2.json"),
@@ -82,6 +83,7 @@ def main() -> None:
         "v5": ("frozen_test_v5.json", "frozen_blind_v5.json"),
         "v6": ("frozen_test_v6.json", "frozen_blind_v6.json"),
         "v7": ("frozen_test_v7.json", "frozen_blind_v7.json"),
+        "v8": ("frozen_test_v8.json", "frozen_blind_v8.json"),
     }
     frozen = ROOT / files[version][0]
     out_path = ROOT / files[version][1]
@@ -93,8 +95,8 @@ def main() -> None:
     text, elapsed, tokens = call_model("".join(lines))
     print("27B 标注完成 | {:.1f}s | {} tokens".format(elapsed, tokens))
 
-    # id 前缀：v1=F、v2=V、v3=W、v4=X、v5=Y、v6=Z、v7=Q，全部解析
-    found = dict(re.findall(r"\b([FVWXYZQ]\d{2})\s*[:：]\s*([13])\b", text))
+    # id 前缀：v1=F、v2=V、v3=W、v4=X、v5=Y、v6=Z、v7=Q、v8=P，全部解析
+    found = dict(re.findall(r"\b([FVWXYZQP]\d{2})\s*[:：]\s*([13])\b", text))
     rows = []
     pairs = []
     for t in tasks:
