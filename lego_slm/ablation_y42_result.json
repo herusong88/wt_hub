@@ -1,0 +1,170 @@
+{
+  "purpose": "X42 照句补词消融：回退到 v4 补词前，量化 v4 集内虚高与 v5 泛化",
+  "discipline": "只读冻结集评测，不训练/不调参/不写回定稿模型；v5 结果不得用于改模型",
+  "versions": {
+    "current": {
+      "model_md5": "7bc87540418d",
+      "sets": {
+        "v2": {
+          "accuracy": "45/50=90.0%",
+          "hit": 45,
+          "total": 50,
+          "daily_false": "0/25",
+          "complex_miss": "5/25",
+          "threshold": 0.465,
+          "watched": {}
+        },
+        "v4": {
+          "accuracy": "50/50=100.0%",
+          "hit": 50,
+          "total": 50,
+          "daily_false": "0/27",
+          "complex_miss": "0/23",
+          "threshold": 0.465,
+          "watched": {
+            "X42": {
+              "task": "筹划一次客户沙龙：定主题，排流程，最后列个物料清单。",
+              "score": 0.484,
+              "raw": 3,
+              "final": 3,
+              "matched_domains": [
+                "plan"
+              ],
+              "actions": [
+                "列个"
+              ]
+            }
+          }
+        },
+        "v5": {
+          "accuracy": "46/50=92.0%",
+          "hit": 46,
+          "total": 50,
+          "daily_false": "1/27",
+          "complex_miss": "3/23",
+          "threshold": 0.465,
+          "watched": {
+            "Y42": {
+              "task": "筹划一场社区趣味运动会：定主题，排赛程，最后列一份器材清单。",
+              "score": 0.361,
+              "raw": 1,
+              "final": 1,
+              "matched_domains": [
+                "plan"
+              ],
+              "actions": []
+            }
+          }
+        }
+      }
+    },
+    "x42_terms_removed": {
+      "model_md5": "7bc87540418d",
+      "sets": {
+        "v2": {
+          "accuracy": "45/50=90.0%",
+          "hit": 45,
+          "total": 50,
+          "daily_false": "0/25",
+          "complex_miss": "5/25",
+          "threshold": 0.465,
+          "watched": {}
+        },
+        "v4": {
+          "accuracy": "49/50=98.0%",
+          "hit": 49,
+          "total": 50,
+          "daily_false": "0/27",
+          "complex_miss": "1/23",
+          "threshold": 0.465,
+          "watched": {
+            "X42": {
+              "task": "筹划一次客户沙龙：定主题，排流程，最后列个物料清单。",
+              "score": 0.334,
+              "raw": 1,
+              "final": 1,
+              "matched_domains": [
+                "plan"
+              ],
+              "actions": []
+            }
+          }
+        },
+        "v5": {
+          "accuracy": "46/50=92.0%",
+          "hit": 46,
+          "total": 50,
+          "daily_false": "1/27",
+          "complex_miss": "3/23",
+          "threshold": 0.465,
+          "watched": {
+            "Y42": {
+              "task": "筹划一场社区趣味运动会：定主题，排赛程，最后列一份器材清单。",
+              "score": 0.361,
+              "raw": 1,
+              "final": 1,
+              "matched_domains": [
+                "plan"
+              ],
+              "actions": []
+            }
+          }
+        }
+      }
+    },
+    "v4_baseline": {
+      "model_md5": "7bc87540418d",
+      "sets": {
+        "v2": {
+          "accuracy": "45/50=90.0%",
+          "hit": 45,
+          "total": 50,
+          "daily_false": "0/25",
+          "complex_miss": "5/25",
+          "threshold": 0.465,
+          "watched": {}
+        },
+        "v4": {
+          "accuracy": "45/50=90.0%",
+          "hit": 45,
+          "total": 50,
+          "daily_false": "0/27",
+          "complex_miss": "5/23",
+          "threshold": 0.465,
+          "watched": {
+            "X42": {
+              "task": "筹划一次客户沙龙：定主题，排流程，最后列个物料清单。",
+              "score": 0.334,
+              "raw": 1,
+              "final": 1,
+              "matched_domains": [
+                "plan"
+              ],
+              "actions": []
+            }
+          }
+        },
+        "v5": {
+          "accuracy": "45/50=90.0%",
+          "hit": 45,
+          "total": 50,
+          "daily_false": "1/27",
+          "complex_miss": "4/23",
+          "threshold": 0.465,
+          "watched": {
+            "Y42": {
+              "task": "筹划一场社区趣味运动会：定主题，排赛程，最后列一份器材清单。",
+              "score": 0.361,
+              "raw": 1,
+              "final": 1,
+              "matched_domains": [
+                "plan"
+              ],
+              "actions": []
+            }
+          }
+        }
+      }
+    }
+  }
+}
