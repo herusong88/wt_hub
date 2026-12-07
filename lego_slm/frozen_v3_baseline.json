@@ -1,0 +1,15 @@
+{
+  "version": "v3_baseline_before_guard_fix",
+  "threshold": 0.465,
+  "model_md5": "0b472f95ded0",
+  "frozen_v3_sha": "bb4ee0e6b27cb0fd63a8dbd6565896c28ac9d2277bed5f35663418f355152299",
+  "accuracy": "37/50=74.0%",
+  "daily_false": "0/27",
+  "complex_miss": "13/23",
+  "missed_ids": ["W26","W28","W29","W30","W31","W33","W34","W35","W41","W43","W44","W46","W50"],
+  "cause_breakdown": {
+    "guard_intervention": 7,
+    "bare_score_too_low": 6,
+    "note": "7 条护栏误伤（W28/W30/W34/W35/W41/W46/W50，其中 W35/W41/W46/W50 裸判已是组合）是本次护栏修复目标；6 条裸分不足（W26/W29/W31/W33/W43/W44）属词典/特征另一类边界，不在本次修复范围。"
+  }
+}

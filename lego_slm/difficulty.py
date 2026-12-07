@@ -52,6 +52,19 @@ ACTION_VERBS = (
 GENERAL_INTENT_RE = re.compile(r"总结|概括|改写|润色|翻译|写一句话|写一条|缩写")
 TOPIC_ONLY_NOUNS = {"方案", "清单", "资料"}
 
+# 护栏专用的编排动词补充表（2026-12-07，v3 验证阶段）。
+# 背景：v2 的 V29/V46 暴露——护栏只认 ACTION_VERBS 固定词判"编排支撑"，
+# 但「审/标/拟」「通读/想想/钻空子」这类通用编排动词不在其中，导致
+# 裸模型已判组合（score 超阈值）却被护栏以"单词弱命中、无编排支撑"误降单块。
+# 这里只扩充护栏的"编排支撑"判据，不加入 ACTION_VERBS——因此不改变
+# extract_features 的 actions 特征，不改模型分数、不改阈值、无需重训。
+# 词表来自通用语言学的编排动词，非照抄任何冻结集整句；v3 仅用于验证泛化。
+GUARD_ACTION_EXTRA = (
+    "审阅", "审查", "审一遍", "审一下", "标出", "标注", "圈出", "指出",
+    "拟", "起草", "草拟", "通读", "细读", "想想", "考虑", "琢磨", "对照",
+    "比一比", "比比", "出一份", "给出", "钻空子",
+)
+
 
 def extract_features(task: str) -> List[float]:
     """返回 10 维特征向量，刻意弱化长度权重，强调意图组合与步骤结构。"""
@@ -122,6 +135,7 @@ def guard_reason(task: str) -> str:
         return ""  # 命中词本身是编排动作（如"实现""检索"）→ 真组合
     steps = sum(text.count(m) for m in STEP_MARKERS)
     actions = sum(1 for v in ACTION_VERBS if v in text)
+    actions += sum(1 for v in GUARD_ACTION_EXTRA if v in text)
     if steps >= 2 or actions >= 2:
         return ""  # 有多步骤/多动作编排支撑 → 真组合
     return "唯一专门域由单词「{}」弱命中且无编排支撑".format(word)

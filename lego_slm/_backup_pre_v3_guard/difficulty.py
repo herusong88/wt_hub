@@ -1,0 +1,286 @@
+"""难度路由学习：从任务文本提取意图特征，学习激活块数阈值。
+
+设计原则：
+1. 不依赖字符长度单变量——长度只是弱信号，多意图/多步骤才是组合的真实理由。
+2. 纯 Python 实现逻辑回归，零第三方依赖，便于在边缘设备部署。
+3. 权重由合成任务集训练，决策阈值由 benchmark_results.json 的真实任务校准。
+"""
+
+import json
+import math
+import re
+from pathlib import Path
+from typing import Dict, List, Sequence, Tuple
+
+MODEL_PATH = Path(__file__).resolve().parent / "difficulty_model.json"
+
+# 意图词典：命中不同域才说明需要不同技能的积木块协同
+# 同义扩展说明（2026-12-07）：
+# 依据 frozen_test_v1 的 5 条漏触发诊断——模型只认「检索/校验/拆解/分配」
+# 固定词，换成同义表达（查一下/核对来源/比较/核实/拆成/定位/查定义）就特征全空。
+# 这里补的是「语义等价的通用同义词」，不是照抄任何冻结集的句子：
+#   retrieve: 查查/查证/搜集/收集/扒一下/找一下（查的同义）
+#   verify:   核实/确认/排查/自洽检查/比对/对一遍/找问题/找原因/是不是（核对的同义）
+#   plan:     拆成/切成/理一下/排先后/重点/建议（拆解分配的同类编排）
+#   code:     程序/查询语句/导出/重算/小程序（脚本写表的同义）
+# 通用同义词Ironically 也会命中 v2，但 v2 未被用于挑选这些词，仅用于验证泛化。
+DOMAIN_PATTERNS: Dict[str, str] = {
+    "code": r"代码|python|脚本|函数|编程|实现|程序|汇总成表|导出|重算|小程序|查询语句|跑一下|吞吐量",
+    "verify": r"校验|审核|检查|漏洞|边界|验证|复核|自洽|核对|比对|校对|核实|确认|排查|找问题|找原因|定位|是不是|对一遍|对一下|风险|异常|离谱|录错",
+    "retrieve": r"检索|资料|搜索|查询|查找|文献|调研|查查|查证|查一下|搜集|收集|公开资料|黑话|定义|原始数据",
+    "plan": r"设计|流程|步骤|规划|拆解|分配|调度|方案|清单|安排|制定|跟踪|梳理|拆成|切成|理一下|排个先后|先后顺序|重点|建议|预案|策划|预算",
+    "general": r"提醒|改写|文案|润色|翻译|朋友圈|写一句话|总结|归纳|评估|归归类|归类",
+}
+
+STEP_MARKERS = (
+    "先", "再", "然后", "最后", "接着", "之后", "首先", "其次", "随后", "并", "且", "同时",
+)
+
+CLAUSE_RE = re.compile(r"[、，,；;。!！?？:：]")
+
+# 编排型动作：即使没有“先/再/最后”，多个动作并列也说明需要多块协同
+ACTION_VERBS = (
+    "拆解", "分配", "梳理", "制定", "设定", "跟踪", "整理", "安排", "规划",
+    "设计", "检查", "校验", "审核", "检索", "总结", "验证", "实现", "优化",
+    # 同义扩展：v1 诊断出的跨域编排动词同义表达（非照抄冻结集句子）
+    "拆成", "切成", "核实", "确认", "排查", "查证", "搜集", "收集", "对比",
+    "归纳", "评估", "导出", "重算", "策划", "核对", "找原因", "找问题",
+)
+
+# 主题名词抑制：概括/改写类任务里，"方案/清单/资料"常是被处理的对象，
+# 不是独立技能域。仅在无多步骤、无多动作编排时生效，避免误伤真组合。
+GENERAL_INTENT_RE = re.compile(r"总结|概括|改写|润色|翻译|写一句话|写一条|缩写")
+TOPIC_ONLY_NOUNS = {"方案", "清单", "资料"}
+
+
+def extract_features(task: str) -> List[float]:
+    """返回 10 维特征向量，刻意弱化长度权重，强调意图组合与步骤结构。"""
+    text = task.strip()
+    domains = [name for name, pat in DOMAIN_PATTERNS.items() if re.search(pat, text, re.I)]
+    steps = sum(text.count(m) for m in STEP_MARKERS)
+    clauses = len(CLAUSE_RE.findall(text))
+    actions = sum(1 for v in ACTION_VERBS if v in text)
+
+    # 主题名词抑制：只由纯主题名词命中的专门域不计入跨域组合
+    if GENERAL_INTENT_RE.search(text) and steps < 2 and actions < 2:
+        for name in SPECIAL_DOMAINS:
+            words = set(re.findall(DOMAIN_PATTERNS[name], text))
+            if words and words <= TOPIC_ONLY_NOUNS and name in domains:
+                domains.remove(name)
+
+    verbs = len(set(domains))
+    return [
+        math.log1p(len(text)) / 5.0,        # 0: 长度（弱信号）
+        float(verbs),                       # 1: 不同意图域数量
+        float(steps),                       # 2: 步骤连接词数量
+        float(clauses),                     # 3: 子句数量
+        1.0 if "code" in domains else 0.0,  # 4: 代码意图
+        1.0 if "verify" in domains else 0.0,# 5: 校验意图
+        1.0 if "retrieve" in domains else 0.0,# 6: 检索意图
+        1.0 if "plan" in domains else 0.0,  # 7: 规划意图
+        float(len(domains) >= 2),           # 8: 跨域组合标志
+        float(actions),                     # 9: 编排型动作动词数量
+    ]
+
+
+FEATURE_NAMES = [
+    "log_len", "domains", "steps", "clauses",
+    "code", "verify", "retrieve", "plan", "cross_domain", "actions",
+]
+
+
+def oracle_n(task: str) -> int:
+    """结构oracle：按任务需要的技能域数判定应激活几块（用于生成训练标签）。"""
+    f = extract_features(task)
+    if f[8] >= 1.0 or f[2] >= 2.0 or f[1] >= 3.0:
+        return 3
+    return 1
+
+
+# ── 处理原则护栏（推理时一票否决，与权重无关，重训后依然生效）──────────────
+# 原则：单词命中不构成组合。仅当「唯一专门域且只命中一个非动作词、又无多步骤
+#      或多动作编排」时，判定为假组合，强制降为单块。
+# 该规则只做减法（模型判 3 → 降 1），不会把单块抬成组合，因此不会新增误触发。
+SPECIAL_DOMAINS = ("code", "verify", "retrieve", "plan")
+
+
+def guard_reason(task: str) -> str:
+    """返回假组合拦截理由；空串表示护栏不触发。"""
+    text = task.strip()
+    spec: Dict[str, List[str]] = {}
+    for name in SPECIAL_DOMAINS:
+        words = re.findall(DOMAIN_PATTERNS[name], text)
+        if words:
+            spec[name] = words
+    if len(spec) != 1:
+        return ""  # 无专门域（本就是单块）或多域交叉（真组合）都不拦
+    words = list(spec.values())[0]
+    if len(set(words)) > 1:
+        return ""  # 唯一域由多个不同词命中 → 有实质检索/校验内容
+    word = words[0]
+    if word in ACTION_VERBS:
+        return ""  # 命中词本身是编排动作（如"实现""检索"）→ 真组合
+    steps = sum(text.count(m) for m in STEP_MARKERS)
+    actions = sum(1 for v in ACTION_VERBS if v in text)
+    if steps >= 2 or actions >= 2:
+        return ""  # 有多步骤/多动作编排支撑 → 真组合
+    return "唯一专门域由单词「{}」弱命中且无编排支撑".format(word)
+
+
+def _sigmoid(z: float) -> float:
+    if z >= 0:
+        return 1.0 / (1.0 + math.exp(-z))
+    e = math.exp(z)
+    return e / (1.0 + e)
+
+
+def standardize(rows: Sequence[Sequence[float]]) -> Tuple[List[List[float]], List[float], List[float]]:
+    n = len(rows[0])
+    means = [sum(r[j] for r in rows) / len(rows) for j in range(n)]
+    stds = []
+    for j in range(n):
+        var = sum((r[j] - means[j]) ** 2 for r in rows) / max(1, len(rows) - 1)
+        stds.append(math.sqrt(var) or 1.0)
+    out = [[(r[j] - means[j]) / stds[j] for j in range(n)] for r in rows]
+    return out, means, stds
+
+
+def fit_logistic(
+    rows: Sequence[Sequence[float]],
+    labels: Sequence[int],
+    lr: float = 0.15,
+    epochs: int = 1200,
+    l2: float = 0.02,
+) -> Tuple[List[float], float]:
+    """L2 正则逻辑回归，纯 Python 梯度下降。"""
+    x, _, _ = standardize(rows)
+    n = len(x[0])
+    w = [0.0] * n
+    b = 0.0
+    m = len(x)
+    # 标签 1 -> 0（单块），3 -> 1（组合）
+    y = [1.0 if v == 3 else 0.0 for v in labels]
+    for _ in range(epochs):
+        gw = [0.0] * n
+        gb = 0.0
+        for xi, yi in zip(x, y):
+            p = _sigmoid(sum(a * c for a, c in zip(w, xi)) + b)
+            d = p - yi
+            for j in range(n):
+                gw[j] += d * xi[j]
+            gb += d
+        for j in range(n):
+            w[j] -= lr * (gw[j] / m + l2 * w[j])
+        b -= lr * gb / m
+    return w, b
+
+
+def calibrate_threshold(
+    rows: Sequence[Sequence[float]],
+    labels: Sequence[int],
+    w: Sequence[float],
+    b: float,
+    means: Sequence[float],
+    stds: Sequence[float],
+    margin: float = 0.15,
+) -> float:
+    """用验证集校准阈值：日常误触发重罚；零损失区间取中点以最大化双侧余量。"""
+    scores = []
+    for r, lab in zip(rows, labels):
+        z = sum(w[j] * (r[j] - means[j]) / stds[j] for j in range(len(w))) + b
+        scores.append((_sigmoid(z), lab))
+    candidates = [i / 200.0 for i in range(40, 161)]
+    losses = []
+    for t in candidates:
+        loss = 0.0
+        for s, lab in scores:
+            if lab == 1:  # 日常：应低于阈值，误触发重罚
+                loss += max(0.0, s - t + margin) * 2.0
+            else:         # 复杂：应高于阈值
+                loss += max(0.0, t - s + margin)
+        losses.append((loss, t))
+    best_loss = min(loss for loss, _ in losses)
+    optimal = [t for loss, t in losses if loss <= best_loss + 1e-12]
+    # 原实现取零损失区间左端，余量全压在复杂类一侧；改取区间中点，
+    # 在代价已平衡的前提下同时最大化日常/复杂两侧的安全边际。
+    return (min(optimal) + max(optimal)) / 2.0
+
+
+class DifficultyModel:
+    def __init__(
+        self,
+        w: Sequence[float],
+        b: float,
+        means: Sequence[float],
+        stds: Sequence[float],
+        threshold: float,
+        prev_threshold: float | None = None,
+    ):
+        self.w = list(w)
+        self.b = b
+        self.means = list(means)
+        self.stds = list(stds)
+        self.threshold = threshold
+        self.prev_threshold = prev_threshold  # 上次校准阈值，用于漂移报告中的 delta 指标
+
+    def score(self, task: str) -> float:
+        f = extract_features(task)
+        z = sum(self.w[j] * (f[j] - self.means[j]) / self.stds[j] for j in range(len(self.w))) + self.b
+        return _sigmoid(z)
+
+    def raw_predict_n(self, task: str) -> int:
+        """裸模型判定，不经过护栏——用于观测护栏掩盖的模型漂移。"""
+        return 3 if self.score(task) >= self.threshold else 1
+
+    def intervene(self, task: str) -> dict:
+        """返回一次裁决的完整元数据，便于审计护栏对原始判定的改动。"""
+        score = self.score(task)
+        raw = 3 if score >= self.threshold else 1
+        reason = guard_reason(task)
+        final = 1 if reason else raw
+        return {
+            "task": task,
+            "score": score,
+            "threshold": self.threshold,
+            "raw_n": raw,       # 裸模型判定
+            "final_n": final,   # 护栏后判定
+            "intervened": bool(reason),  # 护栏是否改判
+            "reason": reason,
+        }
+
+    def predict_n(self, task: str) -> int:
+        """模型打分后，经过处理原则护栏做最终裁决。"""
+        if guard_reason(task):
+            return 1  # 假组合：一票否决降为单块
+        return 3 if self.score(task) >= self.threshold else 1
+
+    def to_dict(self) -> dict:
+        return {
+            "version": 1,
+            "feature_names": FEATURE_NAMES,
+            "weights": self.w,
+            "bias": self.b,
+            "means": self.means,
+            "stds": self.stds,
+            "threshold": self.threshold,
+            "prev_threshold": self.prev_threshold,
+            "threshold_note": "由验证集校准：日常误触发权重 x2，零损失区间取中点以最大化双侧余量",
+        }
+
+    def save(self, path: Path = MODEL_PATH) -> None:
+        path.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+
+    @classmethod
+    def load(cls, path: Path = MODEL_PATH) -> "DifficultyModel":
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return cls(
+            d["weights"], d["bias"], d["means"], d["stds"], d["threshold"],
+            d.get("prev_threshold"),
+        )
+
+
+def train_from_rows(rows: Sequence[Sequence[float]], labels: Sequence[int]) -> DifficultyModel:
+    """训练权重；阈值先取 0.5，随后由 calibrate_threshold 用真实数据覆盖。"""
+    w, b = fit_logistic(rows, labels)
+    _, means, stds = standardize(rows)
+    return DifficultyModel(w, b, means, stds, 0.5)

@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parent
 FROZEN = ROOT / "frozen_test.json"
 OUT = ROOT / "frozen_blind.json"
 ENDPOINT = "http://127.0.0.1:11434/api/generate"
-MODEL = "qwen3.5:27b"
+import os
+MODEL = os.environ.get("BLIND_MODEL", "qwen3.5:27b")  # 显存受限时可 BLIND_MODEL=qwen3:4b
 
 SYSTEM = """你是标注员。请按下面的规范，把每个任务判为 1（单块）或 3（组合），只输出数字。
 
@@ -65,9 +66,11 @@ def main() -> None:
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--v2", action="store_true", help="标注 frozen_test_v2.json（默认 v1）")
+    ap.add_argument("--v3", action="store_true", help="标注 frozen_test_v3.json（默认 v1）")
     args = ap.parse_args()
-    frozen = ROOT / ("frozen_test_v2.json" if args.v2 else "frozen_test.json")
-    out_path = ROOT / ("frozen_blind_v2.json" if args.v2 else "frozen_blind.json")
+    version = "v3" if args.v3 else ("v2" if args.v2 else "v1")
+    frozen = ROOT / {"v1": "frozen_test.json", "v2": "frozen_test_v2.json", "v3": "frozen_test_v3.json"}[version]
+    out_path = ROOT / {"v1": "frozen_blind.json", "v2": "frozen_blind_v2.json", "v3": "frozen_blind_v3.json"}[version]
     data = json.loads(frozen.read_text(encoding="utf-8"))
     tasks = data["tasks"]
     lines = [SYSTEM, "\n\n请标注以下 {} 条任务：\n".format(len(tasks))]
@@ -77,7 +80,7 @@ def main() -> None:
     print("27B 标注完成 | {:.1f}s | {} tokens".format(elapsed, tokens))
 
     # v1 id 前缀 F，v2 前缀 V，两者都要解析
-    found = dict(re.findall(r"\b([FV]\d{2})\s*[:：]\s*([13])\b", text))
+    found = dict(re.findall(r"\b([FVW]\d{2})\s*[:：]\s*([13])\b", text))
     rows = []
     pairs = []
     for t in tasks:
@@ -95,7 +98,7 @@ def main() -> None:
     out = {
         "meta": {
             "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "frozen_set": "frozen_test_v2" if args.v2 else "frozen_test_v1",
+            "frozen_set": "frozen_test_" + version,
             "model": MODEL, "latency_s": elapsed, "tokens": tokens,
             "count": len(tasks), "parsed": valid, "missing": missing,
             "agreement": round(agree_n / valid, 4) if valid else 0.0,

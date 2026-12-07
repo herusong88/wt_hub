@@ -8,6 +8,7 @@
 
 运行：python -m lego_slm.evaluate_frozen           （v1 诊断集）
       python -m lego_slm.evaluate_frozen --v2      （v2 验证集）
+      python -m lego_slm.evaluate_frozen --v3      （v3 第二轮验证集）
 """
 
 import argparse
@@ -24,6 +25,7 @@ MODEL = ROOT / "difficulty_model.json"
 FROZEN_SETS = {
     "v1": ("frozen_test.json", "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"),
     "v2": ("frozen_test_v2.json", "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec"),
+    "v3": ("frozen_test_v3.json", "bb4ee0e6b27cb0fd63a8dbd6565896c28ac9d2277bed5f35663418f355152299"),
 }
 
 
@@ -43,9 +45,10 @@ def verify_frozen(frozen: Path, expected_sha: str) -> bool:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--v2", action="store_true", help="评测 v2 验证集（默认 v1 诊断集）")
+    ap.add_argument("--v3", action="store_true", help="评测 v3 第二轮验证集（默认 v1 诊断集）")
     ap.add_argument("--tag", default="", help="结果标签，用于区分改进前/后基线，如 '改进前基线'")
     args = ap.parse_args()
-    version = "v2" if args.v2 else "v1"
+    version = "v3" if args.v3 else ("v2" if args.v2 else "v1")
     fname, expected_sha = FROZEN_SETS[version]
     frozen = ROOT / fname
 
