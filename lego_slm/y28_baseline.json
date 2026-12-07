@@ -1,0 +1,48 @@
+{
+  "purpose": "Y28 护栏误伤修复前的基线快照：改动前先锁定判定，后续任何补词/护栏改动都与此对照",
+  "captured_at": "2026-12-07T18:41:00+08:00",
+  "phase": "当前定稿模型（v4 两轮修复后，尚未针对 Y28 改动）",
+  "model_fingerprint": {
+    "file": "difficulty_model.json",
+    "md5": "21df935e4e9632ded11afb5829a77567",
+    "threshold": 0.465,
+    "note": "权重与 v4 基线/0718d56 完全一致（内容 md5 7bc87540418d），两轮修复只动词表与护栏"
+  },
+  "item": {
+    "id": "Y28",
+    "source": "frozen_test_v5.json（v5 纯验证集，只读观测，不用于挑词）",
+    "task": "两版租房协议的差异在哪？一条条列明白，再写几条谈判时能用的话。",
+    "label": 3,
+    "want": 3,
+    "meaning": "复杂任务，应激活 3 块"
+  },
+  "verdict": {
+    "score": 0.538901,
+    "threshold": 0.465,
+    "raw_n": 3,
+    "final_n": 1,
+    "intervened": true,
+    "reason": "唯一专门域由单词「协议」弱命中且无编排支撑",
+    "correct": false,
+    "diagnosis": "裸模型已判组合（0.539 > 0.465），护栏误降单块——属护栏误伤，非裸分不足"
+  },
+  "features": {
+    "names": ["log_len", "domains", "steps", "clauses", "code", "verify", "retrieve", "plan", "cross_domain", "actions"],
+    "values": [0.693, 1.0, 1.0, 3.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+  },
+  "matches": {
+    "domains": ["verify"],
+    "domain_words": ["协议"],
+    "steps": 1,
+    "feature_actions": [],
+    "guard_actions": ["一条条"],
+    "guard_test": {
+      "steps_ge_2": false,
+      "actions_ge_2": false,
+      "actions_count": 1,
+      "detail": "特征动作 0 + 护栏动作 1 = 1，未达 2；steps=1 未达 2 → 护栏触发降单块"
+    }
+  },
+  "fix_target": "让护栏判据满足 actions>=2 或 steps>=2（Y29 已通过补「写出来」达成 actions=2；Y28 的「列明白/写几条」需同义族覆盖）",
+  "discipline": "v5 为纯验证集，本快照仅记录基线，不得据 Y28 单条挑词；正式改进须新建 v6 冻结集，先冻结测基线再改"
+}
