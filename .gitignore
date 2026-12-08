@@ -4,3 +4,6 @@ __pycache__/
 
 # 评测运行日志
 compare_eval.log
+
+# 本地交付压缩包（不随仓库同步）
+workbuddy_assets_backup_*.zip
