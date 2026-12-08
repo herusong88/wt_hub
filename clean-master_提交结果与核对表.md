@@ -5,6 +5,8 @@
 - **当前状态**：checkout 在 `master`，工作区干净；**远程未配置，尚未推送**
 - **文档用途**：记录 `clean-master` 三笔提交的产物、与 master 的差异、以及可复核的验证项
 
+> **修订记录（2026-12-08 21:50）**：本文生成后，`master` 新增一笔文档提交 `da01499`（即本文与工作日志），提交数由 28 → **29**、文件数由 214 → **215**、HEAD 由 `02b4a6d` → **`da01499`**。`clean-master` 本身未变，仍是 3 笔提交、113 文件。第 4 节净差异按生成时 master 口径保留原值；当前口径重算另见独立文件《净差异口径说明.md》。
+
 ---
 
 ## 1. 结论摘要
@@ -12,8 +14,8 @@
 1. `clean-master` 是一个 **orphan 分支（无父提交）**，共 **3 个提交、113 个文件**。
 2. 其中 root commit `b59b8d4` 纳入的 113 个文件与 `master` 对应文件 **逐字节一致**（完整 40 位 blob hash 校验）。
 3. 后续两笔提交只改了 2 个文件：`.gitignore`（+4 行）和工作日志（+2/−1）。因此最终 `clean-master` 树中是 **111 个文件与 master 一致 + 2 个预期修改**。
-4. 相对 `master`，净差异为 **103 个文件变更：删除 101 个备份快照（−15981 行）、修改 2 个文件（+6 行）**。
-5. `master` 完全未动：HEAD 仍为 `02b4a6d`，28 个提交、214 个文件，其 `.gitignore` 未被污染。
+4. 相对生成时的 `master`（`02b4a6d`），净差异为 **103 个文件变更：删除 101 个备份快照（−15981 行）、修改 2 个文件（+6 行）**；按当前 master 重算为 104 个文件变更（另见独立文件《净差异口径说明.md》）。
+5. `master` 的 28 笔历史提交与 214 个文件全部保留、`.gitignore` 未被污染；本文生成后又新增一笔文档提交 `da01499`，HEAD 现为 `da01499`，共 **29 个提交、215 个文件**。
 6. 两分支的 `pre-commit run --all-files` **均 Passed**（退出码 0）。
 7. **唯一待办**：配置远程仓库地址并确认远端分支映射，然后推送。
 
@@ -100,14 +102,16 @@ $ git diff --shortstat master clean-master
 | 4 | root commit 与 master 内容一致 | 113/113 逐字节 | 113/113（完整 40 位 hash 校验） | PASS |
 | 5 | 最终树与 master 的差异文件 | 仅 2 个预期文件 | `.gitignore`、工作日志 | PASS |
 | 6 | 备份文件误入 clean-master | 0 | 0 | PASS |
-| 7 | master HEAD | `02b4a6d` | `02b4a6d` | PASS |
-| 8 | master 提交数 | 28 | 28 | PASS |
-| 9 | master 文件数 | 214 | 214 | PASS |
+| 7 | master HEAD | `da01499` | `da01499` | PASS |
+| 8 | master 提交数 | 29 | 29 | PASS |
+| 9 | master 文件数 | 215 | 215 | PASS |
 | 10 | master `.gitignore` 未被污染 | 无备份目录忽略规则 | 确认无 | PASS |
 | 11 | `clean-master` CI | `pre-commit run --all-files` Passed | 退出码 0，钩子 Passed | PASS |
-| 12 | `master` CI | `pre-commit run --all-files` Passed | 退出码 0，钩子 Passed | PASS |
+| 12 | `master` CI | `pre-commit run --all-files` Passed | 退出码 0，钩子 Passed；`da01499` 提交钩子亦 Passed | PASS |
 | 13 | 两分支工作区 | 干净 | `git status --short` 为空 | PASS |
-| 14 | 远程仓库 | 已配置 | `git remote -v` 为空，**无 remote、无上游** | 待办 |
+| 14 | 远程仓库 | 已配置 | `git remote -v` 为空，**无 remote、无上游**；`git push -u origin clean-master` 报 `fatal: 'origin' does not appear to be a git repository` | 待办 |
+
+第 7–9 项为修订后的当前值；第 4 节净差异仍按生成时 master（`02b4a6d`/28/214）口径记录，当前口径重算另见《净差异口径说明.md》。
 
 CI 说明：唯一钩子 `lego-slm-ci` 执行 `python lego_slm/ci_check.py`，覆盖回归检查、融合输出审计、阈值余量及 v1–v12 冻结集 SHA 一致性。
 
@@ -120,7 +124,7 @@ CI 说明：唯一钩子 `lego-slm-ci` 执行 `python lego_slm/ci_check.py`，�
 | 本地分支 | 远端分支 | 内容 |
 |---|---|---|
 | `clean-master` | `master` | 3 个干净提交、113 文件，对外版本 |
-| `master` | `full-history` | 28 个历史提交、214 文件，保留完整迭代历史 |
+| `master` | `full-history` | 29 个提交（28 个迭代历史提交 + 1 个文档提交）、215 文件，保留完整迭代历史 |
 
 拿到地址后按顺序执行：
 
