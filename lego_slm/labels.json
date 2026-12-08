@@ -1,8 +1,10 @@
 {
   "meta": {
-    "version": 1,
+    "version": 2,
     "created": "2026-12-05",
-    "size": 66,
+    "updated": "2026-12-08",
+    "size": 74,
+    "holdoff_samples_added": 8,
     "label_definition": {
       "1": "单块：任务只涉及一个技能域，单体小模型可独立完成",
       "3": "组合：任务涉及多个技能域或多步骤编排，需要搭积木协同"
@@ -13,7 +15,8 @@
       "val": 12,
       "test": 16,
       "external_benchmark": 6
-    }
+    },
+    "holdoff_note": "id 69-76 为 2026-12-08 补充的搁置类日常样本（label=1），依据 HOLD_OFF_TRAIN_PLAN.md：A 类命中 verify 域 + 搁置 + 再议、B 类无专门域、C 类再议词变体、D 类倒装。8 条均与 labels/v1-v10 历史句字面相似度 < 0.82，护栏命中；改动前备份在 _backup_pre_holdoff_samples/labels.json。"
   },
   "tasks": [
     {
@@ -411,6 +414,54 @@
       "task": "先梳理流程，再划分职责，最后输出操作手册。",
       "label": 3,
       "category": "纯规划多步骤"
+    },
+    {
+      "id": 69,
+      "task": "这份条款先搁着，过几天再说。",
+      "label": 1,
+      "category": "搁置日常"
+    },
+    {
+      "id": 70,
+      "task": "那份协议我先收着，回头再议。",
+      "label": 1,
+      "category": "搁置日常"
+    },
+    {
+      "id": 71,
+      "task": "合同的事先搁一搁，等对方回复再谈。",
+      "label": 1,
+      "category": "搁置日常"
+    },
+    {
+      "id": 72,
+      "task": "那张购物卡先放着，改天再激活。",
+      "label": 1,
+      "category": "搁置日常"
+    },
+    {
+      "id": 73,
+      "task": "这份草稿先搁置，回头再改。",
+      "label": 1,
+      "category": "搁置日常"
+    },
+    {
+      "id": 74,
+      "task": "那张优惠券先收着，下次再聊。",
+      "label": 1,
+      "category": "搁置日常"
+    },
+    {
+      "id": 75,
+      "task": "这份简报先收着，过几天再读。",
+      "label": 1,
+      "category": "搁置日常"
+    },
+    {
+      "id": 76,
+      "task": "那件事放着先，回头再聊。",
+      "label": 1,
+      "category": "搁置日常"
     }
   ]
 }

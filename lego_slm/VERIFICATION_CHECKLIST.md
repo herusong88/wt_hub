@@ -74,8 +74,8 @@ md5sum difficulty_model.json
 python -m lego_slm.train_router 2>&1 | grep "\[提醒\]" || echo "OK: 无 [提醒] 输出"
 ```
 
-- [ ] 阈值 = `0.46749999999999997`
-- [ ] md5 = `56b6f50c7ff94a0b1ab04836e3b02392`
+- [ ] 阈值 = `0.46499999999999997`
+- [ ] md5 = `21df935e4e9632ded11afb5829a77567`
 - [ ] 提醒输出为 `OK: 无 [提醒] 输出`
 
 ---

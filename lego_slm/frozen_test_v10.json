@@ -1,0 +1,423 @@
+{
+  "meta": {
+    "name": "frozen_test_v10",
+    "created": "2026-12-08 10:02:42",
+    "count": 50,
+    "daily": 28,
+    "complex": 22,
+    "role": "删除 15 个 v8 零历史照句词后的全新纯泛化集：只用训练数据已有历史支撑的通用词构造新场景，检验当前模型的真实泛化。冻结后先测一次基线；若基线达标则不动、保持纯泛化地位，若暴露真实短板则按诊断与训练数据改动并标注不再纯。",
+    "rule": "Once written, this file is LOCKED. Training, threshold calibration, guard tuning and dictionary editing MUST NOT read it. Only evaluate_frozen.py and compare_eval.py read it.",
+    "blind_labels": "本机 16GB 显存无法稳定运行 27B 双标；有 ≥24GB 显存机器可用 BLIND_MODEL 环境变量补做。",
+    "covers": [
+      "A 通用词比价+组合（M29-M30）：年卡价格/学费报价+查清楚+差额+要问，替代被删的套餐月租",
+      "A2 通用词登记表+分组（M31-M32）：名册分组/借用记录+挑出+明细，替代被删的报名表年级联系方式",
+      "B 通用词反馈归类（M33-M34）：投诉信归类/问卷反馈分类，替代被删的情绪回复话术",
+      "C 真组合正向+搁置负向断言（M35-M38）：采购单/考勤/意向书先收着但今天核对/简历筛选",
+      "D 其他跨域复杂（M39-M50）：全新场景通用校验+检索+规划"
+    ],
+    "similarity_check": "与 labels/v1-v9 共 516 句零重复，字符最高相似度 0.800 < 0.82（difflib.SequenceMatcher），建集阶段未干跑模型、未据判定挑词",
+    "baseline_diagnosis_source": "FROZEN_TEST_REPORT.md 的『15 个 v8 零历史词回退』节、v8_zero15_removal_result.json、v9_zero_history_audit.json、labels + v1-v7 训练数据"
+  },
+  "tasks": [
+    {
+      "id": "M01",
+      "task": "把这句通知改得客气些。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语气改写",
+      "domains": "general"
+    },
+    {
+      "id": "M02",
+      "task": "「画蛇添足」这个成语出自哪里？",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一词义问答",
+      "domains": "general"
+    },
+    {
+      "id": "M03",
+      "task": "记一下：周三下午去取修好的眼镜。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "M04",
+      "task": "提醒我睡前关掉台灯。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒",
+      "domains": "general"
+    },
+    {
+      "id": "M05",
+      "task": "给客厅的鱼缸换半缸水。",
+      "label": 1,
+      "category": "日常",
+      "reason": "单一日常动作",
+      "domains": "general"
+    },
+    {
+      "id": "M06",
+      "task": "这段产品说明帮我译成德语。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译",
+      "domains": "general"
+    },
+    {
+      "id": "M07",
+      "task": "把这段通知压到十二个字以内。",
+      "label": 1,
+      "category": "缩写",
+      "reason": "单一压缩改写",
+      "domains": "general"
+    },
+    {
+      "id": "M08",
+      "task": "写一句给老师的新年问候。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案",
+      "domains": "general"
+    },
+    {
+      "id": "M09",
+      "task": "这份说明书我翻了两页，没什么要紧的。",
+      "label": 1,
+      "category": "问答",
+      "reason": "扫字弱命中，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "M10",
+      "task": "这份初稿先搁一搁，下周再说。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "搁置意图，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "M11",
+      "task": "那张会员卡先留着，改天再用。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "搁置意图，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "M12",
+      "task": "这个提议先收着，下次再聊。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "搁置意图，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "M13",
+      "task": "那本合同先搁着，回头再谈。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "协议类对象+搁置，应维持单块",
+      "domains": "verify"
+    },
+    {
+      "id": "M14",
+      "task": "会议记录我先收着，改天再整理。",
+      "label": 1,
+      "category": "记录",
+      "reason": "记录词+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "M15",
+      "task": "提醒我出门记得带伞。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "带物提醒护栏，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "M16",
+      "task": "备忘录：出门带好工牌。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "带物提醒护栏，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "M17",
+      "task": "这段广告词帮我润色一下。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一润色改写",
+      "domains": "general"
+    },
+    {
+      "id": "M18",
+      "task": "这条意见我先记下来，不急着办。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "M19",
+      "task": "那个取件码我存着，回头再查。",
+      "label": 1,
+      "category": "记录",
+      "reason": "弱命中检索词但无编排",
+      "domains": "general"
+    },
+    {
+      "id": "M20",
+      "task": "把这段介绍改得口语一点。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一改写",
+      "domains": "general"
+    },
+    {
+      "id": "M21",
+      "task": "便签上写一句提醒就够了。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一写作",
+      "domains": "general"
+    },
+    {
+      "id": "M22",
+      "task": "这段摘要帮我理顺一下。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一改写",
+      "domains": "general"
+    },
+    {
+      "id": "M23",
+      "task": "这几张图纸我粗略翻了翻。",
+      "label": 1,
+      "category": "问答",
+      "reason": "弱动作，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "M24",
+      "task": "给新买的多肉起个名字。",
+      "label": 1,
+      "category": "创意",
+      "reason": "单一命名",
+      "domains": "general"
+    },
+    {
+      "id": "M25",
+      "task": "把「守株待兔」译成日语。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译",
+      "domains": "general"
+    },
+    {
+      "id": "M26",
+      "task": "一句话介绍：诚信经营，顾客至上。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案",
+      "domains": "general"
+    },
+    {
+      "id": "M27",
+      "task": "这份预算表我先过目，暂不拍板。",
+      "label": 1,
+      "category": "日常",
+      "reason": "弱命中校验词但无编排",
+      "domains": "general"
+    },
+    {
+      "id": "M28",
+      "task": "这主意不错，回头写进备忘录里。",
+      "label": 1,
+      "category": "记录",
+      "reason": "先字但单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "M29",
+      "task": "两家健身房的年卡价格对不上，查清楚再算算差额，给我一份挑选建议。",
+      "label": 3,
+      "category": "检索+校验+代码+规划",
+      "reason": "价格/查清楚/差额/建议，通用词替代被删的套餐月租流量",
+      "domains": "verify+retrieve+code+plan"
+    },
+    {
+      "id": "M30",
+      "task": "两所培训机构的学费报价差在哪，逐项核对，再列几个报名前要问的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "报价/核对/要问，通用词替代被删的资费查下",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "M31",
+      "task": "这份社团名册按入社时间分组，资料没填全的挑出来，再出一份提醒函。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "名册/分组/挑出/出一份，通用词替代被删的报名表年级联系方式",
+      "domains": "verify+code"
+    },
+    {
+      "id": "M32",
+      "task": "这些设备借用记录按科室汇总，逾期没还的挑出来，再列一份明细。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "记录/汇总/挑出/明细，通用词替代被删的报名表催交通知",
+      "domains": "verify+code"
+    },
+    {
+      "id": "M33",
+      "task": "这周收到的投诉信先按主题归类，统计每类的数量，再出一份处理办法。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "归类/统计/出一份，通用词替代被删的情绪回复话术",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "M34",
+      "task": "这批问卷的反馈意见按满意度分类，数出各类占比，再拟两条改进建议。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "问卷/分类/建议，通用词替代被删的用户反馈情绪",
+      "domains": "verify+general+plan"
+    },
+    {
+      "id": "M35",
+      "task": "先核对这份采购单的金额，再查供应商的资质，最后把结果汇总成表。",
+      "label": 3,
+      "category": "校验+检索+代码",
+      "reason": "核对/查/汇总，真编排",
+      "domains": "verify+retrieve+code"
+    },
+    {
+      "id": "M36",
+      "task": "这批考勤数据先核一遍，异常记录挑出来，再按部门汇总人数。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "考勤/异常/记录/挑出，真编排",
+      "domains": "verify+code"
+    },
+    {
+      "id": "M37",
+      "task": "这份意向书先收着，但今天要把里面的条款逐条核对完再存档。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "先收着+条款核对，负向断言应放行",
+      "domains": "verify+code"
+    },
+    {
+      "id": "M38",
+      "task": "先把这几份简历按岗位归类，再统计各类人数，最后给出三条筛选建议。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "归类/统计/建议，真编排",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "M39",
+      "task": "两版员工手册的休假规定说法不一，逐项核对，再列几个要问人事的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "说法不一/逐项/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "M40",
+      "task": "这几款扫地机器人的续航参数各家写得不一，我去官网查证，再按性价比排序。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "参数/查官网/排序，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "M41",
+      "task": "这一季度的报销单据帮我核一遍，金额对不上的挑出来，再按部门统计笔数。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "报销单据/挑出/统计，跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "M42",
+      "task": "两家保洁公司的收费口径不同，逐项核对，再写两点给客户的说明。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "收费/口径/逐项，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "M43",
+      "task": "先查近半年钢材的行情，再核对几家供应商的报价，整理成一张对比图。",
+      "label": 3,
+      "category": "检索+校验+代码",
+      "reason": "查行情/核对/报价/对比图，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "M44",
+      "task": "两份保险合同的理赔范围写得不一样，逐条列清楚，再拟两句跟客户说明白的话。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "保险合同/逐条/说明白，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "M45",
+      "task": "两款投影仪的亮度口径说法不一，我去官网核实一下，再按价格排个先后。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "口径/官网核实/排序，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "M46",
+      "task": "两家快递公司的运费标准写得不一样，逐项核对，再列几个要问客服的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "运费标准/逐项/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "M47",
+      "task": "这批体检报告的异常指标说法不一，逐项核对，再列几个要问医生的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "体检/异常指标/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "M48",
+      "task": "两所大学的奖学金评定条件写得不同，逐项核对，再列几个要问招生办的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "逐项/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "M49",
+      "task": "这批零件的规格参数对不上，先查官网确认，再按性价比排序。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "规格参数/查官网/排序，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "M50",
+      "task": "两版租赁协议的押金条款写得不一样，我逐条核对后，再列两处要问房东的事。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "合同/押金/逐条/要问，跨域",
+      "domains": "verify+plan"
+    }
+  ]
+}

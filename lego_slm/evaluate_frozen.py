@@ -14,6 +14,10 @@
       python -m lego_slm.evaluate_frozen --v6      （v6 纯验证集：检验「写几条」修法泛化，74%）
       python -m lego_slm.evaluate_frozen --v7      （v7：先冻结测基线再改，改后验证集 92%）
       python -m lego_slm.evaluate_frozen --v8      （v8 纯泛化验证集：检验 v7 三大改动的独立泛化）
+      python -m lego_slm.evaluate_frozen --v9      （v9：先冻结测基线再改，改后验证集）
+      python -m lego_slm.evaluate_frozen --v10     （v10：删除 15 词后的全新纯泛化集）
+      python -m lego_slm.evaluate_frozen --v11     （v11：补搁置样本重训后的全新纯泛化集）
+      python -m lego_slm.evaluate_frozen --v12     （v12：v11 三条改词表并重训后的全新纯泛化集）
 """
 
 import argparse
@@ -36,6 +40,10 @@ FROZEN_SETS = {
     "v6": ("frozen_test_v6.json", "b21339df462b3958e27346585e7ec74d75e78e5d0159f542af6a77cd9d890871"),
     "v7": ("frozen_test_v7.json", "14a3a4f5b24e6d0a1348915b482f333572da6667f769a328f70bef8004aeb19a"),
     "v8": ("frozen_test_v8.json", "2c2b5e6ef20109738fc444a62af5ffb925e1ae23c78bb044d3d158a7282119d4"),
+    "v9": ("frozen_test_v9.json", "71dcd11f826a20aa5766437f3a6c762e151b9f1404ec2a9563be708e09e7af36"),
+    "v10": ("frozen_test_v10.json", "39e2fcecfc0b1711cb386eede57727b13d82a646b9ec63e7593b4c2837274d08"),
+    "v11": ("frozen_test_v11.json", "25c414115a1da620d453c67353f22c308ad994f905f7ad8800bb4678c1a04fa6"),
+    "v12": ("frozen_test_v12.json", "c25f72dc169802981a87e9712e02f118673725a653f7f0f082d2ab1b65383492"),
 }
 
 
@@ -61,10 +69,14 @@ def main() -> None:
     ap.add_argument("--v6", action="store_true", help="评测 v6 纯验证集（默认 v1 诊断集）")
     ap.add_argument("--v7", action="store_true", help="评测 v7（先冻结测基线再改的改后验证集）")
     ap.add_argument("--v8", action="store_true", help="评测 v8 纯泛化验证集（默认 v1 诊断集）")
+    ap.add_argument("--v9", action="store_true", help="评测 v9（先冻结测基线再改的改后验证集）")
+    ap.add_argument("--v10", action="store_true", help="评测 v10（删除 15 词后的全新纯泛化集）")
+    ap.add_argument("--v11", action="store_true", help="评测 v11（补搁置样本重训后的全新纯泛化集）")
+    ap.add_argument("--v12", action="store_true", help="评测 v12（v11 三条改词表并重训后的全新纯泛化集）")
     ap.add_argument("--tag", default="", help="结果标签，用于区分改进前/后基线，如 '改进前基线'")
     args = ap.parse_args()
-    version = ("v8" if args.v8 else ("v7" if args.v7 else ("v6" if args.v6 else ("v5" if args.v5 else ("v4" if args.v4 else (
-        "v3" if args.v3 else ("v2" if args.v2 else "v1")))))))
+    version = ("v12" if args.v12 else ("v11" if args.v11 else ("v10" if args.v10 else ("v9" if args.v9 else ("v8" if args.v8 else ("v7" if args.v7 else ("v6" if args.v6 else ("v5" if args.v5 else ("v4" if args.v4 else (
+        "v3" if args.v3 else ("v2" if args.v2 else "v1")))))))))))
     fname, expected_sha = FROZEN_SETS[version]
     frozen = ROOT / fname
 

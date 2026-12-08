@@ -1,0 +1,424 @@
+{
+  "meta": {
+    "name": "frozen_test_v12",
+    "created": "2026-12-08 16:48:07",
+    "count": 50,
+    "daily": 28,
+    "complex": 22,
+    "role": "v11 三条失败项改词表(code+=各类/plan+=跟客户/GUARD+=归类)并重训后的全新纯泛化集：v11 已用于诊断触发改词表、失去纯泛化地位，本集排除 v11 已用条目与高相似句、场景全新；只测一次基线，不据其结果改模型。",
+    "rule": "Once written, this file is LOCKED. Training, threshold calibration, guard tuning and dictionary editing MUST NOT read it. Only evaluate_frozen.py and compare_eval.py read it.",
+    "blind_labels": "本机 16GB 显存无法稳定运行 27B 双标；有 ≥24GB 显存机器可用 BLIND_MODEL 环境变量补做。",
+    "covers": [
+      "通用日常（L01-L20）：全新场景，避开 v1-v11 高频模板",
+      "搁置日常（L21-L28）：全新对象（保修卡/快递单/停车券/生日贺卡/读书笔记/相册/体检表/倒装），排除训练集 id69-76 与 v11 K21-K28",
+      "A 统计各类（L29-L30）：覆盖 K33 修复类型（code 域「各类」）",
+      "B 跟客户话术（L31-L32）：覆盖 K44 修复类型（plan 域「跟客户」）",
+      "C 归类护栏放行（L33）：覆盖 K38 修复类型（GUARD_ACTION_EXTRA「归类」）",
+      "D 其他跨域（L34-L50）：全新场景通用校验+检索+规划，含先收着但逐项核的负向断言"
+    ],
+    "similarity_check": "与 labels(74) + v1-v11(550) 共 624 句零重复，字符最高相似度 < 0.82（difflib.SequenceMatcher）；训练集 8 条搁置样本专项核对无高相似句",
+    "baseline_diagnosis_source": "v11 基线 47/50=94% 诊断（K33/K44 裸分不足、K38 护栏误伤）+ 补词在 v1-v10 的历史 label=3 支撑 + labels.json 74 条训练数据"
+  },
+  "tasks": [
+    {
+      "id": "L01",
+      "task": "麻烦把这段导游词说得亲切点。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语气改写",
+      "domains": "general"
+    },
+    {
+      "id": "L02",
+      "task": "「胸有成竹」的典故出自哪本书？",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一词义问答",
+      "domains": "general"
+    },
+    {
+      "id": "L03",
+      "task": "周六上午去洗衣店取大衣，记下来。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "L04",
+      "task": "阳台那盆花该浇水了，提醒我一下。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒",
+      "domains": "general"
+    },
+    {
+      "id": "L05",
+      "task": "桌面上的文件堆得乱，理整齐就行。",
+      "label": 1,
+      "category": "日常",
+      "reason": "单一日常动作",
+      "domains": "general"
+    },
+    {
+      "id": "L06",
+      "task": "这句欢迎辞帮我翻成日语。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译",
+      "domains": "general"
+    },
+    {
+      "id": "L07",
+      "task": "这条朋友圈压到十五个字以内。",
+      "label": 1,
+      "category": "缩写",
+      "reason": "单一压缩改写",
+      "domains": "general"
+    },
+    {
+      "id": "L08",
+      "task": "表弟考上大学了，替我想句祝贺的话。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案",
+      "domains": "general"
+    },
+    {
+      "id": "L09",
+      "task": "那本画册我只翻过封面。",
+      "label": 1,
+      "category": "问答",
+      "reason": "弱动作，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "L10",
+      "task": "下班顺路取打印店的资料，记个备忘。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "L11",
+      "task": "这段产品说明读起来太绕，顺一下。",
+      "label": 1,
+      "category": "润色",
+      "reason": "单一润色改写",
+      "domains": "general"
+    },
+    {
+      "id": "L12",
+      "task": "新搬的住址我存进手机备忘录了。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "L13",
+      "task": "快递柜取件码发到我手机上了。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "L14",
+      "task": "这段解说词播的时候慢一点。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一写作",
+      "domains": "general"
+    },
+    {
+      "id": "L15",
+      "task": "那几段对话调一下先后顺序。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一改写",
+      "domains": "general"
+    },
+    {
+      "id": "L16",
+      "task": "旧报纸我大致浏览过一遍。",
+      "label": 1,
+      "category": "问答",
+      "reason": "弱动作，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "L17",
+      "task": "给小区里的流浪猫起了个名字。",
+      "label": 1,
+      "category": "创意",
+      "reason": "单一命名",
+      "domains": "general"
+    },
+    {
+      "id": "L18",
+      "task": "这句俗语用英语该怎么讲？",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译",
+      "domains": "general"
+    },
+    {
+      "id": "L19",
+      "task": "一句话介绍：颜色全，码数标准。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案",
+      "domains": "general"
+    },
+    {
+      "id": "L20",
+      "task": "这段通知的语气放软一点。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一改写",
+      "domains": "general"
+    },
+    {
+      "id": "L21",
+      "task": "这张保修卡先收着，回头再登记。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "verify域+搁置，应裸判单块",
+      "domains": "verify"
+    },
+    {
+      "id": "L22",
+      "task": "那份快递单我先留着，过两天再查。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "verify域+搁置，应裸判单块",
+      "domains": "verify"
+    },
+    {
+      "id": "L23",
+      "task": "这张停车券先搁着，周末再用。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "L24",
+      "task": "那张生日贺卡先放着，改天再寄。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "L25",
+      "task": "这份读书笔记先搁置，下周再整理。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "L26",
+      "task": "那本相册先收着，过节再翻。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "L27",
+      "task": "这份体检表先留着，月底再交。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "verify域+搁置，应裸判单块",
+      "domains": "verify"
+    },
+    {
+      "id": "L28",
+      "task": "这事放着先，明天再说。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "倒装搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "L29",
+      "task": "运动会的报名表按班级归类，数清各类人数，再拟两条检录安排。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "归类/各类/拟，通用词新场景",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "L30",
+      "task": "这批志愿者登记按社区分组，统计各类人数，再写两条回访建议。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "分组/各类/建议，通用词新场景",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "L31",
+      "task": "客户拿来两份健身卡合同，退费条款对不上，逐项核对后写两句跟客户讲明白的话。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "合同/逐项核对/跟客户，通用词新场景",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L32",
+      "task": "两家装修公司的保修条款写得不一样，帮我逐条列清楚，再拟两句跟客户说明白的说辞。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "条款/逐条列/跟客户，通用词新场景",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L33",
+      "task": "把这几份入学申请按户籍归类，数清各类份数，再给出三条审核建议。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "归类/各类/给出/建议，真编排",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "L34",
+      "task": "两版手机套餐的流量计费口径不同，逐项核对，再列几个要问运营商的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "口径/逐项/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L35",
+      "task": "这批帮扶物资的发放清单按村组分组，缺领的挑出来，再列一份补发明细。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "分组/挑出/明细，跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "L36",
+      "task": "这几台设备的巡检记录按月份汇总，异常项标出来，再拟一份维保方案。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "记录/汇总/异常/方案，跨域",
+      "domains": "verify+code+plan"
+    },
+    {
+      "id": "L37",
+      "task": "先查近三个月的汇率波动，核对银行牌价后整理成一张对照表。",
+      "label": 3,
+      "category": "检索+校验+代码",
+      "reason": "查/核对/牌价/对照表，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "L38",
+      "task": "那批报销单据先收着，但月底前得把每张的金额逐项核完再入账。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "先收着+逐项核，负向断言应放行",
+      "domains": "verify+code"
+    },
+    {
+      "id": "L39",
+      "task": "两家物流公司的运费算法对不上，逐项核对，再写两点给客户的说明。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "运费/逐项核/说明，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L40",
+      "task": "去官网查一下这几款手机的屏幕参数，核对电商报价后列一张对比表。",
+      "label": 3,
+      "category": "检索+校验+代码",
+      "reason": "查官网/参数/报价/对比表，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "L41",
+      "task": "两份劳动合同的试用期条款写得不一样，逐条列清楚，再拟两句跟人事确认的话。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "条款/逐条列/拟，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L42",
+      "task": "这批投影仪的亮度参数各家标得不一，上官网查证后按价格排个先后。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "参数/查证/排序，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "L43",
+      "task": "两家保洁公司的收费口径不同，逐项核对，再列几个要问客服的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "收费/口径/逐项/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L44",
+      "task": "两份水质检测报告的指标对不齐，逐项核一遍，再列几个要问检测站的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "指标/逐项核/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L45",
+      "task": "两家养老机构的入住条件出入不小，逐项比一比，再列几个要问院方的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "逐项比/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L46",
+      "task": "刚送来的这批试剂，批号和采购单对不上，先查官网验证，再按有效期挑一挑。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "查官网/验证/挑，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "L47",
+      "task": "中介发来的两版租房协议，中介费条款对不上，我逐条比对后列两处要问他的事。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "条款/逐条比对/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L48",
+      "task": "两版健身房的私教课时计费写得不一样，逐项核对，再列几个要问前台的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "计费/逐项/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "L49",
+      "task": "这批公益讲座的报名名单按年龄分组，重复报名的挑出来，再列一份确认明细。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "分组/挑出/明细，跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "L50",
+      "task": "两款电动牙刷的防水等级标得不一样，上官网查证后按售价排个先后。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "查证/售价/排序，跨域",
+      "domains": "retrieve+verify+code"
+    }
+  ]
+}

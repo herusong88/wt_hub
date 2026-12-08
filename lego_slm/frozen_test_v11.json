@@ -1,0 +1,425 @@
+{
+  "meta": {
+    "name": "frozen_test_v11",
+    "created": "2026-12-08 16:28:49",
+    "count": 50,
+    "daily": 28,
+    "complex": 22,
+    "role": "补搁置样本重训后的全新纯泛化集：训练集已含 id69-76 八条搁置样本，本集全部改用全新对象与说法（与训练集零交集），检验模型是否真从数据学到搁置语义、以及重训后通用词复杂场景的真实泛化。冻结后只测一次基线，不据其结果改模型。",
+    "rule": "Once written, this file is LOCKED. Training, threshold calibration, guard tuning and dictionary editing MUST NOT read it. Only evaluate_frozen.py and compare_eval.py read it.",
+    "blind_labels": "本机 16GB 显存无法稳定运行 27B 双标；有 ≥24GB 显存机器可用 BLIND_MODEL 环境变量补做。",
+    "covers": [
+      "通用日常（K01-K20）：全新场景，避开 v1-v10 高频模板",
+      "搁置日常（K21-K28）：全新对象（发票/报价单/保单/电影票/邀请函/明信片/会议纪要/倒装），排除训练集 id69-76 及高相似句",
+      "A 比价+组合（K29-K30）：宠物医院/月嫂公司报价+查清楚+要问",
+      "A2 登记表+分组（K31-K32）：业主名册/借阅记录+分组+明细",
+      "B 反馈归类（K33-K34）：客服咨询/售后评价+归堆归类+建议，覆盖 v10 M33 掉分类型",
+      "C 真组合正向+搁置负向断言（K35-K38）：报销单/体检数据真编排、合同扫描件先放着但逐项核对，覆盖 v10 M37 掉分类型",
+      "D 其他跨域（K39-K50）：全新场景通用校验+检索+规划，含车险保单类（覆盖 v10 M44 掉分类型）"
+    ],
+    "similarity_check": "与 labels(74) + v1-v10(500) 共 574 句零重复，字符最高相似度 < 0.82（difflib.SequenceMatcher）；训练集 8 条搁置样本专项核对无高相似句",
+    "baseline_diagnosis_source": "重训后 v10 由 100% 掉到 94% 的诊断（M33/M37/M44 三条复杂句裸分不足）、HOLD_OFF_TRAIN_PLAN.md、labels.json 74 条训练数据"
+  },
+  "tasks": [
+    {
+      "id": "K01",
+      "task": "把这句评语改得客气些。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语气改写",
+      "domains": "general"
+    },
+    {
+      "id": "K02",
+      "task": "「守口如瓶」这个成语出自哪里？",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一词义问答",
+      "domains": "general"
+    },
+    {
+      "id": "K03",
+      "task": "记一下：周四傍晚去驿站取包裹。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "K04",
+      "task": "提醒我出门前把燃气阀关掉。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒",
+      "domains": "general"
+    },
+    {
+      "id": "K05",
+      "task": "把窗台的绿萝挪到阴影处。",
+      "label": 1,
+      "category": "日常",
+      "reason": "单一日常动作",
+      "domains": "general"
+    },
+    {
+      "id": "K06",
+      "task": "这句问候语帮我译成西班牙语。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译",
+      "domains": "general"
+    },
+    {
+      "id": "K07",
+      "task": "这条短信帮我缩成一句话。",
+      "label": 1,
+      "category": "缩写",
+      "reason": "单一压缩改写",
+      "domains": "general"
+    },
+    {
+      "id": "K08",
+      "task": "给刚退休的邻居写一句祝福。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案",
+      "domains": "general"
+    },
+    {
+      "id": "K09",
+      "task": "这本杂志我随手翻了几页。",
+      "label": 1,
+      "category": "问答",
+      "reason": "扫字弱命中，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "K10",
+      "task": "提醒我路过药店买瓶碘伏。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒",
+      "domains": "general"
+    },
+    {
+      "id": "K11",
+      "task": "这段演讲稿帮我润色得更有气势。",
+      "label": 1,
+      "category": "润色",
+      "reason": "单一润色改写",
+      "domains": "general"
+    },
+    {
+      "id": "K12",
+      "task": "这个电话号码我记在便签上了。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "K13",
+      "task": "快递柜的取件码我拍下来了。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录",
+      "domains": "general"
+    },
+    {
+      "id": "K14",
+      "task": "把这段开场白改得更自然些。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一改写",
+      "domains": "general"
+    },
+    {
+      "id": "K15",
+      "task": "在日历上标个记号就行。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一写作",
+      "domains": "general"
+    },
+    {
+      "id": "K16",
+      "task": "这几段话帮我调整下顺序。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一改写",
+      "domains": "general"
+    },
+    {
+      "id": "K17",
+      "task": "那摞旧报纸我大致看过。",
+      "label": 1,
+      "category": "问答",
+      "reason": "弱动作，无编排",
+      "domains": "general"
+    },
+    {
+      "id": "K18",
+      "task": "给新开的网店想个招牌名。",
+      "label": 1,
+      "category": "创意",
+      "reason": "单一命名",
+      "domains": "general"
+    },
+    {
+      "id": "K19",
+      "task": "把「掩耳盗铃」译成韩语。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译",
+      "domains": "general"
+    },
+    {
+      "id": "K20",
+      "task": "一句话介绍：款式新，尺码全。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案",
+      "domains": "general"
+    },
+    {
+      "id": "K21",
+      "task": "这张发票先搁着，月底再报。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "verify 域+搁置，应裸判单块",
+      "domains": "verify"
+    },
+    {
+      "id": "K22",
+      "task": "那份报价单我先收着，回头再看。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "verify 域+搁置，应裸判单块",
+      "domains": "verify"
+    },
+    {
+      "id": "K23",
+      "task": "这张保单先放着，过几天再看。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "verify 域+搁置，应裸判单块",
+      "domains": "verify"
+    },
+    {
+      "id": "K24",
+      "task": "那张电影票先留着，周末再用。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "K25",
+      "task": "这份邀请函先搁置，改天再拆。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "K26",
+      "task": "那张明信片先收着，回头再寄。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "K27",
+      "task": "这份会议纪要先搁着，下周再看。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "无专门域+搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "K28",
+      "task": "这事搁着先，过几天再提。",
+      "label": 1,
+      "category": "纯日常",
+      "reason": "倒装搁置，应维持单块",
+      "domains": "general"
+    },
+    {
+      "id": "K29",
+      "task": "两家宠物医院的绝育报价差很多，查清楚包含哪些项目，再挑一家性价比高的。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "报价/查清楚/挑，通用词新场景",
+      "domains": "verify+retrieve+plan"
+    },
+    {
+      "id": "K30",
+      "task": "两家月嫂公司的服务费口径不同，逐项核对，再列几个签约前要问的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "口径/核对/要问，通用词新场景",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "K31",
+      "task": "这份业主名册按楼栋分组，联系方式缺失的挑出来，再列一份明细。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "名册/分组/挑出/明细，通用词新场景",
+      "domains": "verify+code"
+    },
+    {
+      "id": "K32",
+      "task": "这些图书借阅记录按班级汇总，逾期未还的挑出来，再拟一份催还通知。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "记录/汇总/挑出，通用词新场景",
+      "domains": "verify+code"
+    },
+    {
+      "id": "K33",
+      "task": "这周客服转来的咨询按问题类型归堆，数一数各类有多少，再拟两条处理意见。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "归堆/统计/拟，通用词新场景",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "K34",
+      "task": "这批售后评价按好评差评归类，算出各类占比，再提两条改进建议。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "归类/算/建议，通用词新场景",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "K35",
+      "task": "帮我查一下这批建材的出入库数，核对台账后把差额列成表。",
+      "label": 3,
+      "category": "检索+校验+代码",
+      "reason": "查/核对/差额，真编排",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "K36",
+      "task": "这批体检数据先核一遍，指标超标的挑出来，再按科室汇总人数。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "体检/指标/超标/挑出，真编排",
+      "domains": "verify+code"
+    },
+    {
+      "id": "K37",
+      "task": "那批合同扫描件先放着，但今天得把每份的签署日期逐项核对完再归档。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "先放着+逐项核对，负向断言应放行",
+      "domains": "verify+code"
+    },
+    {
+      "id": "K38",
+      "task": "把这几份报名表按专业归类，数清每类人数，再给出三条筛选建议。",
+      "label": 3,
+      "category": "总结+代码+规划",
+      "reason": "归类/数/建议，真编排",
+      "domains": "general+code+plan"
+    },
+    {
+      "id": "K39",
+      "task": "两版物业合同的停车费条款说法不一，逐项核对，再列几个要问业主的问题。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "停车费/说法不一/逐项/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "K40",
+      "task": "这几款净水器的滤芯参数各家写得不一，我去官网查清楚，再按性价比排序。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "参数/查官网/排序，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "K41",
+      "task": "帮我核对这一季度的水电费单据，金额对不上的挑出来，再按楼层数笔数。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "核对/费用/单据/挑出，跨域",
+      "domains": "verify+code"
+    },
+    {
+      "id": "K42",
+      "task": "两家搬家公司报价差在哪，帮我逐项核对，再写两点给客户的说明。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "报价/逐项核对/说明，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "K43",
+      "task": "把近半年面粉的行情查一下，核对几家供应商的报价后，整理成一张比价表。",
+      "label": 3,
+      "category": "检索+校验+代码",
+      "reason": "查/核对/报价/比价表，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "K44",
+      "task": "两份车险保单的免责范围不一样，帮我逐条列清楚，再拟两句跟客户讲明白的话。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "保单/免责/逐条/拟，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "K45",
+      "task": "两款净化器标的噪音分贝差了不少，我想上官网查证，再按售价排个先后。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "查证/售价/排序，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "K46",
+      "task": "两家印刷厂给的报价单上，运费算法对不上，逐项核对后再列几个要问客服的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "报价/运费/逐项核对/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "K47",
+      "task": "两份化验单上的几项指标对不齐，逐项核一遍，再列几个要问医生的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "化验/指标/逐项核/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "K48",
+      "task": "两所学校的助学金评定条件出入不小，逐项比一比，再列几个要问招生办的点。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "逐项比/要问，跨域",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "K49",
+      "task": "刚到的这批配件，规格参数和订单写的不符，先上官网查证，再按性价比挑一挑。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "规格参数/查证/性价比，跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "K50",
+      "task": "房东发来的两版合同，押金条款对不上，我逐条比对后，再列两处要问他的事。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "合同/押金/逐条比对/要问，跨域",
+      "domains": "verify+plan"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import hashlib
 import json
 import random
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -105,31 +106,66 @@ def build_answers(tasks: list, limit: int) -> list:
     return rows
 
 
-def blind_judge(rows: list) -> dict:
-    """把三方答案匿名映射为 A/B/C，打乱顺序后交裁判。"""
+def blind_judge(rows: list, batch_size: int = 5) -> dict:
+    """把三方答案匿名映射为 A/B/C，分批交裁判（避免 prompt 超出上下文）。
+
+    2026-12-08：v2 全量 50 条一次性提交时 27B 裁判返回 HTTP 400
+    （prompt longer than context length）。改为每批 batch_size 条独立调用，
+    单批仍超限则自动二分重试。各批分数/mapping 合并后返回，口径不变。
+    """
     mapping = {}
-    lines = [JUDGE_SYSTEM, "\n\n任务与答案：\n"]
+    prepared = []
     for r in rows:
         order = ["single", "mixture", "big"]
         random.Random(r["id"]).shuffle(order)
         letters = "ABC"
         mapping[r["id"]] = {letters[i]: key for i, key in enumerate(order)}
-        lines.append("\n【{}】{}\n".format(r["id"], r["task"]))
+        seg = ["\n【{}】{}\n".format(r["id"], r["task"])]
         for i, key in enumerate(order):
-            lines.append("{}: {}\n".format(letters[i], r[key]["answer"].replace("\n", " ")))
+            seg.append("{}: {}\n".format(letters[i], r[key]["answer"].replace("\n", " ")))
+        prepared.append((r["id"], "".join(seg)))
 
-    text, tok, lat = call(JUDGE_MODEL, "".join(lines), 12000, timeout=1200)
-    print("裁判耗时 {:.1f}s | {} tokens".format(lat, tok), flush=True)
-    # 提取 JSON（容忍前后文字）
-    start, end = text.find("{"), text.rfind("}")
     scores = {}
-    if start >= 0 and end > start:
+    tok_total = 0
+    lat_total = 0.0
+    raws = []
+
+    def run_batch(items, depth=0):
+        nonlocal tok_total, lat_total
+        prompt = "".join([JUDGE_SYSTEM, "\n\n任务与答案：\n"] + [x[1] for x in items])
         try:
-            scores = json.loads(text[start:end + 1])
-        except json.JSONDecodeError as exc:
-            print("[裁判] JSON 解析失败:", exc)
-            print(text[:500])
-    return {"scores": scores, "mapping": mapping, "tokens": tok, "latency_s": lat, "raw": text[:1000]}
+            text, tok, lat = call(JUDGE_MODEL, prompt, 12000, timeout=1200)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 400 and len(items) > 1 and depth < 5:
+                body = exc.read().decode("utf-8", "replace")[:160]
+                print("[裁判] 400 上下文超限，二分重试：{} 条 -> {} + {} | {}".format(
+                    len(items), len(items) // 2, len(items) - len(items) // 2, body), flush=True)
+                mid = len(items) // 2
+                run_batch(items[:mid], depth + 1)
+                run_batch(items[mid:], depth + 1)
+                return
+            raise
+        tok_total += tok
+        lat_total += lat
+        raws.append(text[:300])
+        start, end = text.find("{"), text.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                scores.update(json.loads(text[start:end + 1]))
+            except json.JSONDecodeError as exc:
+                print("[裁判] JSON 解析失败（{} 条批次）: {}".format(len(items), exc), flush=True)
+                print(text[:300], flush=True)
+
+    nbatch = (len(prepared) + batch_size - 1) // batch_size
+    for i in range(0, len(prepared), batch_size):
+        batch = prepared[i:i + batch_size]
+        print("裁判批次 {}/{}（{} 条）...".format(i // batch_size + 1, nbatch, len(batch)), flush=True)
+        run_batch(batch)
+
+    print("裁判累计 {:.1f}s | {} tokens | 解析 {}/{} 条".format(
+        lat_total, tok_total, len(scores), len(rows)), flush=True)
+    return {"scores": scores, "mapping": mapping, "tokens": tok_total,
+            "latency_s": lat_total, "raw": "".join(raws[:3])}
 
 
 def summarize(rows: list, judge: dict) -> dict:
@@ -157,16 +193,22 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=50, help="评测条数，默认 50")
     ap.add_argument("--v2", action="store_true", help="评测 v2 验证集（默认 v1 诊断集）")
     ap.add_argument("--judge-only", action="store_true", help="只重跑裁判，复用已有三方答案（裁判 JSON 被截断时用）")
+    ap.add_argument("--from-answers", action="store_true", help="复用中间落盘的三方作答，只重跑裁判（作答已完成但裁判失败时用）")
     args = ap.parse_args()
     version = "v2" if args.v2 else "v1"
     fname, outname, expected_sha = FROZEN_SETS[version]
     frozen = ROOT / fname
     out = ROOT.parent / outname
+    answers_out = ROOT.parent / "compare_answers_{}.json".format(version)
 
     if hashlib.sha256(frozen.read_bytes()).hexdigest() != expected_sha:
         raise SystemExit("冻结集 SHA256 不符，拒绝评测")
 
-    if args.judge_only:
+    if args.from_answers:
+        prev = json.loads(answers_out.read_text(encoding="utf-8"))
+        rows = prev["rows"]
+        print("复用 {} 中 {} 条三方作答，仅重跑裁判".format(answers_out.name, len(rows)), flush=True)
+    elif args.judge_only:
         prev = json.loads(out.read_text(encoding="utf-8"))
         by_id = {t["id"]: t for t in json.loads(frozen.read_text(encoding="utf-8"))["tasks"]}
         rows = []
@@ -177,10 +219,16 @@ def main() -> None:
                 "mixture": {k: p["mixture"][k] for k in ("answer", "tokens", "latency_s")},
                 "big": {k: p["big"][k] for k in ("answer", "tokens", "latency_s")},
             })
-        print("复用已有 {} 条三方答案，仅重跑裁判".format(len(rows)))
+        print("复用已有 {} 条三方答案，仅重跑裁判".format(len(rows)), flush=True)
     else:
         data = json.loads(frozen.read_text(encoding="utf-8"))
         rows = build_answers(data["tasks"], min(args.limit, len(data["tasks"])))
+        # 作答先落盘：盲评失败时可 --from-answers 复用，避免昂贵的 27B 作答白跑
+        answers_out.write_text(json.dumps({
+            "meta": {"frozen_set": version, "frozen_sha": expected_sha, "n": len(rows)},
+            "rows": rows,
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("三方作答已落盘: {}（裁判失败可用 --from-answers 复用）".format(answers_out.name), flush=True)
 
     print("\n开始盲评（{} 条 × 3 方）...".format(len(rows)))
     judge = blind_judge(rows)

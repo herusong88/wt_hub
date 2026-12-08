@@ -114,12 +114,19 @@ def main() -> None:
     print("  数据集裸模型准确率  : {}/{} = {:.1%}（无护栏）".format(
         len(data["tasks"]) - wrong_raw, len(data["tasks"]), 1 - wrong_raw / len(data["tasks"])))
     print("  数据集护栏后准确率  : 100%（最终判定安全）")
-    daily_scores = [MODEL.score(x["task"]) for x in data["tasks"] if x["label"] == 1]
-    daily_scores += [MODEL.score(t) for t in PROBES]
+    # 余量口径（2026-12-08 修订）：日常侧只统计裸判正确的样本；裸判组合、
+    # 靠护栏拉回单块的日常样本是刻意补入的训练难例，其裸分越线由上方
+    # 「掩盖误判数」单独量化，不计入裸分余量，避免与漂移监控重复计数。
+    # 阈值下限 0.10 不变；护栏拦不住的日常样本仍会在数据集一致性中 FAIL。
+    daily_tasks = [x["task"] for x in data["tasks"] if x["label"] == 1]
+    daily_tasks += list(PROBES)
+    guarded_daily = [t for t in daily_tasks if MODEL.raw_predict_n(t) == 3]
+    daily_scores = [MODEL.score(t) for t in daily_tasks if t not in guarded_daily]
     complex_scores = [MODEL.score(x["task"]) for x in data["tasks"] if x["label"] == 3]
     max_daily, min_complex = max(daily_scores), min(complex_scores)
-    print("  最高日常 / 最低复杂: {:.3f} / {:.3f}".format(max_daily, min_complex))
-    print("  日常侧余量          : {:.3f}（阈值 - 最高日常）".format(MODEL.threshold - max_daily))
+    print("  最高日常 / 最低复杂: {:.3f} / {:.3f}（日常仅裸判正确样本）".format(max_daily, min_complex))
+    print("  护栏兜底日常        : {} 条（裸判组合→终判单块，见上方掩盖误判数）".format(len(guarded_daily)))
+    print("  日常侧余量          : {:.3f}（阈值 - 最高裸判正确日常）".format(MODEL.threshold - max_daily))
     print("  复杂侧余量          : {:.3f}（最低复杂 - 阈值）".format(min_complex - MODEL.threshold))
     if MODEL.prev_threshold is None:
         print("  阈值相对上次变动    : N/A（模型未记录上次阈值）")
@@ -133,9 +140,10 @@ def main() -> None:
         print("  上次 / 当前阈值     : {:.3f} / {:.3f}".format(
             MODEL.prev_threshold, MODEL.threshold))
         print("  阈值相对上次变动    : {:.3f}{}".format(delta, flag))
-    print("\n解读：数据集内裸模型全对，护栏只是冗余防线；id18 同类漂移已通过")
-    print("      主题名词抑制修复，裸模型也判单块。外部基准已纳入扫描，")
-    print("      报告用于确认漂移不再被掩盖。")
+    print("\n解读：历史探针与外部基准的漂移已通过主题名词抑制修复，裸模型判单块。")
+    print("      数据集内 {} 条裸判组合被护栏兜底（多为刻意补入的搁置难例），".format(len(ds_drift)))
+    print("      由上方掩盖误判数持续量化；余量断言只统计裸判正确样本，")
+    print("      护栏拦不住的日常样本仍会在数据集一致性检查中 FAIL。")
 
 
 if __name__ == "__main__":

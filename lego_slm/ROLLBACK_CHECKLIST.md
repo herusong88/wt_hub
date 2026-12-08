@@ -29,8 +29,8 @@
 
 ## 2. 回滚前检查
 
-- [ ] 记录当前阈值：`python -c "import json;print(json.load(open('difficulty_model.json'))['threshold'])"`，预期 `0.46749999999999997`
-- [ ] 记录当前 md5：`md5sum difficulty_model.json`，预期 `56b6f50c7ff94a0b1ab04836e3b02392`
+- [ ] 记录当前阈值：`python -c "import json;print(json.load(open('difficulty_model.json'))['threshold'])"`，预期 `0.46499999999999997`
+- [ ] 记录当前 md5：`md5sum difficulty_model.json`，预期 `21df935e4e9632ded11afb5829a77567`
 - [ ] 确认备份目录存在且文件齐全（见第 1 节表格）
 - [ ] 如工作区有未提交改动，先另存一份当前文件
 

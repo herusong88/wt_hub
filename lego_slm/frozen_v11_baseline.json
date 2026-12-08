@@ -1,0 +1,1154 @@
+{
+  "purpose": "v11 补搁置样本(id69-76)重训后的全新纯泛化集：训练集已含 8 条搁置样本，本集全部用全新对象与说法，与训练集零交集；只测一次基线",
+  "captured_at": "2026-12-08T16:29:54+08:00",
+  "discipline": "建集阶段不干跑模型、不据判定挑词；相似度改写仅由字面撞车(0.82阈值)驱动；基线只测一次，模型/词表/护栏/阈值全程未动（md5 7be945d7bedc、阈值 0.443）。基线 94%，按纪律不据其结果改模型。",
+  "frozen_v11_sha": "25c414115a1da620d453c67353f22c308ad994f905f7ad8800bb4678c1a04fa6",
+  "model_fingerprint": {
+    "md5": "7be945d7bedc",
+    "threshold": 0.4425
+  },
+  "accuracy": {
+    "hit": 47,
+    "total": 50,
+    "pct": 94.0,
+    "set": "v11",
+    "miss_ids": [
+      "K33",
+      "K38",
+      "K44"
+    ],
+    "source": "python -m lego_slm.evaluate_frozen --v11"
+  },
+  "daily_false": 0,
+  "complex_miss": 3,
+  "cause_breakdown": {
+    "日常误触发": 0,
+    "护栏误伤": 1,
+    "裸分不足": 2
+  },
+  "probe_groups": {
+    "通用日常(K01-K20)": {
+      "total": 20,
+      "ok": 20,
+      "miss_ids": []
+    },
+    "搁置日常(K21-K28)": {
+      "total": 8,
+      "ok": 8,
+      "miss_ids": []
+    },
+    "A比价+组合(K29-K30)": {
+      "total": 2,
+      "ok": 2,
+      "miss_ids": []
+    },
+    "A2登记表+分组(K31-K32)": {
+      "total": 2,
+      "ok": 2,
+      "miss_ids": []
+    },
+    "B反馈归类(K33-K34)": {
+      "total": 2,
+      "ok": 1,
+      "miss_ids": [
+        "K33"
+      ]
+    },
+    "C真组合+搁置负向(K35-K38)": {
+      "total": 4,
+      "ok": 3,
+      "miss_ids": [
+        "K38"
+      ]
+    },
+    "D其他跨域(K39-K50)": {
+      "total": 12,
+      "ok": 11,
+      "miss_ids": [
+        "K44"
+      ]
+    }
+  },
+  "holdoff_vs_train": "搁置 8 条(K21-K28)与训练集 id69-76 最高相似度 0.759；8 条护栏 8/8 命中、裸判已全部单块(裸分 0.036-0.154 < 阈值 0.443)，护栏由兜底转冗余",
+  "changes_after_baseline": "无——按纪律基线只测一次、不据其结果改词表/护栏/阈值；v11 保持纯泛化集地位",
+  "caliber": "v11 是补搁置样本重训后的干净纯泛化集（基线后未改模型），是当前唯一干净纯泛化数字 94%；v10 在重训后已掉到 94% 且模型改动在先，失去纯泛化地位。v1-v10 仍为诊断/调参/照句补词/基线后改后集。",
+  "items": [
+    {
+      "id": "K01",
+      "task": "把这句评语改得客气些。",
+      "label": 1,
+      "want": 1,
+      "category": "改写",
+      "score": 0.0049,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K02",
+      "task": "「守口如瓶」这个成语出自哪里？",
+      "label": 1,
+      "want": 1,
+      "category": "问答",
+      "score": 0.0062,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K03",
+      "task": "记一下：周四傍晚去驿站取包裹。",
+      "label": 1,
+      "want": 1,
+      "category": "记录",
+      "score": 0.0096,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K04",
+      "task": "提醒我出门前把燃气阀关掉。",
+      "label": 1,
+      "want": 1,
+      "category": "提醒",
+      "score": 0.0102,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [
+        "general"
+      ],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K05",
+      "task": "把窗台的绿萝挪到阴影处。",
+      "label": 1,
+      "want": 1,
+      "category": "日常",
+      "score": 0.0052,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K06",
+      "task": "这句问候语帮我译成西班牙语。",
+      "label": 1,
+      "want": 1,
+      "category": "翻译",
+      "score": 0.0059,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K07",
+      "task": "这条短信帮我缩成一句话。",
+      "label": 1,
+      "want": 1,
+      "category": "缩写",
+      "score": 0.0052,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K08",
+      "task": "给刚退休的邻居写一句祝福。",
+      "label": 1,
+      "want": 1,
+      "category": "文案",
+      "score": 0.0055,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K09",
+      "task": "这本杂志我随手翻了几页。",
+      "label": 1,
+      "want": 1,
+      "category": "问答",
+      "score": 0.0052,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K10",
+      "task": "提醒我路过药店买瓶碘伏。",
+      "label": 1,
+      "want": 1,
+      "category": "提醒",
+      "score": 0.0096,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [
+        "general"
+      ],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K11",
+      "task": "这段演讲稿帮我润色得更有气势。",
+      "label": 1,
+      "want": 1,
+      "category": "润色",
+      "score": 0.0114,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [
+        "general"
+      ],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K12",
+      "task": "这个电话号码我记在便签上了。",
+      "label": 1,
+      "want": 1,
+      "category": "记录",
+      "score": 0.0059,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K13",
+      "task": "快递柜的取件码我拍下来了。",
+      "label": 1,
+      "want": 1,
+      "category": "记录",
+      "score": 0.0055,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K14",
+      "task": "把这段开场白改得更自然些。",
+      "label": 1,
+      "want": 1,
+      "category": "改写",
+      "score": 0.0055,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K15",
+      "task": "在日历上标个记号就行。",
+      "label": 1,
+      "want": 1,
+      "category": "写作",
+      "score": 0.0049,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K16",
+      "task": "这几段话帮我调整下顺序。",
+      "label": 1,
+      "want": 1,
+      "category": "改写",
+      "score": 0.0052,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K17",
+      "task": "那摞旧报纸我大致看过。",
+      "label": 1,
+      "want": 1,
+      "category": "问答",
+      "score": 0.0049,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K18",
+      "task": "给新开的网店想个招牌名。",
+      "label": 1,
+      "want": 1,
+      "category": "创意",
+      "score": 0.0052,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K19",
+      "task": "把「掩耳盗铃」译成韩语。",
+      "label": 1,
+      "want": 1,
+      "category": "翻译",
+      "score": 0.0052,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K20",
+      "task": "一句话介绍：款式新，尺码全。",
+      "label": 1,
+      "want": 1,
+      "category": "文案",
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K21",
+      "task": "这张发票先搁着，月底再报。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.1401,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K22",
+      "task": "那份报价单我先收着，回头再看。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.1542,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K23",
+      "task": "这张保单先放着，过几天再看。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.1473,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K24",
+      "task": "那张电影票先留着，周末再用。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.0409,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K25",
+      "task": "这份邀请函先搁置，改天再拆。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.0409,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K26",
+      "task": "那张明信片先收着，回头再寄。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.0409,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K27",
+      "task": "这份会议纪要先搁着，下周再看。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.0431,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K28",
+      "task": "这事搁着先，过几天再提。",
+      "label": 1,
+      "want": 1,
+      "category": "纯日常",
+      "score": 0.0364,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "domains": [],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "搁置类日常意图（先搁着再议，无执行编排）",
+      "cause": ""
+    },
+    {
+      "id": "K29",
+      "task": "两家宠物医院的绝育报价差很多，查清楚包含哪些项目，再挑一家性价比高的。",
+      "label": 3,
+      "want": 3,
+      "category": "检索+校验+规划",
+      "score": 0.9135,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "retrieve"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K30",
+      "task": "两家月嫂公司的服务费口径不同，逐项核对，再列几个签约前要问的问题。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.9864,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "plan"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "核对",
+        "逐项"
+      ],
+      "guard_actions": [
+        "逐项"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K31",
+      "task": "这份业主名册按楼栋分组，联系方式缺失的挑出来，再列一份明细。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+代码",
+      "score": 0.979,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "code",
+        "verify"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "挑出"
+      ],
+      "guard_actions": [
+        "挑出",
+        "挑出来"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K32",
+      "task": "这些图书借阅记录按班级汇总，逾期未还的挑出来，再拟一份催还通知。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+代码",
+      "score": 0.8824,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "code"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "挑出",
+        "汇总",
+        "拟"
+      ],
+      "guard_actions": [
+        "拟",
+        "挑出",
+        "挑出来",
+        "汇总"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K33",
+      "task": "这周客服转来的咨询按问题类型归堆，数一数各类有多少，再拟两条处理意见。",
+      "label": 3,
+      "want": 3,
+      "category": "总结+代码+规划",
+      "score": 0.4014,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "domains": [
+        "general"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "归堆",
+        "拟"
+      ],
+      "guard_actions": [
+        "拟",
+        "归堆"
+      ],
+      "guard_reason": "",
+      "cause": "裸分不足"
+    },
+    {
+      "id": "K34",
+      "task": "这批售后评价按好评差评归类，算出各类占比，再提两条改进建议。",
+      "label": 3,
+      "want": 3,
+      "category": "总结+代码+规划",
+      "score": 0.9563,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "plan",
+        "general"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K35",
+      "task": "帮我查一下这批建材的出入库数，核对台账后把差额列成表。",
+      "label": 3,
+      "want": 3,
+      "category": "检索+校验+代码",
+      "score": 0.9827,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "code",
+        "verify",
+        "retrieve"
+      ],
+      "steps": [],
+      "feature_actions": [
+        "核对"
+      ],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K36",
+      "task": "这批体检数据先核一遍，指标超标的挑出来，再按科室汇总人数。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+代码",
+      "score": 0.731,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [
+        "挑出",
+        "汇总"
+      ],
+      "guard_actions": [
+        "挑出",
+        "挑出来",
+        "汇总"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K37",
+      "task": "那批合同扫描件先放着，但今天得把每份的签署日期逐项核对完再归档。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+代码",
+      "score": 0.655,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [
+        "核对",
+        "逐项"
+      ],
+      "guard_actions": [
+        "逐项"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K38",
+      "task": "把这几份报名表按专业归类，数清每类人数，再给出三条筛选建议。",
+      "label": 3,
+      "want": 3,
+      "category": "总结+代码+规划",
+      "score": 0.8438,
+      "raw": 3,
+      "final": 1,
+      "ok": false,
+      "domains": [
+        "plan",
+        "general"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [
+        "给出"
+      ],
+      "guard_reason": "唯一专门域由单词「建议」弱命中且无编排支撑",
+      "cause": "护栏误伤"
+    },
+    {
+      "id": "K39",
+      "task": "两版物业合同的停车费条款说法不一，逐项核对，再列几个要问业主的问题。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.9867,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "plan"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "核对",
+        "逐项"
+      ],
+      "guard_actions": [
+        "逐项"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K40",
+      "task": "这几款净水器的滤芯参数各家写得不一，我去官网查清楚，再按性价比排序。",
+      "label": 3,
+      "want": 3,
+      "category": "检索+校验+规划",
+      "score": 0.9897,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "code",
+        "verify",
+        "retrieve"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K41",
+      "task": "帮我核对这一季度的水电费单据，金额对不上的挑出来，再按楼层数笔数。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+代码",
+      "score": 0.5834,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "核对",
+        "挑出"
+      ],
+      "guard_actions": [
+        "挑出",
+        "挑出来"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K42",
+      "task": "两家搬家公司报价差在哪，帮我逐项核对，再写两点给客户的说明。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.5644,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "核对",
+        "逐项"
+      ],
+      "guard_actions": [
+        "逐项",
+        "写两点"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K43",
+      "task": "把近半年面粉的行情查一下，核对几家供应商的报价后，整理成一张比价表。",
+      "label": 3,
+      "want": 3,
+      "category": "检索+校验+代码",
+      "score": 0.9644,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "retrieve"
+      ],
+      "steps": [],
+      "feature_actions": [
+        "整理",
+        "核对"
+      ],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K44",
+      "task": "两份车险保单的免责范围不一样，帮我逐条列清楚，再拟两句跟客户讲明白的话。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.3872,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "domains": [
+        "verify"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "拟"
+      ],
+      "guard_actions": [
+        "拟",
+        "逐条列",
+        "列清楚"
+      ],
+      "guard_reason": "",
+      "cause": "裸分不足"
+    },
+    {
+      "id": "K45",
+      "task": "两款净化器标的噪音分贝差了不少，我想上官网查证，再按售价排个先后。",
+      "label": 3,
+      "want": 3,
+      "category": "检索+校验+规划",
+      "score": 0.9863,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "retrieve",
+        "plan"
+      ],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [
+        "查证"
+      ],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K46",
+      "task": "两家印刷厂给的报价单上，运费算法对不上，逐项核对后再列几个要问客服的点。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.9931,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "plan",
+        "general"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "核对",
+        "逐项"
+      ],
+      "guard_actions": [
+        "逐项"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K47",
+      "task": "两份化验单上的几项指标对不齐，逐项核一遍，再列几个要问医生的点。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.9674,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "plan"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "逐项"
+      ],
+      "guard_actions": [
+        "逐项"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K48",
+      "task": "两所学校的助学金评定条件出入不小，逐项比一比，再列几个要问招生办的点。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.4631,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "plan"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [
+        "逐项"
+      ],
+      "guard_actions": [
+        "比一比",
+        "逐项"
+      ],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K49",
+      "task": "刚到的这批配件，规格参数和订单写的不符，先上官网查证，再按性价比挑一挑。",
+      "label": 3,
+      "want": 3,
+      "category": "检索+校验+规划",
+      "score": 0.9885,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "retrieve"
+      ],
+      "steps": [
+        "先",
+        "再"
+      ],
+      "feature_actions": [
+        "查证"
+      ],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    },
+    {
+      "id": "K50",
+      "task": "房东发来的两版合同，押金条款对不上，我逐条比对后，再列两处要问他的事。",
+      "label": 3,
+      "want": 3,
+      "category": "校验+规划",
+      "score": 0.9542,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "domains": [
+        "verify",
+        "plan"
+      ],
+      "steps": [
+        "再"
+      ],
+      "feature_actions": [],
+      "guard_actions": [],
+      "guard_reason": "",
+      "cause": ""
+    }
+  ]
+}

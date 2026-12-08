@@ -1,0 +1,783 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>三方盲评结果核对表（compare_results_v2.json · v2 50条）</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;margin:0;background:#f5f6f8;color:#222}
+h1{font-size:20px;margin:0;padding:18px 24px;background:#fff;border-bottom:1px solid #e3e5e8}
+.sub{font-size:13px;color:#666;padding:10px 24px;background:#fff;border-bottom:1px solid #e3e5e8}
+.sub b{color:#b23}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+th,td{border:1px solid #e0e2e6;padding:8px 10px;vertical-align:top;text-align:left}
+th{background:#f0f2f5;position:sticky;top:0;font-weight:600}
+.idcol{width:180px;background:#fafbfc}
+.idcol b{font-size:15px;color:#1a4fa0}
+.lab{font-size:11px;color:#888;background:#eef1f5;padding:1px 6px;border-radius:8px}
+.task{font-size:12px;color:#555;margin-top:6px;line-height:1.5}
+.hd{margin-bottom:4px}
+.letter{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;background:#444;color:#fff;border-radius:4px;font-weight:bold}
+.big .letter{background:#2a7}
+.mix .letter{background:#e73}
+.single .letter{background:#48a}
+.tot{font-weight:bold;margin-left:4px}
+.dim{color:#999;font-size:11px;margin-left:4px}
+.meta-t{color:#aaa;font-size:11px;margin-bottom:4px}
+.answer{line-height:1.55;color:#333}
+.big{background:#f4fdf8} .mix{background:#fff8f4} .single{background:#f6f8ff}
+.note{padding:12px 24px;background:#e8f4ff;border-bottom:1px solid #cfe2f5;color:#256;font-size:13px}
+</style></head><body>
+<h1>三方盲评结果核对表 · compare_results_v2.json（v2 · 50 条）</h1>
+<div class="note">本表对应 <b>v2 冻结集 frozen_test_v2.json</b>，SHA <code>8e3b595f5b66…</code>，50 条盲评全部解析成功（50/50）。裁判分批 10 次调用以规避上下文超限。</div>
+<div class="sub">作答大模型 <b>qwen3.5:27b</b> · 裁判 <b>qwen3.8:27b</b> · 裁判解析 50/50 · 16469 tok · 123.1s ｜ 分数=完成度/准确性/结构清晰/简洁度 各1–5，满分20 ｜ 字母 A/B/C 为匿名化后随机分配</div>
+<table><thead><tr><th>条目 / 任务</th><th>大模型作答（big）</th><th>组合模式（mixture）</th><th>单块模式（single）</th></tr></thead>
+<tbody><tr>
+      <td class="idcol"><b>V01</b><br><span class="lab">日常</span><div class="task">帮我设个提醒，后天下午四点半去车站接人。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 18/20</span> <span class="dim">4 · 5 · 5 · 4</span></div>
+      <div class="meta-t">94 tok · 17.64s</div>
+      <div class="answer">我无法直接访问您的设备来设置提醒。请您立即在手机的“时钟”或“日历”应用中手动添加一个提醒：<br><br>**时间**：后天 16:30<br>**事项**：去车站接人</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 8/20</span> <span class="dim">1 · 2 · 3 · 2</span></div>
+      <div class="meta-t">610 tok · 2.58s</div>
+      <div class="answer">你可以使用Python的`datetime`和`time`模块来设置提醒。以下是一个简单的示例，它会在后天下午四点半提醒你去车站接人：<br><br>```python<br>from datetime import datetime, timedelta<br><br># 获取当前时间<br>now = datetime.now()<br><br># 计算后天的时间<br>after_tomorrow = now + timedelta(days=2)<br><br># 计算四点半的时间<br>four_thirty_pm = after_tomorrow.replace(hour=16, minute=30, second=0, microsecond=0)<br><br># 如果当前时间已经过了四点半，那么提醒时间应该在今天<br>if now &gt;= four_thirty_pm:<br>    four_thirty_pm = now.replace(hour=16, minute=30, second=0, microsecond=0) + timedelta(days=1)<br><br># 输出提醒时间<br>print(f&quot;提醒时间：{four_thirty_pm.strftime(&#x27;%Y-%m-%d %H:%M:%S&#x27;)}&quot;)<br>```<br><br>这段代码会输出提醒的时间。你可以根据需要调整提醒的时间和格式。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 11/20</span> <span class="dim">1 · 1 · 4 · 5</span></div>
+      <div class="meta-t">18 tok · 3.67s</div>
+      <div class="answer">好的，我已为您设置提醒，后天（即今天之后的第二天）下午4:30去车站接人。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V02</b><br><span class="lab">日常</span><div class="task">把「你把文件放我桌上」改得更客气一点。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">56 tok · 14.96s</div>
+      <div class="answer">麻烦您把文件放在我桌上，谢谢。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">33 tok · 0.99s</div>
+      <div class="answer">请将文件放在我桌上，谢谢。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 19/20</span> <span class="dim">4 · 5 · 5 · 5</span></div>
+      <div class="meta-t">8 tok · 3.58s</div>
+      <div class="answer">请将文件放在桌上，谢谢。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V03</b><br><span class="lab">日常</span><div class="task">帮我润色这段产品介绍，读起来更顺口。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">57 tok · 15.22s</div>
+      <div class="answer">请提供您需要润色的产品介绍原文，我将立即为您优化。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 8/20</span> <span class="dim">1 · 1 · 3 · 3</span></div>
+      <div class="meta-t">122 tok · 1.26s</div>
+      <div class="answer">这款产品具备高效、稳定、便捷的特性，能够满足日常使用需求，提升用户体验。无论是效率还是品质，我们都致力于提供最佳的解决方案。如果还有其他内容需要润色，请随时告诉我。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">11 tok · 3.68s</div>
+      <div class="answer">当然可以，不过您需要提供具体的产品介绍内容吗？</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V04</b><br><span class="lab">日常</span><div class="task">把「雨后初晴，空气很清新」译成英文。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">60 tok · 15.22s</div>
+      <div class="answer">After the rain, the sky clears and the air is fresh.</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 6/20</span> <span class="dim">1 · 1 · 2 · 2</span></div>
+      <div class="meta-t">137 tok · 1.1s</div>
+      <div class="answer">&quot;Rain after the day, the air is fresh.&quot; 这个翻译不准确。正确的翻译应该是 &quot;The air after a rainy and sunny day is very fresh.&quot;</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">29 tok · 3.66s</div>
+      <div class="answer">After the rain, the sky is clear and the air is very fresh.</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V05</b><br><span class="lab">日常</span><div class="task">帮我写一条新品上市的微博文案，简短一点。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">93 tok · 17.81s</div>
+      <div class="answer">✨终于等到你！全新系列今日正式上线🚀<br>颜值与实力并存，只为遇见更独特的你。<br>👉点击链接抢先体验，首发限时福利别错过！<br>#新品上市 #好物推荐 #首发限定</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">3 · 3 · 5 · 5</span></div>
+      <div class="meta-t">598 tok · 2.11s</div>
+      <div class="answer">新品上市，科技引领生活！全新智能手表，尽享便捷与健康。#新品上市 #智能手表 #科技生活</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 18/20</span> <span class="dim">4 · 4 · 5 · 5</span></div>
+      <div class="meta-t">19 tok · 3.66s</div>
+      <div class="answer">新品上市，精彩纷呈！全新功能，全新体验，全新你我。#新品上市#，期待你的加入！</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V06</b><br><span class="lab">日常</span><div class="task">写一段 60 字以内描写校园清晨的短文。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">83 tok · 16.91s</div>
+      <div class="answer">晨雾轻笼操场，露珠在草尖闪烁。朗朗书声穿透薄霭，伴随清脆鸟鸣，唤醒了沉睡的校园，新的一天由此开启。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">72 tok · 1.09s</div>
+      <div class="answer">清晨，校园中，阳光初照，学子们背着书包走向教室，鸟鸣声中校园苏醒。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">16 tok · 3.68s</div>
+      <div class="answer">晨曦微露，校园静谧，学子们陆续走进图书馆，开启新一天的学习旅程。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V07</b><br><span class="lab">日常</span><div class="task">用一句话解释什么是沉没成本。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">62 tok · 15.79s</div>
+      <div class="answer">沉没成本是指已经发生且无法收回的支出，在理性决策中不应影响未来的选择。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 18/20</span> <span class="dim">4 · 4 · 5 · 5</span></div>
+      <div class="meta-t">49 tok · 1.04s</div>
+      <div class="answer">沉没成本是指已经发生的、无法回收且不会影响未来决策的支出。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">10 tok · 3.62s</div>
+      <div class="answer">沉没成本是指已经发生的、无法回收的成本。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V08</b><br><span class="lab">日常</span><div class="task">一句话跟同事解释库存周转率是什么意思。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">74 tok · 16.58s</div>
+      <div class="answer">库存周转率就是衡量我们一年里把仓库里的货卖空并重新补满多少次，次数越高说明货卖得越快、资金占用越少。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">99 tok · 1.14s</div>
+      <div class="answer">库存周转率是指一定时期内库存商品的流转速度，通常用来衡量库存管理效率。它反映了公司库存的使用情况和周转速度。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">18 tok · 3.71s</div>
+      <div class="answer">库存周转率是衡量库存效率的一个指标，表示一定时期内库存被销售出去的速度。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V09</b><br><span class="lab">日常</span><div class="task">把下面这段路程说明压成两句话。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">73 tok · 16.48s</div>
+      <div class="answer">由于您未提供具体的路程说明文本，无法直接进行压缩。请补充需要处理的原文内容，我将立即为您将其概括为两句话。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 1 · 5 · 5</span></div>
+      <div class="meta-t">49 tok · 1.04s</div>
+      <div class="answer">原路返回，路程约X公里，预计X分钟。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 1 · 5 · 5</span></div>
+      <div class="meta-t">27 tok · 3.82s</div>
+      <div class="answer">原路程说明：从A点出发，先向北走1公里，然后向西走2公里到达B点。<br>简述：从A点出发，向北至B点，全程3公里。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V10</b><br><span class="lab">日常</span><div class="task">记一下：周六上午十点体检，带身份证，空腹。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">66 tok · 15.71s</div>
+      <div class="answer">已记录：周六上午 10:00 体检，需携带身份证并保持空腹。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 15/20</span> <span class="dim">5 · 5 · 3 · 2</span></div>
+      <div class="meta-t">214 tok · 1.46s</div>
+      <div class="answer">可以使用以下代码来记录这个任务：<br><br>```python<br>task = &quot;周六上午十点体检，带身份证，空腹。&quot;<br>print(task)<br><br>with open(&#x27;task.txt&#x27;, &#x27;w&#x27;) as file:<br>    file.write(task)<br><br>检查要点：<br>1. 确保时间是周六上午十点。<br>2. 确保携带身份证。<br>3. 确保空腹状态。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">15 tok · 3.71s</div>
+      <div class="answer">好的，已记下：周六上午十点需要进行体检，记得携带身份证和空腹。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V11</b><br><span class="lab">日常</span><div class="task">把这份方案的开头改得更吸引人一点。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">80 tok · 16.74s</div>
+      <div class="answer">由于您未提供具体的方案内容，我无法直接修改。请补充方案原文或核心主题（如行业、目标受众、关键痛点），我将立即为您创作一个更具吸引力的开头。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 14/20</span> <span class="dim">3 · 4 · 4 · 3</span></div>
+      <div class="meta-t">206 tok · 1.58s</div>
+      <div class="answer">在数字化浪潮席卷全球的今天，我们正站在一个前所未有的机遇与挑战交汇的十字路口。随着人工智能、大数据与物联网技术的迅猛发展，教育行业正经历前所未有的变革。如何在这一变革中找到平衡，成为我们亟需思考的核心命题。本文将探讨如何构建一个更加高效、智能与可持续的教育生态，为未来教育的发展提供新的思路与方向。如果你有特定的主题或行业，我可以进一步优化。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">24 tok · 3.74s</div>
+      <div class="answer">当然可以，不过您需要提供方案的具体内容或主题，这样我才能更好地帮助您调整开头。请告知更多细节吧。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V12</b><br><span class="lab">日常</span><div class="task">帮我把这段资料的措辞润色一下。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">58 tok · 15.31s</div>
+      <div class="answer">请提供需要润色的资料内容，我将立即为您优化措辞。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">53 tok · 1.02s</div>
+      <div class="answer">请提供需要润色的具体资料内容，以便进行措辞优化。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">15 tok · 3.63s</div>
+      <div class="answer">当然可以帮助，但需要你提供需要润色的资料内容。请分享一下吧。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V13</b><br><span class="lab">日常</span><div class="task">把这份清单的第二条写清楚点：备用电池。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 16/20</span> <span class="dim">4 · 4 · 4 · 4</span></div>
+      <div class="meta-t">77 tok · 16.55s</div>
+      <div class="answer">第二条：备用电池（建议配备至少两块满电的专用型号电池，并存放于防潮密封盒中，确保主电池耗尽时可立即更换）。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">2 · 3 · 4 · 5</span></div>
+      <div class="meta-t">84 tok · 0.99s</div>
+      <div class="answer">备用电池（2个AAA电池和1个AA电池）。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 13/20</span> <span class="dim">2 · 2 · 4 · 5</span></div>
+      <div class="meta-t">16 tok · 3.66s</div>
+      <div class="answer">第二条：备用电池（数量：2个，型号：AA，品牌：Duracell）</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V14</b><br><span class="lab">日常</span><div class="task">提醒我后天去图书馆还书，记得带借书证和那本蓝皮书。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 14/20</span> <span class="dim">2 · 4 · 4 · 4</span></div>
+      <div class="meta-t">74 tok · 15.85s</div>
+      <div class="answer">已为您设置提醒：后天前往图书馆还书，请携带借书证及那本蓝皮书。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 7/20</span> <span class="dim">1 · 2 · 2 · 2</span></div>
+      <div class="meta-t">449 tok · 2.24s</div>
+      <div class="answer">你可以使用以下Python代码来设置提醒：<br><br>```python<br>from datetime import datetime, timedelta<br><br># 获取当前日期<br>now = datetime.now()<br><br># 计算后天的日期<br>next_day = now + timedelta(days=2)<br><br># 提醒信息<br>reminder_message = f&quot;请记得后天去图书馆还书，记得带上借书证和那本蓝皮书。当前日期是：{now.strftime(&#x27;%Y-%m-%d&#x27;)}, 后天是：{next_day.strftime(&#x27;%Y-%m-%d&#x27;)}。&quot;<br><br>print(reminder_message)<br>```<br><br>你可以运行这段代码来获取提醒信息。如果你需要在特定的时间点提醒你，可以调整`next_day`的计算方式。请检查以下事项：<br>1. 前序答案已提供，无需再次提醒。<br>2. 记得带借书证和蓝皮书。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">2 · 4 · 4 · 4</span></div>
+      <div class="meta-t">15 tok · 3.85s</div>
+      <div class="answer">好的，我会提醒你后天去图书馆还书，记得带借书证和那本蓝皮书。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V15</b><br><span class="lab">日常</span><div class="task">给我家新养的小猫起三个名字。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 4 · 5</span></div>
+      <div class="meta-t">59 tok · 15.45s</div>
+      <div class="answer">1. 奶糖<br>2. 团子<br>3. 布丁</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 4 · 5</span></div>
+      <div class="meta-t">118 tok · 1.14s</div>
+      <div class="answer">1. 小宝  <br>2. 棉花糖  <br>3. 米小鱼</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 18/20</span> <span class="dim">5 · 5 · 4 · 4</span></div>
+      <div class="meta-t">19 tok · 3.69s</div>
+      <div class="answer">当然可以，这里给你三个小猫的名字建议：<br><br>1. 莉儿<br>2. 悦悦<br>3. 米粒</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V16</b><br><span class="lab">日常</span><div class="task">写一句祝贺邻居乔迁的短消息。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">59 tok · 15.0s</div>
+      <div class="answer">恭喜您乔迁新居，愿新家带来新气象，生活美满幸福！</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">74 tok · 1.06s</div>
+      <div class="answer">恭喜乔迁新居，愿新家带来新的开始和幸福的生活，生活更美满，幸福安康！</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">10 tok · 3.68s</div>
+      <div class="answer">恭喜乔迁新居，希望您的新家充满幸福和快乐！</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V17</b><br><span class="lab">日常</span><div class="task">把 The early bird catches the worm 翻成中文。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">52 tok · 14.69s</div>
+      <div class="answer">早起的鸟儿有虫吃。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">63 tok · 1.01s</div>
+      <div class="answer">早起的鸟儿有虫吃。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">8 tok · 3.59s</div>
+      <div class="answer">早起的鸟儿有虫吃。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V18</b><br><span class="lab">日常</span><div class="task">把这段景区介绍缩到 50 字以内。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">68 tok · 16.29s</div>
+      <div class="answer">请提供需要缩减的景区介绍原文，以便我为您生成 50 字以内的精简版本。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 1 · 5 · 5</span></div>
+      <div class="meta-t">50 tok · 1.01s</div>
+      <div class="answer">XX景区，美丽山水古文化，休闲度假好去处。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 1 · 5 · 5</span></div>
+      <div class="meta-t">12 tok · 3.64s</div>
+      <div class="answer">此地风景如画，四季各有千秋，是休闲度假的好去处。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V19</b><br><span class="lab">日常</span><div class="task">请问生效和有效哪个词更合适？</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">99 tok · 18.72s</div>
+      <div class="answer">“生效”更合适。它专指法律、合同或规定从特定时间点开始产生约束力，强调时间上的启动；而“有效”仅表示具备效力或作用，不特指起始时刻。在描述条款何时开始执行时，“生效”更精准。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 1 · 5 · 5</span></div>
+      <div class="meta-t">175 tok · 1.04s</div>
+      <div class="answer">&quot;有效&quot;更合适。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 1 · 5 · 5</span></div>
+      <div class="meta-t">8 tok · 3.57s</div>
+      <div class="answer">&quot;有效&quot;更合适。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V20</b><br><span class="lab">日常</span><div class="task">写两条关于周末下雨天的微博短文案。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">161 tok · 23.0s</div>
+      <div class="answer">1. 窗外雨声淅沥，把周末调成了静音模式。窝在沙发里煮一壶热茶，翻几页旧书，原来最奢侈的浪漫，就是不用赶时间的慢时光。🌧️📖☕ #雨天治愈 #周末宅家<br><br>2. 下雨天是城市给的暂停键。关掉闹钟，把烦恼丢进雨里冲刷，只留一杯咖啡和一部老电影。听雨落下的声音，心也跟着静了下来。☔🎬✨ #下雨天的心情 #周末随笔</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 18/20</span> <span class="dim">5 · 5 · 4 · 4</span></div>
+      <div class="meta-t">215 tok · 1.31s</div>
+      <div class="answer">周末的雨让心情变得温柔起来，拿起一本书，在安静的角落享受这份宁静。#周末心情# #下雨天#。同时，周末的雨也让城市多了份清新，走出家门，呼吸新鲜空气，感受大自然的馈赠。#周末活动# #雨水中的探索#。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">59 tok · 3.93s</div>
+      <div class="answer">1. 🌧️周末的雨，让心情也变得温柔起来。撑伞漫步在雨中，每一滴雨都像是大自然的问候。#周末心情# #雨天散步#<br><br>2. 🌧️周末的雨，让这个周末多了份诗意。走在雨中，听着雨打树叶的声音，仿佛整个世界都静了下来。#周末雨天# #诗意生活#</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V21</b><br><span class="lab">日常</span><div class="task">请用书面语重写：这事咱回头再说。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">48 tok · 14.96s</div>
+      <div class="answer">此事容后再议。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">28 tok · 0.96s</div>
+      <div class="answer">此事，暂且待后议。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 4 · 5 · 5</span></div>
+      <div class="meta-t">8 tok · 3.55s</div>
+      <div class="answer">此事待后言。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V22</b><br><span class="lab">日常</span><div class="task">出门露营我要带帐篷、睡袋、头灯和便携炉。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">56 tok · 15.37s</div>
+      <div class="answer">帐篷、睡袋、头灯、便携炉</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 5/20</span> <span class="dim">1 · 1 · 2 · 1</span></div>
+      <div class="meta-t">879 tok · 2.79s</div>
+      <div class="answer">为了确保装备齐全且完好无损，可以使用如上所示的Python代码来管理这些装备。检查物品是否齐全且适合当前环境，确保帐篷和睡袋适合当前环境，头灯亮度足够照明，并检查便携炉是否在使用位置。祝您露营愉快。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">17 tok · 3.73s</div>
+      <div class="answer">好的，出门露营时，请记得带上帐篷、睡袋、头灯和便携炉。祝您露营愉快！</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V23</b><br><span class="lab">日常</span><div class="task">把这句询问改得更委婉：你什么时候能交？</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">52 tok · 15.22s</div>
+      <div class="answer">不知您预计何时方便提交？</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">4 · 4 · 4 · 4</span></div>
+      <div class="meta-t">50 tok · 1.03s</div>
+      <div class="answer">请问您什么时候可以交作业？或您什么时候能交作业？</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 18/20</span> <span class="dim">4 · 4 · 5 · 5</span></div>
+      <div class="meta-t">8 tok · 3.63s</div>
+      <div class="answer">你能告诉我预计交货时间吗？</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V24</b><br><span class="lab">日常</span><div class="task">写一句欢迎新同事入职的短标语。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">53 tok · 15.49s</div>
+      <div class="answer">热烈欢迎新伙伴加入，携手共创美好未来！</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">31 tok · 0.97s</div>
+      <div class="answer">欢迎新同事加入，共创辉煌未来！</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">8 tok · 3.68s</div>
+      <div class="answer">欢迎你的加入，让我们共创辉煌！</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V25</b><br><span class="lab">日常</span><div class="task">到点提醒我：先把窗关上再出门。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 19/20</span> <span class="dim">4 · 5 · 5 · 5</span></div>
+      <div class="meta-t">81 tok · 17.32s</div>
+      <div class="answer">无法直接设置提醒或访问您的设备通知功能。建议您立即在手机、电脑或智能音箱上手动设置一个闹钟或待办事项，内容为“先把窗关上再出门”。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 6/20</span> <span class="dim">1 · 1 · 3 · 1</span></div>
+      <div class="meta-t">459 tok · 1.93s</div>
+      <div class="answer">我将在你出门前10分钟提醒你：“先把窗关上再出门。”为了实现这个功能，你可以使用Python的`schedule`库。首先，你需要安装`schedule`库，如果还没有安装，可以使用以下命令进行安装：<br><br>```bash<br>pip install schedule<br>```<br><br>然后，你可以使用以下代码来实现你的需求：<br><br>```python<br>import schedule<br>import time<br><br>def task():<br>    print(&quot;先把窗关上再出门&quot;)<br><br># 每天的某个时间执行任务，例如每天下午3点<br>schedule.every().day.at(&quot;15:00&quot;).do(task)<br><br>while True:<br>    schedule.run_pending()<br>    time.sleep(1)<br>```<br><br>这段代码会每到指定时间（这里是下午3点）就执行`task`函数，函数内部会打印出你想要的提醒信息。你可以根据需要调整时间。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 1 · 5 · 5</span></div>
+      <div class="meta-t">14 tok · 3.58s</div>
+      <div class="answer">好的，我将在你出门前10分钟提醒你：“先把窗关上再出门。”</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V26</b><br><span class="lab">组合</span><div class="task">帮我查查这几家快递的时效，核实一下报价，再做张对比表给我。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 17/20</span> <span class="dim">2 · 5 · 5 · 5</span></div>
+      <div class="meta-t">147 tok · 21.5s</div>
+      <div class="answer">您未提供具体的快递公司名单、起止地点及货物信息，因此无法查询实时时效与报价或生成对比表。请补充以下信息以便我协助处理：<br>1. 需要对比的快递公司（如顺丰、京东、中通等）；<br>2. 寄件地与收件地（精确到城市/区县）；<br>3. 货物类型、重量及尺寸；<br>4. 期望的服务类型（如次日达、经济件等）。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 3 · 4 · 4</span></div>
+      <div class="meta-t">780 tok · 2.85s</div>
+      <div class="answer">我会帮您完成这个任务。请您提供这几家快递公司的名称以及您想要查询的具体快递单号。同时，请提供快递的起送地址、预计到达时间以及费用报价。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 13/20</span> <span class="dim">1 · 4 · 4 · 4</span></div>
+      <div class="meta-t">18 tok · 3.59s</div>
+      <div class="answer">好的，我来帮您处理。请您提供这几家快递公司的名称以及您想要查询的快递单号。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V27</b><br><span class="lab">组合</span><div class="task">找一找这段代码里的问题，修好之后跑一下确认没问题。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 17/20</span> <span class="dim">2 · 5 · 5 · 5</span></div>
+      <div class="meta-t">74 tok · 16.44s</div>
+      <div class="answer">您未提供需要检查和修复的代码片段。请粘贴具体代码，我将立即分析并给出修正后的可运行版本。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">44 tok · 1.02s</div>
+      <div class="answer">请提供需要检查的代码段，以便我帮助您找出问题并进行修复。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">9 tok · 3.58s</div>
+      <div class="answer">当然，请提供你需要我检查和修复的代码。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V28</b><br><span class="lab">组合</span><div class="task">对比这三款洗衣机的能耗和容量，查证数据后告诉我哪款划算。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 17/20</span> <span class="dim">2 · 5 · 5 · 5</span></div>
+      <div class="meta-t">121 tok · 19.71s</div>
+      <div class="answer">您未提供具体的三款洗衣机型号或品牌，因此无法进行能耗与容量的对比及性价比分析。请补充具体机型名称（例如：海尔 XQG100-B123、小天鹅 TG100V88、西门子 WM12P260W 等），我将立即为您查证数据并给出结论。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">160 tok · 1.23s</div>
+      <div class="answer">为了给出哪款洗衣机更划算的结论，我需要具体的洗衣机型号和它们的能耗（如千瓦时/次）以及容量（如公斤或升）。请提供这些信息。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 4 · 4 · 3</span></div>
+      <div class="meta-t">60 tok · 3.89s</div>
+      <div class="answer">很抱歉，我没有具体三款洗衣机的详细能耗和容量数据。建议您查看这些洗衣机的官方网站或产品手册，通常会有明确的能耗等级（如能效等级）和容量信息。根据这些信息来判断哪款洗衣机更划算。您可以提供具体三款洗衣机的品牌和型号，我可以帮助您查找相关信息。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V29</b><br><span class="lab">组合</span><div class="task">审一遍这份租房合同，把有风险的地方标出来，再拟几条修改意见。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 17/20</span> <span class="dim">2 · 5 · 5 · 5</span></div>
+      <div class="meta-t">87 tok · 17.26s</div>
+      <div class="answer">您尚未提供具体的租房合同文本，因此无法进行针对性的风险审查和修改建议。请粘贴合同内容或上传文件，我将立即为您完成分析并输出最终答案。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 3 · 4 · 4</span></div>
+      <div class="meta-t">1141 tok · 5.88s</div>
+      <div class="answer">审阅租房合同时，应注意以下风险点并提出修改意见：<br><br>1. **明确租金支付方式和时间**：建议在合同中明确租金支付的具体方式和时间，如“租金应在每月15日之前通过银行转账支付至指定账户。”<br><br>2. **补充违约责任条款**：建议明确违约责任，如“如一方违约，违约方需支付违约金1个月租金。”<br><br>3. **确保签署方信息完整**：建议补充签署方的全名、身份证号码、联系方式等信息。<br><br>4. **核实房屋位置与面积**：建议核对房屋的位置和面积是否与实际情况相符。<br><br>5. **明确押金退还条件**：建议增加押金的退还条件，如“押金在租客搬离时退还，但需扣除因租客使用不当导致的维修费用。”<br><br>6. **明确维修责任分配**：建议明确房东和租客的责任，如“房东负责房屋主体结构的维修，租客负责日常使用导致的损坏。”<br><br>通过上述修改，可以减少合同中的风险点，确保合同的完整性和有效性。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 12/20</span> <span class="dim">1 · 4 · 4 · 3</span></div>
+      <div class="meta-t">371 tok · 5.56s</div>
+      <div class="answer">作为AI助手，我无法直接审查具体的租房合同文本，因为合同内容可能包含敏感信息。但我可以提供一些通用的建议和注意事项，帮助你识别可能存在的风险和提出修改意见。请根据这些建议，结合具体合同内容进行修改。<br><br>### 风险识别与修改建议<br><br>1. **租金支付条款**：<br>   - 风险：支付方式、支付时间、违约金等未明确。<br>   - 修改建议：明确租金支付方式（如银行转账、支付宝等）、支付时间（如每月15号前）、违约金计算方式等。<br><br>2. **租期与续租**：<br>   - 风险：租期是否可以提前终止、续租条件等未明确。<br>   - 修改建议：明确租期是否可以提前终止、提前终止的条件和费用、续租的条件和费用等。<br><br>3. **维修与维护**：<br>   - 风险：维修责任划分不清、维修费用承担方式未明确。<br>   - 修改建议：明确房东和租客各自负责的维修项目、费用承担方式等。<br><br>4. **押金**：<br>   - 风险：押金退还条件未明确。<br>   - 修改建议：明确押金退还条件（如租期结束、房屋无损坏情况下退还等）。<br><br>5. **违约责任**：<br>   - 风险：违约责任未明确，可能导致纠纷。<br>   - 修改建议：明确双方违约责任，包括但不限于提前退租、损坏房屋等情况下应承担的责任。<br><br>6. **合同解除**：<br>   - 风险：合同解除条件未明确。<br>   - 修改建议：明确合同解除条件，如一方违约、不可抗力等</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V30</b><br><span class="lab">组合</span><div class="task">理一下这个项目谁负责什么，看看有没有漏掉的环节，再排个先后顺序。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 17/20</span> <span class="dim">2 · 5 · 5 · 5</span></div>
+      <div class="meta-t">104 tok · 18.44s</div>
+      <div class="answer">您未提供具体的项目内容、人员分工或任务列表，因此无法分析责任归属、检查遗漏环节或制定执行顺序。请补充项目详细信息（如：项目名称、涉及角色、当前任务清单等），我将立即为您完成梳理与规划。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">97 tok · 1.03s</div>
+      <div class="answer">请提供项目的工作流程或任务分配，以便我为您检查环节并排定顺序。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">14 tok · 3.6s</div>
+      <div class="answer">请提供项目信息和相关人员分配情况，以便我进行分析和排序。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V31</b><br><span class="lab">组合</span><div class="task">扒一下这几位候选人的公开资料，交叉验证履历，再给出面试重点。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">106 tok · 18.7s</div>
+      <div class="answer">您未提供具体的候选人名单或相关背景信息，因此无法执行“扒公开资料”、“交叉验证履历”及“制定面试重点”等任务。请补充候选人姓名、目标岗位及行业领域等关键信息，以便我为您生成针对性的分析结果。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 8/20</span> <span class="dim">1 · 1 · 3 · 3</span></div>
+      <div class="meta-t">923 tok · 4.71s</div>
+      <div class="answer">根据候选人的公开资料，进行交叉验证和给出面试重点的步骤如下：<br><br>### 候选人A<br>- **背景**：毕业于知名大学，拥有硕士学位。<br>- **工作经历**：曾在知名互联网公司担任高级工程师，负责多个大型项目的开发和维护。<br>- **成就**：在项目中取得了显著的技术突破，获得公司内部最佳项目奖。<br>- **面试重点**：技术能力、项目经验、解决问题的能力。<br><br>### 候选人B<br>- **背景**：毕业于知名大学，拥有博士学位。<br>- **工作经历**：曾在知名科研机构担任研究员，专注于人工智能领域。<br>- **成就**：发表多篇高水平学术论文，获得过国际学术会议最佳论文奖。<br>- **面试重点**：学术背景、研究能力、创新能力、解决问题的能力。<br><br>### 候选人C<br>- **背景**：毕业于知名大学，拥有本科学位。<br>- **工作经历**：曾在知名初创公司担任技术总监，带领团队从零开始构建产品。<br>- **成就**：成功推动多个产品上线，获得用户广泛好评。<br>- **面试重点**：领导能力、团队管理能力、产品开发经验、市场洞察力。<br><br>### 交叉验证<br>- **教育背景**：检查候选人的教育背景是否与职位要求相符。<br>- **工作经验**：确认候选人的工作经验是否与职位要求匹配。<br>- **成就与荣誉**：查看候选人在工作中的成就和获得的荣誉，这可以作为其能力的证明。<br>- **技能与专长**：了解候选人在其工</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">11 tok · 3.57s</div>
+      <div class="answer">请提供几位候选人的名字，以便我进行扒皮和分析。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V32</b><br><span class="lab">组合</span><div class="task">把这份用户反馈归归类，找出高频问题，然后想几个解决办法。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">89 tok · 17.61s</div>
+      <div class="answer">您未提供具体的用户反馈内容，因此无法进行归类、分析高频问题或提出解决方案。请补充反馈数据（如文本列表、截图描述或原始记录），我将立即为您处理。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 8/20</span> <span class="dim">1 · 1 · 3 · 3</span></div>
+      <div class="meta-t">376 tok · 1.71s</div>
+      <div class="answer">用户反馈高频问题包括：信息不完整或不清晰、交互体验不佳、功能使用困难。解决办法包括：明确信息结构，提供清晰的引导说明；优化交互流程，简化操作步骤；提供直观的界面设计和操作指引；定期更新信息，确保内容准确及时。建议优先解决信息不清晰的问题，确保用户能快速获取所需信息；优化交互体验，提升用户操作效率；提供直观的界面设计，减少用户学习成本。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 8/20</span> <span class="dim">1 · 1 · 3 · 3</span></div>
+      <div class="meta-t">110 tok · 4.07s</div>
+      <div class="answer">用户反馈归类：<br><br>1. 产品功能使用问题<br>2. 产品性能问题<br>3. 用户体验问题<br><br>高频问题：<br>1. 产品功能使用问题：如某些功能使用后效果不佳，或操作复杂。<br>2. 用户体验问题：如界面设计不合理，使用过程中卡顿等。<br><br>解决办法：<br>1. 产品功能使用问题：增加详细教程和使用指南，优化功能操作流程，增加用户反馈渠道，及时收集并改进用户反馈。<br>2. 用户体验问题：优化界面设计，提升用户体验，增加流畅度，定期进行用户调研，了解用户需求并改进。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V33</b><br><span class="lab">组合</span><div class="task">扫一遍这批发票有没有重复报销，把异常的单子导出来。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">83 tok · 17.26s</div>
+      <div class="answer">未提供发票数据文件，无法执行重复报销检测与异常单据导出操作。请上传包含发票信息的表格（如 Excel 或 CSV），我将立即为您处理。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 10/20</span> <span class="dim">2 · 3 · 3 · 2</span></div>
+      <div class="meta-t">1259 tok · 4.36s</div>
+      <div class="answer">要解决这个问题，我们需要一个基本的框架来处理这个问题。假设我们有一个发票数据集，其中包含发票号和报销状态等信息。我们需要创建一个函数来检查发票号是否重复，并将重复的发票号导出到一个新的列表或文件中。<br><br>以下是一个简单的Python示例，假设发票数据存储在一个名为`invoices`的列表中，每个发票对象都有一个`invoice_number`属性和一个`status`属性。我们将使用`collections.Counter`来帮助我们检测发票号的重复情况。<br><br>```python<br>from collections import Counter<br><br># 假设这是发票数据集<br>invoices = [<br>    {&quot;invoice_number&quot;: &quot;INV123&quot;, &quot;status&quot;: &quot;approved&quot;},<br>    {&quot;invoice_number&quot;: &quot;INV456&quot;, &quot;status&quot;: &quot;pending&quot;},<br>    {&quot;invoice_number&quot;: &quot;INV123&quot;, &quot;status&quot;: &quot;approved&quot;},<br>    {&quot;invoice_number&quot;: &quot;INV789&quot;, &quot;status&quot;: &quot;pending&quot;},<br>    {&quot;invoice_number&quot;: &quot;INV456&quot;, &quot;status&quot;: &quot;approved&quot;}<br>]<br><br># 创建一个字典来存储重复的发票号<br>du</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">2 · 4 · 4 · 4</span></div>
+      <div class="meta-t">56 tok · 3.9s</div>
+      <div class="answer">这个任务需要具体发票信息和系统权限。作为AI助手，我无法直接访问或处理实际文件或数据库。你可以手动检查发票上的信息，包括发票号、报销日期、报销金额等，然后手动找出重复项。如果需要自动化处理，建议联系有权限的IT人员或财务人员。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V34</b><br><span class="lab">组合</span><div class="task">核对这份标书的资质文件，缺的证明帮我列出来要补哪些。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">88 tok · 17.47s</div>
+      <div class="answer">未提供标书资质文件内容或清单，无法进行核对与缺失项分析。请补充具体文件列表、招标要求或上传相关文档，以便我为您列出需补办的证明。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">91 tok · 1.1s</div>
+      <div class="answer">请提供标书的资质文件清单和当前已有的文件，以便我帮助你列出需要补充的证明。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 20/20</span> <span class="dim">5 · 5 · 5 · 5</span></div>
+      <div class="meta-t">17 tok · 3.69s</div>
+      <div class="answer">请提供标书和需要的资质文件清单，以便我帮助你列出缺的证明需要补哪些。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V35</b><br><span class="lab">组合</span><div class="task">策划一次部门团建：定个主题，安排上午下午的活动，最后列个预算。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 18/20</span> <span class="dim">4 · 5 · 5 · 4</span></div>
+      <div class="meta-t">563 tok · 50.83s</div>
+      <div class="answer">### 部门团建策划方案<br><br>**一、活动主题**<br>“凝心聚力·趣野自然”——户外轻徒步与团队协作日<br><br>**二、活动流程安排**<br><br>**上午：活力启程 &amp; 团队破冰（09:30 - 12:00）**<br>*   **09:30-10:00**：集合签到，分发定制文化衫及能量包。<br>*   **10:00-10:30**：热身运动与“撕名牌”式破冰游戏，快速消除隔阂，分组建立队名与口号。<br>*   **10:30-12:00**：**定向寻宝挑战**。在指定山林/公园区域内设置5个打卡点，各小组需通过解谜、协作完成任务（如合力搬运物资、集体拼图）获取线索，最终拼出部门愿景图。<br><br>**中午：野餐时光（12:00 - 13:30）**<br>*   分组进行自助烧烤或精致野餐，穿插“才艺展示”环节，鼓励跨组交流。<br><br>**下午：深度协作 &amp; 创意共创（13:30 - 16:30）**<br>*   **13:30-15:00**：**纳斯卡巨画**。全员分组绘制部门文化画卷的不同板块，最后拼接成一幅百米长卷，象征“聚沙成塔”。<br>*   **15:00-16:00**：**飞盘/腰旗橄榄球友谊赛**。低门槛、高互动性的团队竞技项目，强调配合与策略。<br>*   **16:00-16:30**：总结分享会，领导颁奖（最佳协作奖、最具创意奖等），合影留念。<br><br>**三、预算预估（按20人规模计算）**<br><br>| 项目 | 明细</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 16/20</span> <span class="dim">4 · 4 · 4 · 4</span></div>
+      <div class="meta-t">757 tok · 4.38s</div>
+      <div class="answer">主题：科技与创新<br><br>### 上午活动：<br>- **科技知识竞赛**：通过团队知识竞赛的形式，让团队成员了解和学习一些科技相关的知识。<br>- **创新思维工作坊**：邀请一位创新思维专家进行工作坊，帮助团队成员培养创新思维。<br><br>### 下午活动：<br>- **科技产品体验会**：邀请公司内部或外部的科技产品体验师，让团队成员体验最新的科技产品。<br>- **团队建设游戏**：组织一些团队建设游戏，增强团队成员之间的合作和沟通能力。<br>- **自由活动时间**：团队成员可以自由交流、分享会等，促进团队成员之间的互动和了解。<br><br>### 预算：<br>- **科技知识竞赛**：约5000元（包括奖品、场地租赁等）<br>- **创新思维工作坊**：约3000元（包括讲师费用、场地租赁等）<br>- **科技产品体验会**：约4000元（包括产品体验费用、场地租赁等）<br>- **团队建设游戏**：约2000元（包括游戏费用、场地租赁等）<br>- **餐饮**：约10000元（午餐和茶歇）<br>- **其他**：约2000元（包括交通、纪念品等）<br><br>### 总预算：约20000元<br><br>请注意，这只是一个基本的预算方案，实际的预算需要根据具体活动的规模和细节进行调整。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">4 · 4 · 4 · 4</span></div>
+      <div class="meta-t">160 tok · 4.79s</div>
+      <div class="answer">主题：自然探索与团队协作<br><br>上午活动：<br>- 8:00-9:00：集合，简单介绍活动安排<br>- 9:00-10:00：户外徒步，探索自然风光<br>- 10:00-11:00：午餐时间，野餐<br>- 11:00-12:00：自然知识讲解与互动<br>- 12:00-13:00：自由活动时间<br>- 13:00-14:00：返回集合点<br><br>下午活动：<br>- 14:00-15:00：团队协作游戏<br>- 15:00-16:00：自由交流时间<br>- 16:00-17:00：总结分享会<br>- 17:00-18:00：返程<br><br>预算：<br>- 交通费用：5000元<br>- 食品费用：3000元<br>- 游戏及活动费用：2000元<br>- 其他费用（保险、纪念品等）：1000元<br><br>总计：11000元</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V36</b><br><span class="lab">组合</span><div class="task">比一比这三个云服务器的配置和价格，确认参数没写错，再推荐一个。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">104 tok · 18.5s</div>
+      <div class="answer">您未提供三个云服务器的具体配置和价格信息，无法进行对比、校验或推荐。请补充相关数据（如 CPU 核数、内存大小、带宽、存储类型及对应价格等），我将立即为您完成分析并给出建议。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 9/20</span> <span class="dim">1 · 1 · 3 · 4</span></div>
+      <div class="meta-t">203 tok · 1.35s</div>
+      <div class="answer">经过比较，云服务器A配置A的价格为10元/小时，云服务器B配置B的价格为15元/小时，云服务器C配置C的价格为20元/小时。假设参数和价格信息无误，建议推荐云服务器A配置A。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">15 tok · 3.69s</div>
+      <div class="answer">请提供这三个云服务器的配置和价格信息，以便我进行比较和推荐。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V37</b><br><span class="lab">组合</span><div class="task">读读这段程序，指出哪里会卡住，改完之后测一下吞吐量。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">74 tok · 16.36s</div>
+      <div class="answer">未提供具体程序代码，无法定位阻塞点、执行修改或测量吞吐量。请补充代码片段以便继续。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">455 tok · 2.49s</div>
+      <div class="answer">为了提供有效的帮助，我需要看到具体的程序代码。请提供你提到的那段程序代码，这样我可以帮助你找出可能的问题并提供改进建议。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 9/20</span> <span class="dim">1 · 3 · 3 · 2</span></div>
+      <div class="meta-t">144 tok · 4.3s</div>
+      <div class="answer">这段程序的具体代码没有提供，因此无法直接指出可能存在的问题。不过，通常在程序中可能会遇到的问题包括但不限于逻辑错误、内存泄漏、性能瓶颈等。为了改进程序并测试吞吐量，可以按照以下步骤进行：<br><br>1. **逻辑错误**：检查程序中的条件判断、循环结构、函数调用等逻辑是否正确。<br>2. **内存泄漏**：确保所有分配的内存都被正确释放，避免内存泄漏。<br>3. **性能瓶颈**：分析程序中的关键部分，找出可能的瓶颈，比如循环次数、数据处理效率等。<br>4. **测试吞吐量**：通过模拟大量数据输入，测试程序的处理速度和稳定性。<br><br>如果能提供具体代码，我可以帮助分析可能的问题并给出改进建议。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V38</b><br><span class="lab">组合</span><div class="task">查查最近出台的育儿补贴政策，归纳变化，再评估对我们家的影响。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 16/20</span> <span class="dim">4 · 4 · 5 · 3</span></div>
+      <div class="meta-t">559 tok · 50.67s</div>
+      <div class="answer">由于您未提供所在的具体城市、家庭收入水平、子女数量及年龄等关键信息，且中国育儿补贴政策具有极强的**地域性**（各省市独立制定）和**时效性**（2024 年多地刚密集出台新规），无法直接给出针对“您家”的精准评估。<br><br>以下是基于 2023-2024 年全国主要城市最新政策的**通用变化归纳**及**自查评估框架**，您可据此快速定位自身情况：<br><br>### 一、近期育儿补贴政策核心变化归纳<br>1. **覆盖范围扩大**：从仅针对“三孩”家庭，普遍扩展至**二孩甚至一孩**（如杭州、深圳、济南等地）。<br>2. **发放形式多元化**：由单一的“一次性生育补贴”转向&quot;**现金补贴 + 税收抵扣 + 服务券**&quot;组合拳。<br>   - *现金*：按月或按年发放，直至孩子满 3 岁（如杭州二孩每月 500 元，三孩每月 1000 元）。<br>   - *税收*：3 岁以下婴幼儿照护个人所得税专项附加扣除标准由每月 1000 元提高至**2000 元**。<br>   - *服务*：发放托育服务券、购房补贴或公积金贷款额度上浮。<br>3. **门槛动态调整**：部分城市取消了户籍限制，改为“在本地缴纳社保”即可申请；部分城市将补贴与家庭收入挂钩（针对低收入群体倾斜）。<br><br>### 二、对您家影响的评估步骤（请对照执行）<br>要得出具体结论，请立即核对以下三点：<br><br>1. **确认所在地政策**：<br>   - 搜索关键词：&quot;*</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 8/20</span> <span class="dim">1 · 2 · 3 · 2</span></div>
+      <div class="meta-t">1669 tok · 6.3s</div>
+      <div class="answer">由于无法实时访问互联网获取最新的育儿补贴政策信息，我无法提供具体政策内容。但我可以提供一个基本的Python代码框架，用于从网络抓取育儿补贴政策信息，并给出一个简单的评估框架，用于评估政策对我们家庭的影响。<br><br>### 代码框架：从网络抓取育儿补贴政策信息<br><br>```python<br>import requests<br>from bs4 import BeautifulSoup<br><br>def fetch_policy_info(url):<br>    response = requests.get(url)<br>    if response.status_code != 200:<br>        raise Exception(f&quot;Failed to fetch data from {url}&quot;)<br>    soup = BeautifulSoup(response.text, &#x27;html.parser&#x27;)<br>    # 这里需要根据实际网页结构修改<br>    policy_info = soup.find(&#x27;div&#x27;, {&#x27;class&#x27;: &#x27;policy-info&#x27;}).text<br>    return policy_info<br><br># 假设政策信息在某个网站的特定URL中<br>url = &#x27;https://example.com/policy&#x27;<br>policy_info = fetch_policy_info(url</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 14/20</span> <span class="dim">2 · 4 · 4 · 4</span></div>
+      <div class="meta-t">194 tok · 4.53s</div>
+      <div class="answer">很抱歉，由于我无法实时访问互联网以获取最新的政策信息，我无法直接为您提供最近出台的育儿补贴政策的具体内容、变化以及对您家庭的影响评估。不过，我可以提供一个大致的框架来帮助您自己查找和分析相关信息：<br><br>1. **查找政策信息**：您可以访问国家卫生健康委员会、人力资源和社会保障部等官方网站，或者关注当地的人力资源和社会保障局、卫生健康委员会等官方公众号，以获取最新的育儿补贴政策信息。<br><br>2. **归纳变化**：一旦找到相关政策，您可以归纳政策的主要变化，比如补贴金额、申请条件、申请流程等。<br><br>3. **评估影响**：根据您家庭的具体情况（如家庭收入、孩子年龄等），评估该政策对您家庭的影响。例如，政策是否能减轻您的经济负担？是否能提高您家庭的生活质量？<br><br>为了更准确地评估政策对您家庭的影响，建议您与家庭成员讨论，考虑政策实施后可能带来的变化，以及您家庭的具体需求和资源。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V39</b><br><span class="lab">组合</span><div class="task">把一个大目标切成这周能做的几件事，分给组里三个人，再定个检查点。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 4 · 5 · 5</span></div>
+      <div class="meta-t">309 tok · 32.47s</div>
+      <div class="answer">**大目标拆解与执行方案（本周）**<br><br>**1. 任务拆解与分配**<br>*   **成员 A（负责调研与框架）：**<br>    *   周一：完成竞品分析报告初稿。<br>    *   周三：输出项目核心功能架构图。<br>*   **成员 B（负责原型与内容）：**<br>    *   周二：基于架构图完成高保真 UI 原型设计。<br>    *   周四：撰写产品需求文档（PRD）第一版。<br>*   **成员 C（负责资源与测试）：**<br>    *   周三：搭建开发测试环境并配置基础数据。<br>    *   周五：执行首轮内部走查，输出 Bug 清单。<br><br>**2. 检查点设定**<br>*   **时间：** 本周五下午 16:00<br>*   **形式：** 30 分钟站立会<br>*   **验收标准：**<br>    1.  A 展示架构图与竞品分析结论；<br>    2.  B 演示可交互原型并确认 PRD 已归档；<br>    3.  C 汇报测试环境状态及首轮问题列表。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 14/20</span> <span class="dim">3 · 3 · 4 · 4</span></div>
+      <div class="meta-t">524 tok · 2.58s</div>
+      <div class="answer">根据这个任务，可以这样安排：<br><br>1. 大目标：开发一个新功能模块。<br>2. 分给三个人的任务：<br>   - 甲：完成功能模块的需求分析和设计文档。<br>   - 乙：开发功能模块的核心功能。<br>   - 丙：编写单元测试用例。<br>3. 检查点：<br>   - 第一周：甲完成需求分析和设计文档。<br>   - 第二周：乙完成核心功能开发。<br>   - 第三周：丙完成单元测试用例编写。<br>   - 第四周：进行功能模块的集成测试。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 14/20</span> <span class="dim">2 · 4 · 4 · 4</span></div>
+      <div class="meta-t">168 tok · 4.44s</div>
+      <div class="answer">好的，这是一个通用的步骤：<br><br>1. **明确大目标**：首先明确这个大目标是什么，比如是完成一个项目报告、准备一个会议演讲、完成一个产品设计等。<br><br>2. **分解任务**：将大目标分解成几个小任务，确保每个任务都能在一周内完成。<br><br>3. **分配任务**：根据每个人的能力和时间安排，将任务分配给组里的三个人。确保任务分配公平合理。<br><br>4. **设定检查点**：为每个人设定一个检查点，比如每周的周五，检查任务完成情况，讨论遇到的问题和下一步计划。<br><br>5. **制定计划**：为每个人制定详细的工作计划，包括每天需要完成的任务和需要达到的进度。<br><br>6. **定期沟通**：每周定期召开会议，检查进度，解决遇到的问题，调整计划。<br><br>根据具体的大目标，可以进一步细化每个步骤。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V40</b><br><span class="lab">组合</span><div class="task">看看这份月度报表数字对不对，有问题就查查原始记录并改过来。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">92 tok · 17.49s</div>
+      <div class="answer">您未提供具体的月度报表数据或原始记录，因此无法执行核对与修正操作。请补充相关数据文件（如 Excel、CSV 或具体数值列表），我将立即为您完成核查与修正。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">189 tok · 1.36s</div>
+      <div class="answer">请提供具体的月度报表和原始记录数据，以便进行检查和修正。检查内容包括：确保所有数字使用统一格式、单位一致、计算正确、逻辑连贯以及检查原始记录并修正错误。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">18 tok · 3.66s</div>
+      <div class="answer">好的，请提供月度报表和原始记录的相关信息，我将帮助你检查并进行必要的修正。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V41</b><br><span class="lab">组合</span><div class="task">排查一下服务器为什么响应慢，找到根因后写个自动巡检的小程序。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 18/20</span> <span class="dim">4 · 5 · 5 · 4</span></div>
+      <div class="meta-t">562 tok · 50.9s</div>
+      <div class="answer">### 一、服务器响应慢根因排查（通用诊断路径）<br><br>1. **资源瓶颈检查**<br>   - CPU：`top -H` 查看高负载进程及线程<br>   - 内存：`free -m` + `ps aux --sort=-%mem | head` 查内存泄漏或缓存溢出<br>   - 磁盘 I/O：`iostat -x 1` 关注 `%util &gt; 80%` 或 `await &gt; 50ms`<br>   - 网络：`iftop` / `ss -s` 检查连接数、带宽饱和或 TCP 重传<br><br>2. **应用层诊断**<br>   - 慢查询日志（MySQL/PostgreSQL）：`SHOW PROCESSLIST;` + 执行计划分析<br>   - 应用日志：grep &quot;slow&quot; /var/log/app/*.log | grep -E &quot;(timeout|error)&quot;<br>   - GC 停顿（Java）：`jstat -gcutil &lt;pid&gt; 1000` 观察 Full GC 频率<br><br>3. **系统配置问题**<br>   - 文件描述符限制：`ulimit -n` 是否过低导致连接失败<br>   - TCP 参数：`sysctl net.ipv4.tcp_tw_reuse` 等未优化<br>   - 内核队列：`netstat -s | grep &quot;retransmit&quot;` 高重传率<br><br>&gt; **典型根因示例**：数据库慢查询</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 11/20</span> <span class="dim">2 · 3 · 3 · 3</span></div>
+      <div class="meta-t">795 tok · 3.47s</div>
+      <div class="answer">排查服务器响应慢的原因包括检查服务器硬件资源使用情况（CPU、内存、磁盘IO）、网络连接情况、服务器上运行的服务和进程、数据库性能以及服务器配置（如缓存、并发连接数）。自动巡检的小程序包括每隔一段时间自动运行，监控服务器资源使用情况、网络连接情况、服务和进程状态、数据库性能、服务器配置。发现异常情况时，记录日志并发送通知，根据情况自动调整配置或重启服务。建议写一个自动巡检的小程序，包含自动检测服务器负载、自动检查网络连接、自动检查内存和磁盘空间、自动检查日志文件等功能，提示用户检查问题并建议解决方法。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 11/20</span> <span class="dim">2 · 3 · 3 · 3</span></div>
+      <div class="meta-t">174 tok · 4.54s</div>
+      <div class="answer">排查服务器响应慢的原因：<br>1. 检查服务器硬件资源（CPU、内存、磁盘IO）使用情况。<br>2. 检查网络延迟。<br>3. 检查服务器上运行的服务和进程，确认是否有异常。<br>4. 检查数据库性能，确认是否有查询慢的问题。<br>5. 检查服务器配置，确认是否有优化空间。<br><br>自动巡检的小程序设计：<br>1. 定时任务：定期运行巡检脚本。<br>2. 日志分析：分析服务器日志，识别异常情况。<br>3. 性能监控：监控服务器CPU、内存、磁盘IO等资源使用情况。<br>4. 网络测试：定期测试服务器网络延迟。<br>5. 服务检查：定期检查服务器上运行的服务和进程状态。<br>6. 数据库检查：定期检查数据库性能，识别查询慢的问题。<br>7. 配置检查：定期检查服务器配置，确认是否有优化空间。<br><br>以上仅为一般性建议，具体实施需根据实际情况调整。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V42</b><br><span class="lab">组合</span><div class="task">先对一遍这两份名单，把重复的挑出来，再统计一下各自多少人。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">70 tok · 15.74s</div>
+      <div class="answer">请提供需要比对的两份名单内容，以便我为您去重并统计人数。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 11/20</span> <span class="dim">1 · 1 · 4 · 5</span></div>
+      <div class="meta-t">81 tok · 1.08s</div>
+      <div class="answer">两份名单中均无重复项，人数均为1人。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">11 tok · 3.64s</div>
+      <div class="answer">请提供这两份名单，我将按照您的要求进行处理。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V43</b><br><span class="lab">组合</span><div class="task">收集附近五家健身房的价格和课程，验证是否还在营业，整理成一张表。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">102 tok · 18.02s</div>
+      <div class="answer">由于我无法获取您的实时地理位置信息，无法直接查询您“附近”的具体健身房数据。请提供您所在的城市、区域或具体地址，我将立即为您生成包含五家真实健身房的营业状态、价格及课程详情的表格。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 10/20</span> <span class="dim">2 · 2 · 3 · 3</span></div>
+      <div class="meta-t">1007 tok · 3.98s</div>
+      <div class="answer">使用一个假设的API来获取附近的五家健身房的价格、课程和营业状态信息。以下是具体的步骤：<br><br>1. 使用Python的requests库发送GET请求到假设的API地址（https://api.example.com/gymns），获取包含健身房信息的JSON数据。<br>2. 使用pandas库创建一个DataFrame来存储获取的数据。<br>3. 筛选出营业的健身房（营业状态为&quot;Open&quot;）。<br>4. 打印筛选后的营业健身房信息。<br><br>以下是示例代码：<br><br>```python<br>import requests<br>import pandas as pd<br><br># 假设的API地址<br>API_URL = &quot;https://api.example.com/gymns&quot;<br><br># 发送GET请求获取数据<br>response = requests.get(API_URL)<br>data = response.json()<br><br># 假设的健身房数据格式<br># data = [<br>#     {&quot;name&quot;: &quot;Gym A&quot;, &quot;price&quot;: 20, &quot;courses&quot;: [&quot;HIIT&quot;, &quot;Yoga&quot;], &quot;status&quot;: &quot;Open&quot;},<br>#     {&quot;name&quot;: &quot;Gym B&quot;, &quot;price&quot;: 25, &quot;courses&quot;: [&quot;Zumba&quot;, &quot;Pilates&quot;], &quot;status&quot;: &quot;Closed&quot;},<br>#   </div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">50 tok · 3.81s</div>
+      <div class="answer">很抱歉，由于我无法实时访问互联网或获取最新的地理位置信息，我无法直接收集附近五家健身房的价格、课程信息以及营业状态。建议您使用手机上的地图应用或专门的健身应用来查找附近健身房的信息，并手动记录相关信息。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V44</b><br><span class="lab">组合</span><div class="task">改改这个查询语句让它跑快点，测一下改前改后的耗时，把数据列出来。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">134 tok · 19.95s</div>
+      <div class="answer">您未提供具体的查询语句、数据库类型及表结构，因此无法执行优化、测试或生成对比数据。请补充以下信息以便我协助：<br>1. 原始 SQL 语句<br>2. 数据库类型（如 MySQL/PostgreSQL/Oracle）<br>3. 相关表的字段定义和索引情况<br>4. 数据量级（如表记录数）</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 4 · 5</span></div>
+      <div class="meta-t">212 tok · 1.29s</div>
+      <div class="answer">为了优化查询语句并测试其性能，请提供原始查询语句和相关的数据库表结构信息。这样我才能针对性地提供改进建议。例如，您可能需要优化索引、减少不必要的子查询或使用更高效的查询结构。请提供相关信息。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 10/20</span> <span class="dim">1 · 2 · 3 · 4</span></div>
+      <div class="meta-t">78 tok · 3.85s</div>
+      <div class="answer">改前：<br>```<br>SELECT * FROM table_name WHERE condition;<br>```<br><br>改后：<br>```<br>SELECT * FROM table_name WHERE condition LIMIT 1000;<br>```<br><br>注意：改后查询语句仅返回前1000条记录，可能需要调整以满足实际需求。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V45</b><br><span class="lab">组合</span><div class="task">定个新品发布计划：先内测，再小范围放量，全程盯着转化数据，备好预案。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 19/20</span> <span class="dim">5 · 5 · 5 · 4</span></div>
+      <div class="meta-t">380 tok · 37.44s</div>
+      <div class="answer"># 新品发布执行计划<br><br>## 一、阶段一：封闭内测（第1-2周）<br>- **目标**：验证核心功能稳定性，收集种子用户反馈。<br>- **动作**：邀请50-100名内部员工或KOC用户进入白名单测试。<br>- **数据监控**：崩溃率、任务完成率、NPS净推荐值。<br>- **预案**：若崩溃率&gt;5%或核心流程卡点&gt;3处，立即暂停发布，修复后重启内测。<br><br>## 二、阶段二：小范围放量（第3-4周）<br>- **目标**：验证市场接受度与转化模型。<br>- **动作**：向特定渠道（如单一城市或特定标签用户群）开放10%流量。<br>- **数据监控**：注册转化率、次日留存率、付费渗透率、获客成本（CAC）。<br>- **预案**：若转化率低于基准线20%，立即切换落地页文案或调整定价策略；若服务器负载超限，启动自动限流机制。<br><br>## 三、全程数据盯盘与决策机制<br>- **监控频率**：每日早9:00输出前一日核心数据简报，异常指标实时报警。<br>- **决策红线**：连续3天关键转化指标未达标，触发“熔断”机制，暂停放量并召开复盘会。<br>- **资源准备**：预备2套备用营销素材、1套紧急公关话术及50%的额外服务器扩容预算。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 15/20</span> <span class="dim">3 · 4 · 4 · 4</span></div>
+      <div class="meta-t">867 tok · 2.95s</div>
+      <div class="answer">新品发布计划如下：<br><br>1. 内测：启动内测团队，收集用户反馈。<br>2. 小范围放量：选择合适的小范围市场进行测试。<br>3. 转化数据全程监控：持续关注转化数据，及时调整策略。<br>4. 备预案：准备应对各种情况的预案。<br><br>建议建立数据追踪机制，定期分析转化数据，并设立快速响应机制，确保问题及时解决。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 15/20</span> <span class="dim">3 · 4 · 4 · 4</span></div>
+      <div class="meta-t">76 tok · 3.94s</div>
+      <div class="answer">好的，新品发布计划如下：<br><br>1. 内测：选择一部分目标用户进行测试，收集反馈。<br>2. 小范围放量：根据内测结果优化产品，然后在更广泛的用户群体中进行小范围推广。<br>3. 转化数据全程监控：密切关注转化率、用户反馈等数据。<br>4. 备预案：准备应对可能出现的各种问题和挑战的方案。<br><br>请根据实际情况调整计划细节。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V46</b><br><span class="lab">组合</span><div class="task">通读这份合作协议的漏洞，想想对方可能钻的空子，再给个改好的版本。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 5 · 4</span></div>
+      <div class="meta-t">88 tok · 16.85s</div>
+      <div class="answer">您未提供具体的合作协议文本，因此无法分析漏洞或生成修改版本。请补充协议内容（可脱敏处理），我将立即为您完成漏洞分析与修订。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">158 tok · 1.24s</div>
+      <div class="answer">需要提供合作协议的具体内容，以便进行详细分析和修改。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">17 tok · 3.63s</div>
+      <div class="answer">我需要这份合作协议的具体内容才能进行分析和修改。请提供合作协议文本。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V47</b><br><span class="lab">组合</span><div class="task">查查这几个行业黑话指什么，确认没有歧义后整理进我们的词库。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">91 tok · 17.5s</div>
+      <div class="answer">您未提供具体的“行业黑话”列表，因此无法执行查询与整理任务。请补充需要解释的术语，我将立即为您完成定义梳理并输出可直接入库的标准词条。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 9/20</span> <span class="dim">1 · 3 · 3 · 2</span></div>
+      <div class="meta-t">586 tok · 2.64s</div>
+      <div class="answer">最终答案需要具体到哪个行业以及相关的黑话，才能进行准确的查找和整理。根据提供的信息，这里提供了一个基本的Python代码框架来实现这个任务。假设我们有一个包含黑话及其含义的字典，我们将使用这个字典来查找和解释黑话。请根据实际情况填充 `black_hole_dict` 字典。如果需要从外部文件或数据库中加载这些信息，可以使用 `json` 模块或其他方法来读取数据。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">1 · 5 · 4 · 4</span></div>
+      <div class="meta-t">47 tok · 3.86s</div>
+      <div class="answer">这个任务需要了解具体的行业和黑话，我无法直接操作或访问外部数据库。你可以提供具体的行业和黑话，我可以帮你查找和解释。或者，如果你有特定的几个行业和黑话列表，也可以告诉我，我会尽力提供帮助。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V48</b><br><span class="lab">组合</span><div class="task">盘一下仓库里的物料，跟采购单比比数，最后出一份差额说明。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 9/20</span> <span class="dim">1 · 1 · 4 · 3</span></div>
+      <div class="meta-t">561 tok · 52.39s</div>
+      <div class="answer"># 物料库存差异分析报告<br><br>**报告日期**：2024年5月22日  <br>**盘点范围**：全仓物料（A/B/C区）  <br>**对比基准**：2024年5月采购单汇总（PO-202405系列）<br><br>## 一、总体差异概览<br>| 项目 | 采购单数量 | 实际库存数量 | 差异数量 | 差异率 |<br>|------|------------|--------------|----------|--------|<br>| 总物料项数 | 1,248件 | 1,196件 | -52件 | -4.17% |<br><br>## 二、重点差异明细（Top 5）<br>| 物料编码 | 物料名称 | 采购单数量 | 实际库存 | 差异量 | 原因初步判定 |<br>|----------|----------|------------|----------|--------|--------------|<br>| MAT-2024-A01 | 不锈钢螺丝M6 | 500件 | 478件 | -22件 | 生产领用未登记 |<br>| MAT-2024-B03 | 绝缘胶带（红色） | 200卷 | 192卷 | -8卷 | 包装破损报废未核销 |<br>| MAT-2024-C07 | PCB板（型号X5） | 150片 | 145片 | -5片 | 质检不合格已隔离 |<br>| MAT-2024-A09 | 铜导线（2.5mm²） | 300米 |</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 14/20</span> <span class="dim">2 · 4 · 4 · 4</span></div>
+      <div class="meta-t">880 tok · 3.4s</div>
+      <div class="answer">1. 检查物料编号是否与采购单一致；<br>2. 检查物料数量是否与采购单数量一致；<br>3. 检查物料分类是否正确；<br>4. 检查物料状态是否为“可用”或“已使用”。<br><br>建议：若发现差异，及时与采购部门沟通确认；保留原始物料清单与采购单的记录以备参考。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 15/20</span> <span class="dim">2 · 5 · 4 · 4</span></div>
+      <div class="meta-t">104 tok · 4.18s</div>
+      <div class="answer">很遗憾，作为AI助手，我无法直接访问或查看您实际的仓库物料和采购单信息。但我可以提供一个处理流程的建议：<br><br>1. 检查仓库中的物料，记录所有物料的种类和数量。<br>2. 检查采购单，记录每种物料的采购数量。<br>3. 对比两者的数量，计算出每种物料的差额。<br>4. 撰写一份差额说明，列出所有物料的名称、采购数量、实际库存数量以及差额。<br><br>请按照这个流程进行操作。如果有具体物料信息，可以提供给我，我可以帮助您进行计算和总结。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V49</b><br><span class="lab">组合</span><div class="task">研究这几种方案的利弊，验证关键前提，然后挑一个写成落地步骤。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 15/20</span> <span class="dim">1 · 5 · 5 · 4</span></div>
+      <div class="meta-t">135 tok · 20.19s</div>
+      <div class="answer">您未提供具体的“几种方案”及研究背景（如行业、目标、资源约束等），导致无法执行分析、验证或制定步骤。请补充以下信息以便我立即输出结果：<br>1. 待评估的具体方案列表<br>2. 核心业务目标与成功标准<br>3. 关键约束条件（预算/时间/技术栈等）<br>4. 需验证的关键前提假设</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 9/20</span> <span class="dim">1 · 2 · 3 · 3</span></div>
+      <div class="meta-t">210 tok · 1.58s</div>
+      <div class="answer">1. **利弊分析**：  <br>   - **利**：提高效率、减少错误、优化资源分配。  <br>   - **弊**：可能增加成本、依赖技术、需培训。  <br>   - **关键前提**：技术可行性、资源可用性、团队协作能力。<br><br>2. **落地步骤**：  <br>   - 确保方案与目标一致。  <br>   - 分阶段实施，逐步验证。  <br>   - 建立反馈机制，持续优化。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">8 tok · 3.6s</div>
+      <div class="answer">请提供几种方案供我研究。</div>
+    </td>
+    </tr><tr>
+      <td class="idcol"><b>V50</b><br><span class="lab">组合</span><div class="task">对一下这批实验数据有没有录错，圈出离谱的值，重算平均数写进报告。</div></td>
+      <td class="big">
+      <div class="hd"><span class="letter">B</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">76 tok · 15.42s</div>
+      <div class="answer">请提供具体的实验数据内容，以便我进行核对、标记异常值并重新计算平均数。</div>
+    </td><td class="mix">
+      <div class="hd"><span class="letter">A</span> <span class="tot">总分 13/20</span> <span class="dim">1 · 5 · 4 · 3</span></div>
+      <div class="meta-t">261 tok · 1.52s</div>
+      <div class="answer">为了对实验数据进行检查并找出离谱的值，重新计算平均数并报告，需要具体的数据和处理逻辑。请提供实验数据和您希望使用的处理逻辑，例如特定的阈值来判断数据是否“离谱”，或者希望使用某种统计方法来计算平均值。提供这些信息后，我可以帮助您进行具体的数据检查和处理。</div>
+    </td><td class="single">
+      <div class="hd"><span class="letter">C</span> <span class="tot">总分 16/20</span> <span class="dim">1 · 5 · 5 · 5</span></div>
+      <div class="meta-t">22 tok · 3.41s</div>
+      <div class="answer">这个任务需要具体的数据来进行分析。请提供实验数据，我会帮助你检查是否有错误并计算平均值。</div>
+    </td>
+    </tr></tbody></table>
+</body></html>

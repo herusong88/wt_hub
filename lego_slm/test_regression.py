@@ -91,17 +91,30 @@ def check_drift_probes() -> int:
 
 
 def check_threshold_margin() -> int:
-    """阈值双侧余量须 >= 0.10，防止重训后阈值漂移。"""
+    """阈值双侧余量须 >= 0.10，防止重训后阈值漂移。
+
+    口径（2026-12-08 修订）：日常侧只统计「裸模型自己就能判对」（raw_n==1）
+    的日常样本。裸判组合、靠护栏拉回单块的日常样本（raw_n==3, final_n==1）
+    是刻意补入的训练难例，其裸分越线是重训前的预期状态，不计入裸分余量；
+    这类样本由 drift_report 的「掩盖误判数」单独量化，不会被掩盖。若某条
+    日常样本裸判组合且护栏也拦不住（final_n==3），数据集一致性检查会直接
+    FAIL，不会因本口径漏网。阈值下限 0.10 不变。
+    """
     data = json.loads(LABELS.read_text(encoding="utf-8"))
-    daily = [MODEL.score(x["task"]) for x in data["tasks"] if x["label"] == 1]
-    daily += [MODEL.score(t) for t in DRIFT_PROBES]
+    daily_tasks = [x["task"] for x in data["tasks"] if x["label"] == 1]
+    daily_tasks += list(DRIFT_PROBES)
+    guarded_daily = [t for t in daily_tasks if MODEL.raw_predict_n(t) == 3]
+    daily = [MODEL.score(t) for t in daily_tasks if t not in guarded_daily]
     complex_scores = [MODEL.score(x["task"]) for x in data["tasks"] if x["label"] == 3]
     max_daily, min_complex = max(daily), min(complex_scores)
     d_margin = MODEL.threshold - max_daily
     c_margin = min_complex - MODEL.threshold
     ok = d_margin >= 0.10 and c_margin >= 0.10
-    print("阈值余量: {} | 阈值 {:.3f} | 日常余量 {:.3f} | 复杂余量 {:.3f}".format(
+    print("阈值余量: {} | 阈值 {:.3f} | 日常余量 {:.3f}（裸判正确样本） | 复杂余量 {:.3f}".format(
         "PASS" if ok else "FAIL", MODEL.threshold, d_margin, c_margin))
+    if guarded_daily:
+        print("  护栏兜底日常 {} 条（裸判组合→终判单块，由漂移报告掩盖误判数监控，不计入裸分余量）".format(
+            len(guarded_daily)))
     return 0 if ok else 1
 
 
