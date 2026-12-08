@@ -7,3 +7,7 @@ compare_eval.log
 
 # 本地交付压缩包（不随仓库同步）
 workbuddy_assets_backup_*.zip
+
+# 改动前备份快照（保留在本地，不进干净分支）
+_backup_*/
+lego_slm/_backup_*/
