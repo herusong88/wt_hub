@@ -141,7 +141,10 @@ def main() -> None:
             MODEL.prev_threshold, MODEL.threshold))
         print("  阈值相对上次变动    : {:.3f}{}".format(delta, flag))
     print("\n解读：历史探针与外部基准的漂移已通过主题名词抑制修复，裸模型判单块。")
-    print("      数据集内 {} 条裸判组合被护栏兜底（多为刻意补入的搁置难例），".format(len(ds_drift)))
+    if ds_drift:
+        print("      数据集内 {} 条裸判组合被护栏兜底（多为刻意补入的搁置难例），".format(len(ds_drift)))
+    else:
+        print("      数据集内 0 条裸判组合被护栏兜底，裸模型已能自行判对，")
     print("      由上方掩盖误判数持续量化；余量断言只统计裸判正确样本，")
     print("      护栏拦不住的日常样本仍会在数据集一致性检查中 FAIL。")
 
