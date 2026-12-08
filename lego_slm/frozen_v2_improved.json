@@ -1,0 +1,32 @@
+{
+  "version": "v2_after_dict_expand",
+  "threshold": 0.465,
+  "threshold_prev": 0.4675,
+  "threshold_delta": 0.003,
+  "model_md5": "0b472f95ded0",
+  "frozen_v2_sha": "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec",
+  "accuracy": "42/50=84.0%",
+  "daily_false": "0/25",
+  "complex_miss": "8/25",
+  "missed_ids": [
+    "V28",
+    "V29",
+    "V32",
+    "V34",
+    "V37",
+    "V40",
+    "V46",
+    "V48"
+  ],
+  "missed_detail": [
+    {"id": "V28", "score": 0.328, "raw_n": 1, "final_n": 1, "intervened": false, "note": "裸模型分数不足，retrieve+verify+plan 三域未形成足够特征"},
+    {"id": "V29", "score": 0.526, "raw_n": 3, "final_n": 1, "intervened": true, "note": "裸判已是组合（超阈值 0.467），被护栏按单词「风险」弱命中拦下"},
+    {"id": "V32", "score": 0.200, "raw_n": 1, "final_n": 1, "intervened": false, "note": "裸模型分数不足，归归类/解决办法未充分编码"},
+    {"id": "V34", "score": 0.311, "raw_n": 1, "final_n": 1, "intervened": false, "note": "裸模型分数不足，核对资质/列证明弱命中"},
+    {"id": "V37", "score": 0.402, "raw_n": 1, "final_n": 1, "intervened": false, "note": "裸模型分数不足，读程序/卡住/吞吐量未跨过阈值"},
+    {"id": "V40", "score": 0.281, "raw_n": 1, "final_n": 1, "intervened": true, "note": "裸判亦为单块，护栏按单词「查查」弱命中拦下"},
+    {"id": "V46", "score": 0.539, "raw_n": 3, "final_n": 1, "intervened": true, "note": "裸判已是组合（超阈值 0.467），被护栏按单词「漏洞」弱命中拦下"},
+    {"id": "V48", "score": 0.144, "raw_n": 1, "final_n": 1, "intervened": false, "note": "裸模型分数不足，盘一下/比比数/差额说明未充分编码"}
+  ],
+  "discipline_note": "v2 是验证集，仅用于验证基于 v1 诊断+训练数据所做的词典改进是否泛化。8 条漏触发不再据此调参/改护栏，否则 v2 失去独立性。若需继续改进，须新建 frozen_test_v3。"
+}

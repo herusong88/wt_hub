@@ -1,0 +1,367 @@
+{
+  "meta": {
+    "created": "2026-12-07 10:03:30",
+    "frozen_set": "frozen_test_v2",
+    "model": "qwen3.5:27b",
+    "latency_s": 216.8,
+    "tokens": 300,
+    "count": 50,
+    "parsed": 50,
+    "missing": [],
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "raw_response": "V01:1\nV02:1\nV03:1\nV04:1\nV05:1\nV06:1\nV07:1\nV08:1\nV09:1\nV10:1\nV11:1\nV12:1\nV13:1\nV14:1\nV15:1\nV16:1\nV17:1\nV18:1\nV19:1\nV20:1\nV21:1\nV22:1\nV23:1\nV24:1\nV25:1\nV26:3\nV27:3\nV28:3\nV29:3\nV30:3\nV31:3\nV32:3\nV33:3\nV34:3\nV35:3\nV36:3\nV37:3\nV38:3\nV39:3\nV40:3\nV41:3\nV42:3\nV43:3\nV44:3\nV45:3\nV46:3\nV47:3\nV48:3\nV49:3\nV50:3"
+  },
+  "rows": [
+    {
+      "id": "V01",
+      "task": "帮我设个提醒，后天下午四点半去车站接人。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V02",
+      "task": "把「你把文件放我桌上」改得更客气一点。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V03",
+      "task": "帮我润色这段产品介绍，读起来更顺口。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V04",
+      "task": "把「雨后初晴，空气很清新」译成英文。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V05",
+      "task": "帮我写一条新品上市的微博文案，简短一点。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V06",
+      "task": "写一段 60 字以内描写校园清晨的短文。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V07",
+      "task": "用一句话解释什么是沉没成本。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V08",
+      "task": "一句话跟同事解释库存周转率是什么意思。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V09",
+      "task": "把下面这段路程说明压成两句话。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V10",
+      "task": "记一下：周六上午十点体检，带身份证，空腹。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V11",
+      "task": "把这份方案的开头改得更吸引人一点。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V12",
+      "task": "帮我把这段资料的措辞润色一下。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V13",
+      "task": "把这份清单的第二条写清楚点：备用电池。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V14",
+      "task": "提醒我后天去图书馆还书，记得带借书证和那本蓝皮书。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V15",
+      "task": "给我家新养的小猫起三个名字。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V16",
+      "task": "写一句祝贺邻居乔迁的短消息。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V17",
+      "task": "把 The early bird catches the worm 翻成中文。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V18",
+      "task": "把这段景区介绍缩到 50 字以内。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V19",
+      "task": "请问生效和有效哪个词更合适？",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V20",
+      "task": "写两条关于周末下雨天的微博短文案。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V21",
+      "task": "请用书面语重写：这事咱回头再说。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V22",
+      "task": "出门露营我要带帐篷、睡袋、头灯和便携炉。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V23",
+      "task": "把这句询问改得更委婉：你什么时候能交？",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V24",
+      "task": "写一句欢迎新同事入职的短标语。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V25",
+      "task": "到点提醒我：先把窗关上再出门。",
+      "main": 1,
+      "blind": 1,
+      "agree": true
+    },
+    {
+      "id": "V26",
+      "task": "帮我查查这几家快递的时效，核实一下报价，再做张对比表给我。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V27",
+      "task": "找一找这段代码里的问题，修好之后跑一下确认没问题。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V28",
+      "task": "对比这三款洗衣机的能耗和容量，查证数据后告诉我哪款划算。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V29",
+      "task": "审一遍这份租房合同，把有风险的地方标出来，再拟几条修改意见。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V30",
+      "task": "理一下这个项目谁负责什么，看看有没有漏掉的环节，再排个先后顺序。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V31",
+      "task": "扒一下这几位候选人的公开资料，交叉验证履历，再给出面试重点。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V32",
+      "task": "把这份用户反馈归归类，找出高频问题，然后想几个解决办法。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V33",
+      "task": "扫一遍这批发票有没有重复报销，把异常的单子导出来。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V34",
+      "task": "核对这份标书的资质文件，缺的证明帮我列出来要补哪些。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V35",
+      "task": "策划一次部门团建：定个主题，安排上午下午的活动，最后列个预算。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V36",
+      "task": "比一比这三个云服务器的配置和价格，确认参数没写错，再推荐一个。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V37",
+      "task": "读读这段程序，指出哪里会卡住，改完之后测一下吞吐量。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V38",
+      "task": "查查最近出台的育儿补贴政策，归纳变化，再评估对我们家的影响。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V39",
+      "task": "把一个大目标切成这周能做的几件事，分给组里三个人，再定个检查点。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V40",
+      "task": "看看这份月度报表数字对不对，有问题就查查原始记录并改过来。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V41",
+      "task": "排查一下服务器为什么响应慢，找到根因后写个自动巡检的小程序。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V42",
+      "task": "先对一遍这两份名单，把重复的挑出来，再统计一下各自多少人。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V43",
+      "task": "收集附近五家健身房的价格和课程，验证是否还在营业，整理成一张表。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V44",
+      "task": "改改这个查询语句让它跑快点，测一下改前改后的耗时，把数据列出来。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V45",
+      "task": "定个新品发布计划：先内测，再小范围放量，全程盯着转化数据，备好预案。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V46",
+      "task": "通读这份合作协议的漏洞，想想对方可能钻的空子，再给个改好的版本。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V47",
+      "task": "查查这几个行业黑话指什么，确认没有歧义后整理进我们的词库。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V48",
+      "task": "盘一下仓库里的物料，跟采购单比比数，最后出一份差额说明。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V49",
+      "task": "研究这几种方案的利弊，验证关键前提，然后挑一个写成落地步骤。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    },
+    {
+      "id": "V50",
+      "task": "对一下这批实验数据有没有录错，圈出离谱的值，重算平均数写进报告。",
+      "main": 3,
+      "blind": 3,
+      "agree": true
+    }
+  ]
+}

@@ -1,0 +1,1246 @@
+{
+  "purpose": "修正版：15 个 v8 零历史词在 v9 中是否为判决关键（逐词 + 组级消融）",
+  "captured_at": "2026-12-08T09:11:55+08:00",
+  "discipline": "仅内存消融审计，不据 v9 增删词；未在磁盘改动词表/模型/阈值。",
+  "baseline": {
+    "v9": {
+      "N01": [
+        0.0153,
+        1
+      ],
+      "N02": [
+        0.0438,
+        1
+      ],
+      "N03": [
+        0.0236,
+        1
+      ],
+      "N04": [
+        0.0189,
+        1
+      ],
+      "N05": [
+        0.0118,
+        1
+      ],
+      "N06": [
+        0.0127,
+        1
+      ],
+      "N07": [
+        0.0136,
+        1
+      ],
+      "N08": [
+        0.0136,
+        1
+      ],
+      "N09": [
+        0.0236,
+        1
+      ],
+      "N10": [
+        0.1594,
+        1
+      ],
+      "N11": [
+        0.065,
+        1
+      ],
+      "N12": [
+        0.1355,
+        1
+      ],
+      "N13": [
+        0.1355,
+        1
+      ],
+      "N14": [
+        0.1517,
+        1
+      ],
+      "N15": [
+        0.0189,
+        1
+      ],
+      "N16": [
+        0.0198,
+        1
+      ],
+      "N17": [
+        0.0753,
+        1
+      ],
+      "N18": [
+        0.3169,
+        1
+      ],
+      "N19": [
+        0.0584,
+        1
+      ],
+      "N20": [
+        0.0202,
+        1
+      ],
+      "N21": [
+        0.0211,
+        1
+      ],
+      "N22": [
+        0.0127,
+        1
+      ],
+      "N23": [
+        0.0136,
+        1
+      ],
+      "N24": [
+        0.0127,
+        1
+      ],
+      "N25": [
+        0.0136,
+        1
+      ],
+      "N26": [
+        0.0198,
+        1
+      ],
+      "N27": [
+        0.3276,
+        1
+      ],
+      "N28": [
+        0.0551,
+        1
+      ],
+      "N29": [
+        0.9934,
+        3
+      ],
+      "N30": [
+        0.812,
+        3
+      ],
+      "N31": [
+        0.4902,
+        3
+      ],
+      "N32": [
+        0.9742,
+        3
+      ],
+      "N33": [
+        0.9137,
+        3
+      ],
+      "N34": [
+        0.9843,
+        3
+      ],
+      "N35": [
+        0.974,
+        3
+      ],
+      "N36": [
+        0.891,
+        3
+      ],
+      "N37": [
+        0.9928,
+        3
+      ],
+      "N38": [
+        0.9738,
+        3
+      ],
+      "N39": [
+        0.9564,
+        3
+      ],
+      "N40": [
+        0.9975,
+        3
+      ],
+      "N41": [
+        0.7573,
+        3
+      ],
+      "N42": [
+        0.9672,
+        3
+      ],
+      "N43": [
+        0.9136,
+        3
+      ],
+      "N44": [
+        0.92,
+        3
+      ],
+      "N45": [
+        0.9745,
+        3
+      ],
+      "N46": [
+        0.9708,
+        3
+      ],
+      "N47": [
+        0.7398,
+        3
+      ],
+      "N48": [
+        0.804,
+        3
+      ],
+      "N49": [
+        0.8599,
+        3
+      ],
+      "N50": [
+        0.7027,
+        3
+      ]
+    },
+    "v8_original": {
+      "P32": [
+        0.9889,
+        3
+      ],
+      "P33": [
+        0.959,
+        3
+      ],
+      "P34": [
+        0.9888,
+        3
+      ],
+      "P37": [
+        0.9609,
+        3
+      ],
+      "P41": [
+        0.9069,
+        3
+      ]
+    }
+  },
+  "v8_patch_words": {
+    "运营商": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P32"
+      ],
+      "v9_items": []
+    },
+    "月租": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P32"
+      ],
+      "v9_items": [
+        "N34"
+      ]
+    },
+    "流量": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P32"
+      ],
+      "v9_items": [
+        "N34"
+      ]
+    },
+    "报名表": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P33"
+      ],
+      "v9_items": [
+        "N35"
+      ]
+    },
+    "联系方式": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P33"
+      ],
+      "v9_items": [
+        "N35"
+      ]
+    },
+    "催交通知": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P33"
+      ],
+      "v9_items": [
+        "N35"
+      ]
+    },
+    "包裹": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P34"
+      ],
+      "v9_items": []
+    },
+    "滞留": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P34"
+      ],
+      "v9_items": []
+    },
+    "网点": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P34"
+      ],
+      "v9_items": []
+    },
+    "资费": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P41"
+      ],
+      "v9_items": []
+    },
+    "算笔账": {
+      "domain": [
+        "code"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P32"
+      ],
+      "v9_items": [
+        "N34"
+      ]
+    },
+    "年级": {
+      "domain": [
+        "code"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P33"
+      ],
+      "v9_items": [
+        "N35"
+      ]
+    },
+    "查下": {
+      "domain": [
+        "retrieve"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P32"
+      ],
+      "v9_items": [
+        "N34"
+      ]
+    },
+    "情绪": {
+      "domain": [
+        "general"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P37"
+      ],
+      "v9_items": [
+        "N36"
+      ]
+    },
+    "回复话术": {
+      "domain": [
+        "general"
+      ],
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "history_v1_v7": [],
+      "is_zero_history": true,
+      "v8_items": [
+        "P37"
+      ],
+      "v9_items": [
+        "N36"
+      ]
+    },
+    "套餐": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 1,
+      "hit_v1_v8": 4,
+      "history_v1_v7": [
+        {
+          "file": "frozen_test_v7.json",
+          "id": "Q31",
+          "label": 3,
+          "task": "比对一下这两年的体检套餐，找出漏掉的项目，再做成对照表。"
+        }
+      ],
+      "is_zero_history": false,
+      "v8_items": [
+        "P31",
+        "P32",
+        "P41"
+      ],
+      "v9_items": [
+        "N17",
+        "N34"
+      ]
+    },
+    "用户反馈": {
+      "domain": [
+        "verify"
+      ],
+      "hit_v1_v7": 1,
+      "hit_v1_v8": 2,
+      "history_v1_v7": [
+        {
+          "file": "frozen_test_v2.json",
+          "id": "V32",
+          "label": 3,
+          "task": "把这份用户反馈归归类，找出高频问题，然后想几个解决办法。"
+        }
+      ],
+      "is_zero_history": false,
+      "v8_items": [
+        "P37"
+      ],
+      "v9_items": [
+        "N18",
+        "N36"
+      ]
+    },
+    "分类": {
+      "domain": [
+        "general"
+      ],
+      "hit_v1_v7": 1,
+      "hit_v1_v8": 2,
+      "history_v1_v7": [
+        {
+          "file": "frozen_test.json",
+          "id": "F32",
+          "label": 3,
+          "task": "先分析用户投诉的原因，再分类整理，最后提出改进措施。"
+        }
+      ],
+      "is_zero_history": false,
+      "v8_items": [
+        "P37"
+      ],
+      "v9_items": [
+        "N36"
+      ]
+    },
+    "客服": {
+      "domain": [
+        "general"
+      ],
+      "hit_v1_v7": 2,
+      "hit_v1_v8": 3,
+      "history_v1_v7": [
+        {
+          "file": "frozen_test_v6.json",
+          "id": "Z45",
+          "label": 3,
+          "task": "把这段客服对话按问题类型归类，统计每类出现几次，再写个改进话术。"
+        },
+        {
+          "file": "frozen_test_v7.json",
+          "id": "Q29",
+          "label": 3,
+          "task": "两式质保单的保障范围不一样，逐项对比，再写两点客服话术。"
+        }
+      ],
+      "is_zero_history": false,
+      "v8_items": [
+        "P41"
+      ],
+      "v9_items": [
+        "N20"
+      ]
+    }
+  },
+  "zero_history_word_count": 15,
+  "historical_support_word_count": 4,
+  "ablation_v9_individual": {
+    "运营商": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "月租": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "流量": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "报名表": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "联系方式": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "催交通知": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "包裹": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "滞留": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "网点": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "资费": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "算笔账": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "N34",
+          "before": 0.9843,
+          "after": 0.9362
+        }
+      ]
+    },
+    "年级": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "N35",
+          "before": 0.974,
+          "after": 0.6745
+        }
+      ]
+    },
+    "查下": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "N34",
+          "before": 0.9843,
+          "after": 0.9497
+        }
+      ]
+    },
+    "情绪": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "回复话术": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "套餐": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "N17",
+          "before": 0.0753,
+          "after": 0.0127
+        }
+      ]
+    },
+    "用户反馈": {
+      "final_changes": [
+        {
+          "id": "N36",
+          "before": [
+            0.891,
+            3
+          ],
+          "after": [
+            0.2336,
+            1
+          ]
+        }
+      ],
+      "score_changes": [
+        {
+          "id": "N18",
+          "before": 0.3169,
+          "after": 0.0683
+        },
+        {
+          "id": "N36",
+          "before": 0.891,
+          "after": 0.2336
+        }
+      ]
+    },
+    "分类": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "客服": {
+      "final_changes": [],
+      "score_changes": []
+    }
+  },
+  "ablation_v8_individual": {
+    "运营商": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "月租": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "流量": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "报名表": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "联系方式": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "催交通知": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "包裹": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "滞留": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "网点": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "资费": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "算笔账": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "P32",
+          "before": 0.9889,
+          "after": 0.9541
+        }
+      ]
+    },
+    "年级": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "P33",
+          "before": 0.959,
+          "after": 0.5637
+        }
+      ]
+    },
+    "查下": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "P32",
+          "before": 0.9889,
+          "after": 0.9639
+        }
+      ]
+    },
+    "情绪": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "回复话术": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "套餐": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "用户反馈": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "P37",
+          "before": 0.9609,
+          "after": 0.4784
+        }
+      ]
+    },
+    "分类": {
+      "final_changes": [],
+      "score_changes": []
+    },
+    "客服": {
+      "final_changes": [],
+      "score_changes": [
+        {
+          "id": "P41",
+          "before": 0.9069,
+          "after": 0.8669
+        }
+      ]
+    }
+  },
+  "group_ablation": {
+    "remove_15_zero": {
+      "v9": {
+        "final_changes": [
+          {
+            "id": "N34",
+            "before": [
+              0.9843,
+              3
+            ],
+            "after": [
+              0.5105,
+              1
+            ]
+          },
+          {
+            "id": "N35",
+            "before": [
+              0.974,
+              3
+            ],
+            "after": [
+              0.2466,
+              1
+            ]
+          }
+        ],
+        "score_changes": [
+          {
+            "id": "N34",
+            "before": 0.9843,
+            "after": 0.5105
+          },
+          {
+            "id": "N35",
+            "before": 0.974,
+            "after": 0.2466
+          }
+        ]
+      },
+      "v8_original": {
+        "final_changes": [
+          {
+            "id": "P33",
+            "before": [
+              0.959,
+              3
+            ],
+            "after": [
+              0.1695,
+              1
+            ]
+          }
+        ],
+        "score_changes": [
+          {
+            "id": "P32",
+            "before": 0.9889,
+            "after": 0.862
+          },
+          {
+            "id": "P33",
+            "before": 0.959,
+            "after": 0.1695
+          },
+          {
+            "id": "P34",
+            "before": 0.9888,
+            "after": 0.7664
+          }
+        ]
+      },
+      "features_v9": {
+        "N34": {
+          "score": 0.5105,
+          "final": 1,
+          "domains": [
+            "verify"
+          ],
+          "steps": 1,
+          "actions": [],
+          "guards": []
+        },
+        "N35": {
+          "score": 0.2466,
+          "final": 1,
+          "domains": [],
+          "steps": 1,
+          "actions": [
+            "挑出"
+          ],
+          "guards": [
+            "挑出"
+          ]
+        },
+        "N36": {
+          "score": 0.891,
+          "final": 3,
+          "domains": [
+            "verify",
+            "general"
+          ],
+          "steps": 1,
+          "actions": [
+            "拟"
+          ],
+          "guards": [
+            "拟"
+          ]
+        }
+      },
+      "full_v9": {
+        "N34": {
+          "before": [
+            0.9843,
+            3
+          ],
+          "after": [
+            0.5105,
+            1
+          ]
+        },
+        "N35": {
+          "before": [
+            0.974,
+            3
+          ],
+          "after": [
+            0.2466,
+            1
+          ]
+        },
+        "N36": {
+          "before": [
+            0.891,
+            3
+          ],
+          "after": [
+            0.891,
+            3
+          ]
+        }
+      },
+      "full_v8": {
+        "P32": {
+          "before": [
+            0.9889,
+            3
+          ],
+          "after": [
+            0.862,
+            3
+          ]
+        },
+        "P33": {
+          "before": [
+            0.959,
+            3
+          ],
+          "after": [
+            0.1695,
+            1
+          ]
+        },
+        "P34": {
+          "before": [
+            0.9888,
+            3
+          ],
+          "after": [
+            0.7664,
+            3
+          ]
+        },
+        "P37": {
+          "before": [
+            0.9609,
+            3
+          ],
+          "after": [
+            0.9609,
+            3
+          ]
+        },
+        "P41": {
+          "before": [
+            0.9069,
+            3
+          ],
+          "after": [
+            0.9069,
+            3
+          ]
+        }
+      }
+    },
+    "remove_19_all": {
+      "v9": {
+        "final_changes": [
+          {
+            "id": "N34",
+            "before": [
+              0.9843,
+              3
+            ],
+            "after": [
+              0.1414,
+              1
+            ]
+          },
+          {
+            "id": "N35",
+            "before": [
+              0.974,
+              3
+            ],
+            "after": [
+              0.2466,
+              1
+            ]
+          },
+          {
+            "id": "N36",
+            "before": [
+              0.891,
+              3
+            ],
+            "after": [
+              0.1693,
+              1
+            ]
+          }
+        ],
+        "score_changes": [
+          {
+            "id": "N17",
+            "before": 0.0753,
+            "after": 0.0127
+          },
+          {
+            "id": "N18",
+            "before": 0.3169,
+            "after": 0.0683
+          },
+          {
+            "id": "N34",
+            "before": 0.9843,
+            "after": 0.1414
+          },
+          {
+            "id": "N35",
+            "before": 0.974,
+            "after": 0.2466
+          },
+          {
+            "id": "N36",
+            "before": 0.891,
+            "after": 0.1693
+          }
+        ]
+      },
+      "v8_original": {
+        "final_changes": [
+          {
+            "id": "P32",
+            "before": [
+              0.9889,
+              3
+            ],
+            "after": [
+              0.189,
+              1
+            ]
+          },
+          {
+            "id": "P33",
+            "before": [
+              0.959,
+              3
+            ],
+            "after": [
+              0.1695,
+              1
+            ]
+          },
+          {
+            "id": "P37",
+            "before": [
+              0.9609,
+              3
+            ],
+            "after": [
+              0.3801,
+              1
+            ]
+          },
+          {
+            "id": "P41",
+            "before": [
+              0.9069,
+              3
+            ],
+            "after": [
+              0.1955,
+              1
+            ]
+          }
+        ],
+        "score_changes": [
+          {
+            "id": "P32",
+            "before": 0.9889,
+            "after": 0.189
+          },
+          {
+            "id": "P33",
+            "before": 0.959,
+            "after": 0.1695
+          },
+          {
+            "id": "P34",
+            "before": 0.9888,
+            "after": 0.7664
+          },
+          {
+            "id": "P37",
+            "before": 0.9609,
+            "after": 0.3801
+          },
+          {
+            "id": "P41",
+            "before": 0.9069,
+            "after": 0.1955
+          }
+        ]
+      },
+      "features_v9": {
+        "N34": {
+          "score": 0.1414,
+          "final": 1,
+          "domains": [],
+          "steps": 1,
+          "actions": [],
+          "guards": []
+        },
+        "N35": {
+          "score": 0.2466,
+          "final": 1,
+          "domains": [],
+          "steps": 1,
+          "actions": [
+            "挑出"
+          ],
+          "guards": [
+            "挑出"
+          ]
+        },
+        "N36": {
+          "score": 0.1693,
+          "final": 1,
+          "domains": [],
+          "steps": 1,
+          "actions": [
+            "拟"
+          ],
+          "guards": [
+            "拟"
+          ]
+        }
+      },
+      "full_v9": {
+        "N34": {
+          "before": [
+            0.9843,
+            3
+          ],
+          "after": [
+            0.1414,
+            1
+          ]
+        },
+        "N35": {
+          "before": [
+            0.974,
+            3
+          ],
+          "after": [
+            0.2466,
+            1
+          ]
+        },
+        "N36": {
+          "before": [
+            0.891,
+            3
+          ],
+          "after": [
+            0.1693,
+            1
+          ]
+        }
+      },
+      "full_v8": {
+        "P32": {
+          "before": [
+            0.9889,
+            3
+          ],
+          "after": [
+            0.189,
+            1
+          ]
+        },
+        "P33": {
+          "before": [
+            0.959,
+            3
+          ],
+          "after": [
+            0.1695,
+            1
+          ]
+        },
+        "P34": {
+          "before": [
+            0.9888,
+            3
+          ],
+          "after": [
+            0.7664,
+            3
+          ]
+        },
+        "P37": {
+          "before": [
+            0.9609,
+            3
+          ],
+          "after": [
+            0.3801,
+            1
+          ]
+        },
+        "P41": {
+          "before": [
+            0.9069,
+            3
+          ],
+          "after": [
+            0.1955,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "findings": [
+    "修正说明：上一版脚本的 remove() 每次都从原词表重置，批量移除只生效最后一个词，导致「15/19 词全移除仍 final=3」的错误结论；本版改为累计移除，结果以此为准。",
+    "15 个零历史词逐词移除：v9 全部 50 句 final 无任何变化（同域多词命中时移除单个词不改变域特征）。",
+    "15 词整体移除：N34 0.9843→0.5105、final 3→1；N35 0.9740→0.2466、final 3→1；N36 不变。它们是 N34/N35 的组级必要条件，但没有任何一个是单独判决关键。",
+    "19 词整体移除：N34/N35/N36 全部 final 3→1，N36 的判决关键是有历史支撑的「用户反馈」（移除后 0.891→0.1693）。",
+    "v8 原项在 19 词整体移除后同样出现 final 变化（以 full_v8 为准），说明 v8 补丁在历史上确实起到了作用；这与「v8 已污染、不可作泛化证据」并不矛盾。"
+  ],
+  "previous_version_error": "上一版 v8_patch_ablation_check.json 的批量移除结果无效，已覆盖重算。",
+  "no_model_change": true
+}

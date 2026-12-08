@@ -1,0 +1,35 @@
+{
+  "version": "v4",
+  "phase": "X29/X32 护栏误伤修复（v6）",
+  "threshold": 0.465,
+  "prev_threshold": 0.465,
+  "delta_vs_baseline": 0.000,
+  "model_md5_unchanged": "21df935e4e9632ded11afb5829a77567",
+  "change": {
+    "file": "lego_slm/difficulty.py",
+    "only": "GUARD_ACTION_EXTRA",
+    "added_words": ["一条条", "写出来"],
+    "no_retrain": true,
+    "rationale": "依据 v3 诊断 W29（两版劳动合同逐条列出来+拟谈判要点）与 W32（函数边界条件逐个列出来+设计测试用例）的逐项列举+产出物编排语义，补其口语同义。两词在 labels/v1/v2/v3/v4 中零日常命中、只命中组合任务。"
+  },
+  "accuracy": {"hit": 50, "total": 50, "pct": 100.0},
+  "daily_false": 0,
+  "complex_miss": 0,
+  "fixed": [
+    {"id": "X29", "cause": "护栏误伤（raw=3 已判组合，唯一域单词「合同」弱命中且无编排支撑被降单块）", "score": 0.532, "raw": 3, "final_before": 1, "final_after": 3, "task": "两版劳务合同改动在哪？一条条列清楚，再帮我写份谈判用的要点。"},
+    {"id": "X32", "cause": "护栏误伤（raw=3 已判组合，唯一域单词「程序」弱命中且无编排支撑被降单块）", "score": 0.472, "raw": 3, "final_before": 1, "final_after": 3, "task": "这段程序在极端输入下会不会崩？把临界情况一条条写出来，再配几组测试数据。"}
+  ],
+  "other_sets_after": {
+    "v1": "50/50 = 100%（不变）",
+    "v2": "45/50 = 90%（不变，仍为唯一干净独立验证数字）",
+    "v3": "48/50 = 96%（不变，诊断集）"
+  },
+  "cross_set_changes": "全库仅 X29/X32 两条改判，其余四集零变化（已逐条核对）",
+  "checks": {
+    "labels_66": "零误触发零漏触发",
+    "false_combo_probes": "7/7 仍被拦为单块",
+    "regression": "15/15 + 66/66 + 2/2 全过",
+    "threshold_guard": "余量 0.281/0.293，delta 0.000，PASS"
+  },
+  "discipline_note": "v4 经二次补词（X28/X30/X42）与本次护栏修复（X29/X32）后已达 100%，但已被针对性调整、不再是纯验证集。对外泛化数字仍以 v2 90% 为准。若要严格验证本轮护栏修复的泛化能力，须新建 frozen_test_v5。"
+}

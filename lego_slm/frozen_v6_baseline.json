@@ -1,0 +1,1065 @@
+{
+  "purpose": "v6 纯验证集基线：当前定稿模型（含 Y28「写几条」修法）首次评测，作为后续任何改动的唯一对照锚点",
+  "captured_at": "2026-12-07T19:15:00+08:00",
+  "discipline": "建集后只测基线，绝不据本集结果改词表/护栏/阈值；若要改须新建 v7",
+  "frozen_v6_sha": "b21339df462b3958e27346585e7ec74d75e78e5d0159f542af6a77cd9d890871",
+  "model_fingerprint": {
+    "md5": "21df935e4e96",
+    "threshold": 0.46499999999999997
+  },
+  "accuracy": {
+    "hit": 37,
+    "total": 50,
+    "pct": 74.0
+  },
+  "daily_false": 2,
+  "complex_miss": 11,
+  "five_sets_context": {
+    "v1": "100%(诊断)",
+    "v2": "90%(干净验证)",
+    "v3": "96%(诊断)",
+    "v4": "100%(含针对性调整)",
+    "v5": "94%(Y28修复后已污染)",
+    "v6": "74%(本次纯验证基线)"
+  },
+  "cause_breakdown": {
+    "日常误触发": 2,
+    "护栏误伤": 2,
+    "裸分不足": 9
+  },
+  "y28_fix_generalization": {
+    "note": "「写几条」修法在 v6 同义变体上的泛化探针",
+    "orig_word_hits": {
+      "Z26": {
+        "score": 0.692,
+        "final": 3,
+        "note": "原词写几条+一条条列清楚 → 通过"
+      },
+      "Z32": {
+        "score": 0.45,
+        "final": 1,
+        "note": "原词写几条+一条条写出来 → 裸分0.450<阈值，未通过"
+      }
+    },
+    "synonym_variants": {
+      "Z27": {
+        "score": 0.115,
+        "raw": 1,
+        "final": 1,
+        "cause": "裸分不足(词典覆盖)"
+      },
+      "Z29": {
+        "score": 0.859,
+        "raw": 3,
+        "final": 3,
+        "cause": ""
+      },
+      "Z30": {
+        "score": 0.581,
+        "raw": 3,
+        "final": 1,
+        "cause": "护栏误伤"
+      },
+      "Z31": {
+        "score": 0.267,
+        "raw": 1,
+        "final": 1,
+        "cause": "裸分不足(词典覆盖)"
+      },
+      "Z33": {
+        "score": 0.725,
+        "raw": 3,
+        "final": 1,
+        "cause": "护栏误伤"
+      }
+    },
+    "conclusion": "原词仅 Z26 通过、Z32 裸分不足；同义变体 5 条全错（写两点/写两处/写几句/逐条列明/逐条捋清楚）。证明「写几条」修法只认原句字面，泛化能力极弱。"
+  },
+  "conclusion": "v6 74% 远低于 v2 90%/v5 92%，主因是复杂侧 11/22 漏触发——词典覆盖不足（域命中空或单词命中的裸分不足）为首要短板，护栏误伤 2 条、日常误触发 2 条为次。这是当前模型在全新样本上的真实泛化水平，不据本集改模型。",
+  "items": [
+    {
+      "id": "Z01",
+      "task": "设个闹钟，明早七点半叫我去机场接人。",
+      "label": 1,
+      "want": 1,
+      "score": 0.027,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z02",
+      "task": "把「敬请悉知」换成口语一点的说法。",
+      "label": 1,
+      "want": 1,
+      "score": 0.018,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z03",
+      "task": "帮我顺一下这段婚礼致辞，别太煽情。",
+      "label": 1,
+      "want": 1,
+      "score": 0.026,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z04",
+      "task": "把「心有灵犀」翻成英文。",
+      "label": 1,
+      "want": 1,
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z05",
+      "task": "给新开的猫咖写句朋友圈文案。",
+      "label": 1,
+      "want": 1,
+      "score": 0.023,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "general"
+      ],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z06",
+      "task": "写五十个字描写清晨的菜市场。",
+      "label": 1,
+      "want": 1,
+      "score": 0.015,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z07",
+      "task": "用大白话讲讲「沉没成本」是什么意思。",
+      "label": 1,
+      "want": 1,
+      "score": 0.019,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z08",
+      "task": "一句话告诉同事打印机在哪。",
+      "label": 1,
+      "want": 1,
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z09",
+      "task": "把这段售后政策压成两句话。",
+      "label": 1,
+      "want": 1,
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z10",
+      "task": "备忘一下，周六带猫去打疫苗。",
+      "label": 1,
+      "want": 1,
+      "score": 0.022,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z11",
+      "task": "把这份名单里的人名一条条念出来就好。",
+      "label": 1,
+      "want": 1,
+      "score": 0.019,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [
+        "一条条"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z12",
+      "task": "日记我就写几条，不展开。",
+      "label": 1,
+      "want": 1,
+      "score": 0.02,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [
+        "写几条"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z13",
+      "task": "把这句通知写出来就行，不用改。",
+      "label": 1,
+      "want": 1,
+      "score": 0.024,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [
+        "写出来"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z14",
+      "task": "这份协议我先收着，不急着看。",
+      "label": 1,
+      "want": 1,
+      "score": 0.294,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": true,
+      "reason": "唯一专门域由单词「协议」弱命中且无编排支撑",
+      "domains": [
+        "verify"
+      ],
+      "steps": 1,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z15",
+      "task": "体检报告放抽屉里了，回头再看。",
+      "label": 1,
+      "want": 1,
+      "score": 0.306,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": true,
+      "reason": "唯一专门域由单词「体检」弱命中且无编排支撑",
+      "domains": [
+        "verify"
+      ],
+      "steps": 1,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z16",
+      "task": "这个程序的名字挺有意思的。",
+      "label": 1,
+      "want": 1,
+      "score": 0.059,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": true,
+      "reason": "唯一专门域由单词「程序」弱命中且无编排支撑",
+      "domains": [
+        "code"
+      ],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z17",
+      "task": "给新养的仓鼠起三个名字。",
+      "label": 1,
+      "want": 1,
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z18",
+      "task": "写句祝福同事乔迁的话。",
+      "label": 1,
+      "want": 1,
+      "score": 0.013,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z19",
+      "task": "把「熟能生巧」译成英文。",
+      "label": 1,
+      "want": 1,
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z20",
+      "task": "把这段景点介绍缩到三十字。",
+      "label": 1,
+      "want": 1,
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z21",
+      "task": "「发布」和「颁布」用哪个更合适？",
+      "label": 1,
+      "want": 1,
+      "score": 0.017,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z22",
+      "task": "配两句文字：周末去爬山。",
+      "label": 1,
+      "want": 1,
+      "score": 0.02,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z23",
+      "task": "把这句英文夸奖说得像聊天。",
+      "label": 1,
+      "want": 1,
+      "score": 0.014,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z24",
+      "task": "出门我会带工牌、钥匙和耳机。",
+      "label": 1,
+      "want": 1,
+      "score": 0.022,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z25",
+      "task": "备忘录：睡前把明天的会议材料备好。",
+      "label": 1,
+      "want": 1,
+      "score": 0.026,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z37",
+      "task": "这份协议先搁着，下周再谈。",
+      "label": 1,
+      "want": 1,
+      "score": 0.531,
+      "raw": 3,
+      "final": 3,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify"
+      ],
+      "steps": 2,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": "日常误触发(补词/步骤副作用)"
+    },
+    {
+      "id": "Z38",
+      "task": "那个方案下周再说，今天不展开了。",
+      "label": 1,
+      "want": 1,
+      "score": 0.136,
+      "raw": 1,
+      "final": 1,
+      "ok": true,
+      "intervened": true,
+      "reason": "唯一专门域由单词「方案」弱命中且无编排支撑",
+      "domains": [
+        "plan"
+      ],
+      "steps": 1,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z39",
+      "task": "合同的事先放着，等法务回来再讲。",
+      "label": 1,
+      "want": 1,
+      "score": 0.572,
+      "raw": 3,
+      "final": 3,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify"
+      ],
+      "steps": 2,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": "日常误触发(补词/步骤副作用)"
+    },
+    {
+      "id": "Z26",
+      "task": "两版合同的付款条款有出入，一条条列清楚，再写几条给法务确认的话。",
+      "label": 3,
+      "want": 3,
+      "score": 0.692,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "确认"
+      ],
+      "guard_actions": [
+        "列清楚",
+        "一条条",
+        "写几条"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z27",
+      "task": "这两份报价单的服务范围不一样，逐项说明白，另外写两点谈判时用的口径。",
+      "label": 3,
+      "want": 3,
+      "score": 0.115,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [
+        "逐项"
+      ],
+      "guard_actions": [
+        "逐项"
+      ],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z28",
+      "task": "帮我对比两版劳动合同的加班规定，一项项写出来，再列几个要问HR的问题。",
+      "label": 3,
+      "want": 3,
+      "score": 0.708,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "对比"
+      ],
+      "guard_actions": [
+        "写出来"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z29",
+      "task": "这两个方案的售后条款差在哪？一条条理明白，写两处容易踩坑的地方提醒我。",
+      "label": 3,
+      "want": 3,
+      "score": 0.859,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify",
+        "plan",
+        "general"
+      ],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [
+        "一条条"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z30",
+      "task": "这份租约和去年那版的押金条款不一样，条分缕析说清楚，再写几句跟房东谈的说法。",
+      "label": 3,
+      "want": 3,
+      "score": 0.581,
+      "raw": 3,
+      "final": 1,
+      "ok": false,
+      "intervened": true,
+      "reason": "唯一专门域由单词「条款」弱命中且无编排支撑",
+      "domains": [
+        "verify"
+      ],
+      "steps": 1,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": "护栏误伤"
+    },
+    {
+      "id": "Z31",
+      "task": "两版保险的责任范围有什么区别？逐条列明，再拟几个追问保险员的问题。",
+      "label": 3,
+      "want": 3,
+      "score": 0.267,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 1,
+      "feature_actions": [
+        "拟"
+      ],
+      "guard_actions": [
+        "拟",
+        "逐条列"
+      ],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z32",
+      "task": "对比这两份就知道差在哪了：把不同点一条条写出来，再写几条建议给老板看。",
+      "label": 3,
+      "want": 3,
+      "score": 0.45,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "plan"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "对比"
+      ],
+      "guard_actions": [
+        "一条条",
+        "写出来",
+        "写几条"
+      ],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z33",
+      "task": "这两版公务员合同的试用期规定不一样，帮我逐条捋清楚，写两点提醒。",
+      "label": 3,
+      "want": 3,
+      "score": 0.725,
+      "raw": 3,
+      "final": 1,
+      "ok": false,
+      "intervened": true,
+      "reason": "唯一专门域由单词「合同」弱命中且无编排支撑",
+      "domains": [
+        "verify",
+        "general"
+      ],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": "护栏误伤"
+    },
+    {
+      "id": "Z34",
+      "task": "策划一次社区读书会：定个主题，排下流程，最后列一份书目。",
+      "label": 3,
+      "want": 3,
+      "score": 0.934,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "retrieve",
+        "plan"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "策划"
+      ],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z35",
+      "task": "组织部门团建：定方向，排日程，末了列个物资清单。",
+      "label": 3,
+      "want": 3,
+      "score": 0.234,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "plan"
+      ],
+      "steps": 0,
+      "feature_actions": [
+        "列个"
+      ],
+      "guard_actions": [
+        "列个"
+      ],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z36",
+      "task": "筹备周年庆典：敲定主题，安排环节，最后列一份物料清单。",
+      "label": 3,
+      "want": 3,
+      "score": 0.492,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "plan"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "安排"
+      ],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z40",
+      "task": "把这份兴趣班的签到表过一遍，圈出没来的，再统计每个班的人数。",
+      "label": 3,
+      "want": 3,
+      "score": 0.8,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "圈出",
+        "统计"
+      ],
+      "guard_actions": [
+        "圈出",
+        "统计"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z41",
+      "task": "这批考勤记录帮我核一下，找出旷工的，再汇总各部门人数。",
+      "label": 3,
+      "want": 3,
+      "score": 0.366,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 1,
+      "feature_actions": [
+        "汇总",
+        "找出"
+      ],
+      "guard_actions": [
+        "找出",
+        "汇总"
+      ],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z42",
+      "task": "查一下这几家家政公司的收费和服务评价，核实是不是真实评价，整理成一张表。",
+      "label": 3,
+      "want": 3,
+      "score": 0.958,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify",
+        "retrieve"
+      ],
+      "steps": 0,
+      "feature_actions": [
+        "整理",
+        "核实"
+      ],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z43",
+      "task": "找几篇关于城市绿道的论文，核对数据来源，按年份排好做成文献清单。",
+      "label": 3,
+      "want": 3,
+      "score": 0.959,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify",
+        "retrieve",
+        "plan"
+      ],
+      "steps": 0,
+      "feature_actions": [
+        "核对"
+      ],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z44",
+      "task": "这几个品牌的空气炸锅参数差别在哪？查官网核实，再按性价比排个序。",
+      "label": 3,
+      "want": 3,
+      "score": 0.692,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "核实"
+      ],
+      "guard_actions": [],
+      "cause": ""
+    },
+    {
+      "id": "Z45",
+      "task": "把这段客服对话按问题类型归类，统计每类出现几次，再写个改进话术。",
+      "label": 3,
+      "want": 3,
+      "score": 0.347,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "general"
+      ],
+      "steps": 1,
+      "feature_actions": [
+        "统计"
+      ],
+      "guard_actions": [
+        "统计"
+      ],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z46",
+      "task": "查查近半年猪肉价格的走势，核对几个来源，画成折线图给我。",
+      "label": 3,
+      "want": 3,
+      "score": 0.977,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "code",
+        "verify",
+        "retrieve"
+      ],
+      "steps": 0,
+      "feature_actions": [
+        "核对"
+      ],
+      "guard_actions": [
+        "画成"
+      ],
+      "cause": ""
+    },
+    {
+      "id": "Z47",
+      "task": "这几款扫地机器人的评测说法不一，搜几家的实测数据，比对后给个结论。",
+      "label": 3,
+      "want": 3,
+      "score": 0.299,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": true,
+      "reason": "唯一专门域由单词「比对」弱命中且无编排支撑",
+      "domains": [
+        "verify"
+      ],
+      "steps": 0,
+      "feature_actions": [],
+      "guard_actions": [],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z48",
+      "task": "把这份志愿者名册按社区分组，找出没填手机号的，再补一份联系表。",
+      "label": 3,
+      "want": 3,
+      "score": 0.257,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 1,
+      "feature_actions": [
+        "找出"
+      ],
+      "guard_actions": [
+        "找出"
+      ],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z49",
+      "task": "这三个小区的物业费标准不一样，查清楚差异，算算一年差多少，写个对比说明。",
+      "label": 3,
+      "want": 3,
+      "score": 0.166,
+      "raw": 1,
+      "final": 1,
+      "ok": false,
+      "intervened": false,
+      "reason": "",
+      "domains": [],
+      "steps": 0,
+      "feature_actions": [
+        "对比"
+      ],
+      "guard_actions": [],
+      "cause": "裸分不足(词典覆盖)"
+    },
+    {
+      "id": "Z50",
+      "task": "搜一下这几所技校的就业率和学费，核实官网数据，做成对比表推荐一所。",
+      "label": 3,
+      "want": 3,
+      "score": 0.6,
+      "raw": 3,
+      "final": 3,
+      "ok": true,
+      "intervened": false,
+      "reason": "",
+      "domains": [
+        "verify"
+      ],
+      "steps": 0,
+      "feature_actions": [
+        "核实",
+        "对比"
+      ],
+      "guard_actions": [],
+      "cause": ""
+    }
+  ]
+}

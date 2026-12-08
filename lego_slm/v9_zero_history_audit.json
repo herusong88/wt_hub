@@ -1,0 +1,840 @@
+{
+  "purpose": "v9 全量核对：基线正确 46 句及全部 50 句中，相对 labels+v1-v7 字面零命中的模型判定词",
+  "discipline": "v8 已污染，历史语义支撑以 labels+v1-v7（416 句）为准；v1-v8（466 句）口径会把 v8 照句词算作历史，仅作对照，不作补词依据。范围：v9 50 句中所有进入路由判定的词（域词典/动作表/护栏表/步骤词/主题名词），共 267 词表、v9 命中 64 词。",
+  "corpus": {
+    "labels_v1_v7": 416,
+    "labels_v1_v8": 466,
+    "v9": 50
+  },
+  "lexicon_size": 267,
+  "v9_lexicon_hits": 64,
+  "zero_history_words": {
+    "月租": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N34"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "查下": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N34"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "流量": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N34"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "算笔账": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N34"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "催交通知": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N35"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "年级": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N35"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "报名表": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N35"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "联系方式": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N35"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "回复话术": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N36"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "情绪": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N36"
+      ],
+      "category": "v8照句补词零历史"
+    },
+    "排序": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N40"
+      ],
+      "category": "v7诊断补词(字面零命中)",
+      "trace": "v7 业务对象词第二轮，追溯 Q35"
+    },
+    "讲清楚": {
+      "hit_v1_v7": 0,
+      "hit_v1_v8": 1,
+      "sentences": [
+        "N50"
+      ],
+      "category": "v7诊断补词(字面零命中)",
+      "trace": "v7 护栏口语同义，追溯 v6 Z30/Z33 同构"
+    }
+  },
+  "zero_word_count": 12,
+  "sentences_with_zero": [
+    {
+      "id": "N34",
+      "zero": [
+        "月租",
+        "查下",
+        "流量",
+        "算笔账"
+      ],
+      "baseline_ok": true,
+      "task": "手机套餐续约前，把月租和流量查下，再算笔账看划不划算。"
+    },
+    {
+      "id": "N35",
+      "zero": [
+        "催交通知",
+        "年级",
+        "报名表",
+        "联系方式"
+      ],
+      "baseline_ok": true,
+      "task": "报名表按年级归档，联系方式缺的单独挑出，再补一份催交通知。"
+    },
+    {
+      "id": "N36",
+      "zero": [
+        "回复话术",
+        "情绪"
+      ],
+      "baseline_ok": true,
+      "task": "用户反馈的情绪分类结果给我数一下，再拟一套回复话术。"
+    },
+    {
+      "id": "N40",
+      "zero": [
+        "排序"
+      ],
+      "baseline_ok": true,
+      "task": "不同品牌的净水器滤芯寿命参数对不上，先查官网确认，再按性价比排序。"
+    },
+    {
+      "id": "N50",
+      "zero": [
+        "讲清楚"
+      ],
+      "baseline_ok": true,
+      "task": "两张保单的免责范围写得不一样，逐条说明白，再拟两句跟客户讲清楚的话。"
+    }
+  ],
+  "baseline_correct_46_with_zero": 5,
+  "baseline_miss_4_with_zero": 0,
+  "added_words_check": {
+    "价格": {
+      "hit_v1_v7": 5,
+      "hit_v1_v8": 5,
+      "is_zero_history": false
+    },
+    "捋明白": {
+      "hit_v1_v7": 1,
+      "hit_v1_v8": 1,
+      "is_zero_history": false
+    },
+    "收费": {
+      "hit_v1_v7": 3,
+      "hit_v1_v8": 6,
+      "is_zero_history": false
+    },
+    "登记": {
+      "hit_v1_v7": 2,
+      "hit_v1_v8": 2,
+      "is_zero_history": false
+    },
+    "记录": {
+      "hit_v1_v7": 6,
+      "hit_v1_v8": 8,
+      "is_zero_history": false
+    },
+    "费用": {
+      "hit_v1_v7": 1,
+      "hit_v1_v8": 1,
+      "is_zero_history": false
+    }
+  },
+  "added_words_all_have_history": true,
+  "conclusion": "v9 50 句中仅 5 句（全部在基线正确 46 句内）含相对 labels+v1-v7 零历史的模型词：N34/N35/N36 共 10 个词来自 v8 照句补词（零历史支撑，靠原词对照过基线）；N40 的「排序」与 N50 的「讲清楚」是 v7/v6 诊断补词，虽字面零命中但有明确上一轮诊断追溯，非照句补词。本轮 v9 新补 6 词全部有 v1-v7 历史命中，未引入任何零历史词；4 条基线失败句不含零历史词。",
+  "rows": [
+    {
+      "id": "N01",
+      "task": "把这条通知的措辞改得客气些。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N02",
+      "task": "问下「破釜沉舟」的出处。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "出处"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N03",
+      "task": "记一下：周五下午取干洗的外套。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N04",
+      "task": "提醒我睡前把窗户关好。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "提醒"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N05",
+      "task": "给阳台的薄荷浇点水。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N06",
+      "task": "这句介绍帮我译成葡语。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N07",
+      "task": "把这段说明压到十五个字。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N08",
+      "task": "写一句给同事的生日祝福。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N09",
+      "task": "这段对话我扫了一眼，没别的事。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N10",
+      "task": "这份草稿先搁一搁，明天再改。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N11",
+      "task": "那张优惠券先留着，过几天看看。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "看看"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N12",
+      "task": "这事先收着，改天再聊。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N13",
+      "task": "账本先放着，回头再说。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N14",
+      "task": "意向书我先收着，改天再谈。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N15",
+      "task": "提醒我出门带上门禁卡。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "提醒"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N16",
+      "task": "备忘录：记得把钥匙带上。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N17",
+      "task": "套餐说明帮我改短一点。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "套餐"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N18",
+      "task": "这条用户反馈我记下来，先不处理。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "用户反馈"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N19",
+      "task": "快递单号我存着，回头再查。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N20",
+      "task": "把这段客服话术润色一下。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "客服",
+        "润色"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N21",
+      "task": "便签写两条就行，不用展开。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N22",
+      "task": "这段说明捋顺一下就行。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N23",
+      "task": "这几张照片我大概看了看。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N24",
+      "task": "给刚抱养的小猫起个名。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N25",
+      "task": "把「亡羊补牢」译成西语。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N26",
+      "task": "一句海报语：服务暖人心。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N27",
+      "task": "手头这份报价我先看一看，不急着定。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "报价"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N28",
+      "task": "这个主意不错，先记一笔。",
+      "label": 1,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N29",
+      "task": "两家宽带服务商的收费对不上，查清楚再算差额，给我一份挑选建议。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "差额",
+        "建议",
+        "收费",
+        "查清楚"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N30",
+      "task": "这份社团登记表按入学年份归档，漏填手机的挑出来，再拟一份催办通知。",
+      "label": 3,
+      "baseline_ok": false,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "拟",
+        "挑出",
+        "挑出来",
+        "登记"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N31",
+      "task": "这一周的物流记录过一遍，超期三天没取的挑出来，按站点汇总数量。",
+      "label": 3,
+      "baseline_ok": false,
+      "after_ok": true,
+      "lex_hits": [
+        "挑出",
+        "挑出来",
+        "汇总",
+        "记录"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N32",
+      "task": "客户留言里不满的先归类，各类条数数一下，再拟一套应答口径。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再",
+        "口径",
+        "归类",
+        "拟"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N33",
+      "task": "两家宽带的收费说明差在哪，逐条捋明白，再列几个要问对方的问题。",
+      "label": 3,
+      "baseline_ok": false,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "捋明白",
+        "收费",
+        "要问"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N34",
+      "task": "手机套餐续约前，把月租和流量查下，再算笔账看划不划算。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "套餐",
+        "月租",
+        "查下",
+        "流量",
+        "算笔账"
+      ],
+      "zero_history_vs_v1_v7": [
+        "月租",
+        "查下",
+        "流量",
+        "算笔账"
+      ]
+    },
+    {
+      "id": "N35",
+      "task": "报名表按年级归档，联系方式缺的单独挑出，再补一份催交通知。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "催交通知",
+        "再",
+        "年级",
+        "报名表",
+        "挑出",
+        "联系方式"
+      ],
+      "zero_history_vs_v1_v7": [
+        "催交通知",
+        "年级",
+        "报名表",
+        "联系方式"
+      ]
+    },
+    {
+      "id": "N36",
+      "task": "用户反馈的情绪分类结果给我数一下，再拟一套回复话术。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "分类",
+        "回复话术",
+        "情绪",
+        "拟",
+        "用户反馈"
+      ],
+      "zero_history_vs_v1_v7": [
+        "回复话术",
+        "情绪"
+      ]
+    },
+    {
+      "id": "N37",
+      "task": "园区停车费的标准对不上，查清楚再算算每季度多花多少，写个对比给我。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "停车费",
+        "再",
+        "对比",
+        "查清楚",
+        "算算"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N38",
+      "task": "两份维修合同的售后条款写得不一样，逐项核对，再列两处谈判要点。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "合同",
+        "售后",
+        "条款",
+        "核对",
+        "谈判要点",
+        "逐项"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N39",
+      "task": "两家合伙协议的分成规则写得不同，逐项捋清楚，再列几条签约前要问的问题。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "协议",
+        "捋清楚",
+        "要问",
+        "逐项"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N40",
+      "task": "不同品牌的净水器滤芯寿命参数对不上，先查官网确认，再按性价比排序。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再",
+        "参数",
+        "排序",
+        "查官网",
+        "确认"
+      ],
+      "zero_history_vs_v1_v7": [
+        "排序"
+      ]
+    },
+    {
+      "id": "N41",
+      "task": "合同先放着，但我今天得把条款核对完再归档。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再",
+        "合同",
+        "条款",
+        "核对"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N42",
+      "task": "先查报价，再核实这家供应商的资质，最后整理成一张表。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再",
+        "报价",
+        "整理",
+        "最后",
+        "核实",
+        "资质"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N43",
+      "task": "先把客户留言归堆，再统计各类条数，最后给出三条改进建议。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再",
+        "建议",
+        "归堆",
+        "最后",
+        "给出",
+        "统计"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N44",
+      "task": "先把会议签到表核一遍，重复登记的挑出来，再把各部门人数汇总。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再",
+        "挑出",
+        "挑出来",
+        "汇总",
+        "登记",
+        "签到表"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N45",
+      "task": "两版薪酬制度的休假条款有出入，逐项核对，再列几个要问人事的问题。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "条款",
+        "核对",
+        "要问",
+        "逐项"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N46",
+      "task": "咖啡机的功率参数各家写得不一致，我去官网查证一下，再按性价比排个序。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "参数",
+        "查证"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N47",
+      "task": "这批图书的借阅记录帮我核一遍，挑出超期未还的，再按班级统计数量。",
+      "label": 3,
+      "baseline_ok": false,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "挑出",
+        "统计",
+        "记录"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N48",
+      "task": "两家物业公司的服务费标准不同，逐项核对，再写两点给业主的说明。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "再",
+        "写两点",
+        "核对",
+        "逐项"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N49",
+      "task": "先搜近半年咖啡豆的行情，再核对几家供应商的报价，画成趋势图。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "先",
+        "再",
+        "报价",
+        "核对",
+        "画成"
+      ],
+      "zero_history_vs_v1_v7": []
+    },
+    {
+      "id": "N50",
+      "task": "两张保单的免责范围写得不一样，逐条说明白，再拟两句跟客户讲清楚的话。",
+      "label": 3,
+      "baseline_ok": true,
+      "after_ok": true,
+      "lex_hits": [
+        "保单",
+        "免责",
+        "再",
+        "拟",
+        "讲清楚"
+      ],
+      "zero_history_vs_v1_v7": [
+        "讲清楚"
+      ]
+    }
+  ]
+}

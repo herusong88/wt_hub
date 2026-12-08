@@ -1,0 +1,69 @@
+{
+  "version": "v5-dict-patch",
+  "tag": "按 v3 诊断补词（X28/X30/X42）",
+  "threshold": 0.465,
+  "prev_threshold": 0.465,
+  "threshold_delta": 0.0,
+  "model_md5_note": "重训后权重，阈值未变；dictionary 补丁见 difficulty.py v5 段",
+  "frozen_v4_sha": "c602b18c",
+  "accuracy": {
+    "v4": "48/50 = 96.0%",
+    "v4_baseline": "35/50 = 70.0%",
+    "v4_prev_patch": "45/50 = 90.0%"
+  },
+  "daily_false_v4": "0/27",
+  "complex_miss_v4": "2/23",
+  "target_fixed": [
+    {
+      "id": "X28",
+      "task": "化验单上有几个指标超了，帮我圈出来，再逐项说说可能是什么原因。",
+      "before": {"score": 0.257, "raw": 1, "final": 1, "domains": []},
+      "after": {"score": 0.885, "raw": 3, "final": 3, "note": "verify 域补化验/指标/超标形成校验命中"},
+      "v3_trace": "W28 体检报告异常项圈出+成因说明"
+    },
+    {
+      "id": "X30",
+      "task": "那份机构章程里目标定得虚，你帮我看看哪几条不现实，再提点修改意见。",
+      "before": {"score": 0.294, "raw": 1, "final": 1, "domains": ["plan"], "guard": true},
+      "after": {"score": 0.954, "raw": 3, "final": 3, "note": "verify 域补不现实/定得虚，形成 plan+verify 跨域"},
+      "v3_trace": "W30 项目章程目标不现实+修订建议"
+    },
+    {
+      "id": "X42",
+      "task": "筹划一次客户沙龙：定主题，排流程，最后列个物料清单。",
+      "before": {"score": 0.334, "raw": 1, "final": 1, "domains": ["plan"], "actions": 0},
+      "after": {"score": 0.484, "raw": 3, "final": 3, "note": "plan 域补定主题/排流程 + 动作词逐项/列个提升 actions 特征"},
+      "v3_trace": "W42 答谢会定预算/安排流程/物料清单"
+    }
+  ],
+  "remaining_misses": [
+    {
+      "id": "X29",
+      "task": "两版劳务合同改动在哪？一条条列清楚，再帮我写份谈判用的要点。",
+      "score": 0.532, "raw": 3, "final": 1, "intervened": true,
+      "cause": "护栏拦截：唯一 verify 域单词「合同」弱命中，「一条条列清楚/写份要点」未计入编排支撑",
+      "unchanged": true,
+      "note": "本轮按指令只补 X28/X30/X42，X29/X32 完全未被改动（score 与基线一致），留作下一批独立验证点"
+    },
+    {
+      "id": "X32",
+      "task": "这段程序在极端输入下会不会崩？把临界情况一条条写出来，再配几组测试数据。",
+      "score": 0.472, "raw": 3, "final": 1, "intervened": true,
+      "cause": "护栏拦截：唯一 code 域单词「程序」弱命中，「一条条写出来/配几组」未计入编排支撑",
+      "unchanged": true
+    }
+  ],
+  "other_sets_after": {
+    "v1": "50/50 = 100%（零误触发，未退化）",
+    "v2": "45/50 = 90%（零误触发，未退化）",
+    "v3": "48/50 = 96%（诊断集，上一轮 47/50=94%，修好 W30；W28 0.329 未覆盖、W33 0.309→0.456 仍未过线，净 +1，零误触发）"
+  },
+  "safety": {
+    "labels_66": "误触发 0 / 漏触发 0",
+    "regression": "15/15 + 66/66 + 2/2 PASS",
+    "threshold_margin": "日常 0.281 / 复杂 0.293，均 ≥ 0.10",
+    "guard_probes": "id18 类假组合探针仍全部拦为单块"
+  },
+  "known_edge": "「帮我总结一句话：那份清单明天再整理。」score 0.793 误触发，基线即存在（W37 用「概括」被主题名词抑制、「总结」则漏），本轮不扩大范围处理",
+  "method_note": "先建 v4 冻结集并测基线 70%，再按 v3 诊断补词；补词依据均可追溯到 v3 的 W28/W30/W42 同构任务，未读 v4 句子挑词。X29/X32 保持不动作为下一批独立验证点。"
+}

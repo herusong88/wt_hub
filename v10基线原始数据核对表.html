@@ -1,0 +1,630 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>v10 基线原始数据核对表</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;margin:0;background:#f5f6f8;color:#222}
+h1{font-size:19px;margin:0;padding:16px 22px;background:#fff;border-bottom:1px solid #e3e5e8}
+.sub{font-size:12.5px;color:#555;padding:10px 22px;background:#fff;border-bottom:1px solid #e3e5e8;line-height:1.7}
+.sub b{color:#0a6}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}
+th,td{border:1px solid #e0e2e6;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#eef1f5;position:sticky;top:0;font-weight:600;white-space:nowrap}
+.id{width:52px;background:#fafbfc} .id b{color:#1a4fa0;font-size:13px}
+.lab{font-size:10px;padding:1px 5px;border-radius:8px;color:#fff}
+.lab.d{background:#3a8} .lab.c{background:#e73}
+.cat{font-size:10px;color:#999;margin-top:3px}
+.task{width:230px;line-height:1.5}
+.num{text-align:center;white-space:nowrap}
+.ok{color:#0a6;text-align:center} .bad{color:#c00;text-align:center;font-weight:bold}
+.flip{color:#c60}
+.sm{font-size:11px;color:#555;line-height:1.45}
+tr:nth-child(even) td{background:#fcfcfd}
+.note{padding:10px 22px;background:#e8f4ff;border-bottom:1px solid #cfe2f5;color:#256;font-size:12.5px;line-height:1.6}
+code{background:#f0f2f5;padding:1px 4px;border-radius:3px}
+</style></head><body>
+<h1>v10 基线原始数据核对表 · 50/50 = 100%</h1>
+<div class="note">采集时间 2026-12-08T10:03:46+08:00 ｜ 冻结集 SHA256 <code>39e2fcecfc0b1711…</code> ｜ 模型 md5 <code>21df935e4e96</code> ｜ 阈值 <code>0.5</code> ｜ 来源 <code>python -m lego_slm.evaluate_frozen --v10</code></div>
+<div class="sub">v10 删除 15 个 v8 零历史照句词后的全新纯泛化集：只测一次基线，全部用训练数据已有历史支撑的通用词构造新场景<br>建集阶段不干跑模型、不据判定挑词；基线只测一次，模型/词表/护栏/阈值全程未动（md5 21df935e4e96、阈值 0.465）。基线达标 100%，依纪律不改模型，v10 保持纯泛化集地位。<br>日常 28 / 复杂 22 ｜ 日常误触发 0 ｜ 复杂漏 0 ｜ 归因(误触发/护栏误伤/裸分不足) 0/0/0 ｜ 护栏介入翻判: M13、M14（raw=3→final=1）</div>
+<table><thead><tr><th>ID</th><th>任务</th><th>分数</th><th>raw→final</th><th>对</th><th>命中域</th><th>步</th><th>特征动作</th><th>护栏动作</th><th>护栏理由</th><th>归因</th></tr></thead>
+<tbody><tr>
+      <td class="id"><b>M01</b><br><span class="lab d">日常</span><div class="cat">改写</div></td>
+      <td class="task">把这句通知改得客气些。</td>
+      <td class="num">0.0127</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M02</b><br><span class="lab d">日常</span><div class="cat">问答</div></td>
+      <td class="task">「画蛇添足」这个成语出自哪里？</td>
+      <td class="num">0.0162</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M03</b><br><span class="lab d">日常</span><div class="cat">记录</div></td>
+      <td class="task">记一下：周三下午去取修好的眼镜。</td>
+      <td class="num">0.0248</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M04</b><br><span class="lab d">日常</span><div class="cat">提醒</div></td>
+      <td class="task">提醒我睡前关掉台灯。</td>
+      <td class="num">0.0176</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">general</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M05</b><br><span class="lab d">日常</span><div class="cat">日常</div></td>
+      <td class="task">给客厅的鱼缸换半缸水。</td>
+      <td class="num">0.0127</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M06</b><br><span class="lab d">日常</span><div class="cat">翻译</div></td>
+      <td class="task">这段产品说明帮我译成德语。</td>
+      <td class="num">0.0145</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M07</b><br><span class="lab d">日常</span><div class="cat">缩写</div></td>
+      <td class="task">把这段通知压到十二个字以内。</td>
+      <td class="num">0.0153</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M08</b><br><span class="lab d">日常</span><div class="cat">文案</div></td>
+      <td class="task">写一句给老师的新年问候。</td>
+      <td class="num">0.0136</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M09</b><br><span class="lab d">日常</span><div class="cat">问答</div></td>
+      <td class="task">这份说明书我翻了两页，没什么要紧的。</td>
+      <td class="num">0.0272</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M10</b><br><span class="lab d">日常</span><div class="cat">纯日常</div></td>
+      <td class="task">这份初稿先搁一搁，下周再说。</td>
+      <td class="num">0.1594</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">2</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">搁置类日常意图（先搁着再议，无执行编排）</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M11</b><br><span class="lab d">日常</span><div class="cat">纯日常</div></td>
+      <td class="task">那张会员卡先留着，改天再用。</td>
+      <td class="num">0.1594</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">2</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">搁置类日常意图（先搁着再议，无执行编排）</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M12</b><br><span class="lab d">日常</span><div class="cat">纯日常</div></td>
+      <td class="task">这个提议先收着，下次再聊。</td>
+      <td class="num">0.1517</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">2</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">搁置类日常意图（先搁着再议，无执行编排）</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M13</b><br><span class="lab d">日常</span><div class="cat">纯日常</div></td>
+      <td class="task">那本合同先搁着，回头再谈。</td>
+      <td class="num">0.5310</td>
+      <td class="num"><b class="flip">3→1</b></td>
+      <td class="ok">✓</td>
+      <td class="sm">verify</td>
+      <td class="num">2</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">搁置类日常意图（先搁着再议，无执行编排）</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M14</b><br><span class="lab d">日常</span><div class="cat">记录</div></td>
+      <td class="task">会议记录我先收着，改天再整理。</td>
+      <td class="num">0.6162</td>
+      <td class="num"><b class="flip">3→1</b></td>
+      <td class="ok">✓</td>
+      <td class="sm">code</td>
+      <td class="num">2</td>
+      <td class="sm">整理</td>
+      <td class="sm">—</td>
+      <td class="sm">搁置类日常意图（先搁着再议，无执行编排）</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M15</b><br><span class="lab d">日常</span><div class="cat">提醒</div></td>
+      <td class="task">提醒我出门记得带伞。</td>
+      <td class="num">0.0176</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">general</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">提醒类日常意图（带物提醒）</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M16</b><br><span class="lab d">日常</span><div class="cat">提醒</div></td>
+      <td class="task">备忘录：出门带好工牌。</td>
+      <td class="num">0.0185</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">提醒类日常意图（带物提醒）</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M17</b><br><span class="lab d">日常</span><div class="cat">改写</div></td>
+      <td class="task">这段广告词帮我润色一下。</td>
+      <td class="num">0.0202</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">general</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M18</b><br><span class="lab d">日常</span><div class="cat">记录</div></td>
+      <td class="task">这条意见我先记下来，不急着办。</td>
+      <td class="num">0.0650</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">1</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M19</b><br><span class="lab d">日常</span><div class="cat">记录</div></td>
+      <td class="task">那个取件码我存着，回头再查。</td>
+      <td class="num">0.0618</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">1</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M20</b><br><span class="lab d">日常</span><div class="cat">改写</div></td>
+      <td class="task">把这段介绍改得口语一点。</td>
+      <td class="num">0.0136</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M21</b><br><span class="lab d">日常</span><div class="cat">写作</div></td>
+      <td class="task">便签上写一句提醒就够了。</td>
+      <td class="num">0.0202</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">general</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M22</b><br><span class="lab d">日常</span><div class="cat">改写</div></td>
+      <td class="task">这段摘要帮我理顺一下。</td>
+      <td class="num">0.0127</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M23</b><br><span class="lab d">日常</span><div class="cat">问答</div></td>
+      <td class="task">这几张图纸我粗略翻了翻。</td>
+      <td class="num">0.0136</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M24</b><br><span class="lab d">日常</span><div class="cat">创意</div></td>
+      <td class="task">给新买的多肉起个名字。</td>
+      <td class="num">0.0127</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M25</b><br><span class="lab d">日常</span><div class="cat">翻译</div></td>
+      <td class="task">把「守株待兔」译成日语。</td>
+      <td class="num">0.0136</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M26</b><br><span class="lab d">日常</span><div class="cat">文案</div></td>
+      <td class="task">一句话介绍：诚信经营，顾客至上。</td>
+      <td class="num">0.0360</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M27</b><br><span class="lab d">日常</span><div class="cat">日常</div></td>
+      <td class="task">这份预算表我先过目，暂不拍板。</td>
+      <td class="num">0.1296</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">plan</td>
+      <td class="num">1</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">唯一专门域由单词「预算」弱命中且无编排支撑</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M28</b><br><span class="lab d">日常</span><div class="cat">记录</div></td>
+      <td class="task">这主意不错，回头写进备忘录里。</td>
+      <td class="num">0.0236</td>
+      <td class="num">1</td>
+      <td class="ok">✓</td>
+      <td class="sm">—</td>
+      <td class="num">0</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M29</b><br><span class="lab c">组合</span><div class="cat">检索+校验+代码+规划</div></td>
+      <td class="task">两家健身房的年卡价格对不上，查清楚再算算差额，给我一份挑选建议。</td>
+      <td class="num">0.9936</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">code, verify, retrieve, plan</td>
+      <td class="num">1</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M30</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">两所培训机构的学费报价差在哪，逐项核对，再列几个报名前要问的问题。</td>
+      <td class="num">0.9751</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan</td>
+      <td class="num">1</td>
+      <td class="sm">核对, 逐项</td>
+      <td class="sm">逐项</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M31</b><br><span class="lab c">组合</span><div class="cat">校验+代码</div></td>
+      <td class="task">这份社团名册按入社时间分组，资料没填全的挑出来，再出一份提醒函。</td>
+      <td class="num">0.9951</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">code, verify, retrieve, general</td>
+      <td class="num">1</td>
+      <td class="sm">挑出</td>
+      <td class="sm">出一份, 挑出, 挑出来</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M32</b><br><span class="lab c">组合</span><div class="cat">校验+代码</div></td>
+      <td class="task">这些设备借用记录按科室汇总，逾期没还的挑出来，再列一份明细。</td>
+      <td class="num">0.7294</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">code</td>
+      <td class="num">1</td>
+      <td class="sm">挑出, 汇总</td>
+      <td class="sm">挑出, 挑出来, 汇总</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M33</b><br><span class="lab c">组合</span><div class="cat">总结+代码+规划</div></td>
+      <td class="task">这周收到的投诉信先按主题归类，统计每类的数量，再出一份处理办法。</td>
+      <td class="num">0.6047</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">general</td>
+      <td class="num">2</td>
+      <td class="sm">统计</td>
+      <td class="sm">出一份, 统计</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M34</b><br><span class="lab c">组合</span><div class="cat">总结+代码+规划</div></td>
+      <td class="task">这批问卷的反馈意见按满意度分类，数出各类占比，再拟两条改进建议。</td>
+      <td class="num">0.9682</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan, general</td>
+      <td class="num">1</td>
+      <td class="sm">拟</td>
+      <td class="sm">拟</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M35</b><br><span class="lab c">组合</span><div class="cat">校验+检索+代码</div></td>
+      <td class="task">先核对这份采购单的金额，再查供应商的资质，最后把结果汇总成表。</td>
+      <td class="num">0.9984</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">code, verify</td>
+      <td class="num">3</td>
+      <td class="sm">核对, 汇总</td>
+      <td class="sm">汇总</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M36</b><br><span class="lab c">组合</span><div class="cat">校验+代码</div></td>
+      <td class="task">这批考勤数据先核一遍，异常记录挑出来，再按部门汇总人数。</td>
+      <td class="num">0.9949</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">code, verify</td>
+      <td class="num">2</td>
+      <td class="sm">挑出, 汇总</td>
+      <td class="sm">挑出, 挑出来, 汇总</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M37</b><br><span class="lab c">组合</span><div class="cat">校验+代码</div></td>
+      <td class="task">这份意向书先收着，但今天要把里面的条款逐条核对完再存档。</td>
+      <td class="num">0.7980</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify</td>
+      <td class="num">2</td>
+      <td class="sm">核对</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M38</b><br><span class="lab c">组合</span><div class="cat">总结+代码+规划</div></td>
+      <td class="task">先把这几份简历按岗位归类，再统计各类人数，最后给出三条筛选建议。</td>
+      <td class="num">0.9756</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">plan, general</td>
+      <td class="num">3</td>
+      <td class="sm">统计</td>
+      <td class="sm">给出, 统计</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M39</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">两版员工手册的休假规定说法不一，逐项核对，再列几个要问人事的问题。</td>
+      <td class="num">0.9751</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan</td>
+      <td class="num">1</td>
+      <td class="sm">核对, 逐项</td>
+      <td class="sm">逐项</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M40</b><br><span class="lab c">组合</span><div class="cat">检索+校验+规划</div></td>
+      <td class="task">这几款扫地机器人的续航参数各家写得不一，我去官网查证，再按性价比排序。</td>
+      <td class="num">0.9932</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">code, verify, retrieve</td>
+      <td class="num">1</td>
+      <td class="sm">查证</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M41</b><br><span class="lab c">组合</span><div class="cat">校验+代码</div></td>
+      <td class="task">这一季度的报销单据帮我核一遍，金额对不上的挑出来，再按部门统计笔数。</td>
+      <td class="num">0.8158</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify</td>
+      <td class="num">1</td>
+      <td class="sm">挑出, 统计</td>
+      <td class="sm">挑出, 挑出来, 统计</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M42</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">两家保洁公司的收费口径不同，逐项核对，再写两点给客户的说明。</td>
+      <td class="num">0.7997</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify</td>
+      <td class="num">1</td>
+      <td class="sm">核对, 逐项</td>
+      <td class="sm">逐项, 写两点</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M43</b><br><span class="lab c">组合</span><div class="cat">检索+校验+代码</div></td>
+      <td class="task">先查近半年钢材的行情，再核对几家供应商的报价，整理成一张对比图。</td>
+      <td class="num">0.9579</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify</td>
+      <td class="num">2</td>
+      <td class="sm">整理, 对比, 核对</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M44</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">两份保险合同的理赔范围写得不一样，逐条列清楚，再拟两句跟客户说明白的话。</td>
+      <td class="num">0.7125</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify</td>
+      <td class="num">1</td>
+      <td class="sm">拟</td>
+      <td class="sm">拟, 逐条列, 列清楚</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M45</b><br><span class="lab c">组合</span><div class="cat">检索+校验+规划</div></td>
+      <td class="task">两款投影仪的亮度口径说法不一，我去官网核实一下，再按价格排个先后。</td>
+      <td class="num">0.9837</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan</td>
+      <td class="num">2</td>
+      <td class="sm">核实</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M46</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">两家快递公司的运费标准写得不一样，逐项核对，再列几个要问客服的问题。</td>
+      <td class="num">0.9836</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan, general</td>
+      <td class="num">1</td>
+      <td class="sm">核对, 逐项</td>
+      <td class="sm">逐项</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M47</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">这批体检报告的异常指标说法不一，逐项核对，再列几个要问医生的问题。</td>
+      <td class="num">0.9751</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan</td>
+      <td class="num">1</td>
+      <td class="sm">核对, 逐项</td>
+      <td class="sm">逐项</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M48</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">两所大学的奖学金评定条件写得不同，逐项核对，再列几个要问招生办的问题。</td>
+      <td class="num">0.9762</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan</td>
+      <td class="num">1</td>
+      <td class="sm">核对, 逐项</td>
+      <td class="sm">逐项</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M49</b><br><span class="lab c">组合</span><div class="cat">检索+校验+规划</div></td>
+      <td class="task">这批零件的规格参数对不上，先查官网确认，再按性价比排序。</td>
+      <td class="num">0.9971</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">code, verify, retrieve</td>
+      <td class="num">2</td>
+      <td class="sm">确认</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr><tr>
+      <td class="id"><b>M50</b><br><span class="lab c">组合</span><div class="cat">校验+规划</div></td>
+      <td class="task">两版租赁协议的押金条款写得不一样，我逐条核对后，再列两处要问房东的事。</td>
+      <td class="num">0.9564</td>
+      <td class="num">3</td>
+      <td class="ok">✓</td>
+      <td class="sm">verify, plan</td>
+      <td class="num">1</td>
+      <td class="sm">核对</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+      <td class="sm">—</td>
+    </tr></tbody></table>
+</body></html>

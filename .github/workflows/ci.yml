@@ -1,0 +1,27 @@
+name: lego_slm CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: 回归 + 融合输出审计 + 阈值余量
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 项目只用 Python 标准库，无需 pip install。
+      # benchmark_results.json 随仓库提交，作为真实答案快照供审计。
+      - name: 运行统一检查（失败即阻断）
+        run: python lego_slm/ci_check.py

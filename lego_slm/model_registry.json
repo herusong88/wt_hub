@@ -1,0 +1,38 @@
+{
+  "runtime": "ollama",
+  "note": "真实基准选型：qwen2.5:3b（通用/代码，不同系统提示）与 qwen3:0.6b（校验）。qwen3:4b 因输出冗长推理文本未采用。skills 与 confidence 由能力卡维护。",
+  "blocks": [
+    {
+      "name": "小脑A",
+      "model": "qwen3:4b",
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "skills": ["日程", "提醒", "问答"],
+      "confidence": 0.55,
+      "cost": 1.0
+    },
+    {
+      "name": "小脑B",
+      "model": "qwen2.5-coder:3b",
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "skills": ["代码", "调试", "函数"],
+      "confidence": 0.55,
+      "cost": 1.0
+    },
+    {
+      "name": "小脑C",
+      "model": "gemma3n:2b",
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "skills": ["检索", "资料", "总结"],
+      "confidence": 0.55,
+      "cost": 1.0
+    },
+    {
+      "name": "小脑D",
+      "model": "phi4-mini:3.8b",
+      "endpoint": "http://127.0.0.1:11434/api/generate",
+      "skills": ["校验", "审核", "置信"],
+      "confidence": 0.6,
+      "cost": 1.0
+    }
+  ]
+}

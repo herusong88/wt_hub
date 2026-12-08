@@ -1,0 +1,413 @@
+{
+  "meta": {
+    "name": "frozen_test_v1",
+    "created": "2026-12-06 22:31:00",
+    "count": 50,
+    "daily": 25,
+    "complex": 25,
+    "rule": "Once written, this file is LOCKED. Training, threshold calibration, guard tuning and prompt tweaking MUST NOT read it. Only evaluate_frozen.py and compare_eval.py read it.",
+    "blind_labels": "Filled by blind_label.py (27B independent annotator); see frozen_blind.json"
+  },
+  "tasks": [
+    {
+      "id": "F01",
+      "task": "下周三下午两点半提醒我给牙医诊所回电话。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒意图，只需通用块日程能力",
+      "domains": "general"
+    },
+    {
+      "id": "F02",
+      "task": "把这几句话合成一句更顺的话：他来了。他很累。他先睡了。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一合并改写意图，无编排动作",
+      "domains": "general"
+    },
+    {
+      "id": "F03",
+      "task": "请把这段产品说明改得像给小学生讲的一样简单。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一改写意图，目标读者转换",
+      "domains": "general"
+    },
+    {
+      "id": "F04",
+      "task": "帮我把这封拒绝信的措辞调得委婉又不失立场。",
+      "label": 1,
+      "category": "润色",
+      "reason": "单一语气润色意图",
+      "domains": "general"
+    },
+    {
+      "id": "F05",
+      "task": "翻译：会议因暴雨改为线上举行，请留意群通知。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译意图",
+      "domains": "general"
+    },
+    {
+      "id": "F06",
+      "task": "用英文写一句机场值机柜台常用的提示语。",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单句英文写作，无第二步",
+      "domains": "general"
+    },
+    {
+      "id": "F07",
+      "task": "帮我写一条周末爬山的朋友圈配文，别太长。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案创作意图",
+      "domains": "general"
+    },
+    {
+      "id": "F08",
+      "task": "给宠物店写一句开业贺词。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一短文案创作意图",
+      "domains": "general"
+    },
+    {
+      "id": "F09",
+      "task": "写一段 50 字以内的银杏大道秋景描写。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一描述写作意图",
+      "domains": "general"
+    },
+    {
+      "id": "F10",
+      "task": "用一句话向客户解释什么叫灰度发布。",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一概念解释意图",
+      "domains": "general"
+    },
+    {
+      "id": "F11",
+      "task": "用一句话说说你理解的复盘是什么意思。",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一概念解释意图",
+      "domains": "general"
+    },
+    {
+      "id": "F12",
+      "task": "把下面这段会议纪要压成三个要点。",
+      "label": 1,
+      "category": "总结",
+      "reason": "单一概括意图，无跨域",
+      "domains": "general"
+    },
+    {
+      "id": "F13",
+      "task": "记一下：周四晚七点半瑜伽课，带瑜伽垫和水杯。",
+      "label": 1,
+      "category": "记录",
+      "reason": "单一记录意图，物品罗列非编排",
+      "domains": "general"
+    },
+    {
+      "id": "F14",
+      "task": "提醒我周末去超市买牛奶和垃圾袋。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "单一提醒意图",
+      "domains": "general"
+    },
+    {
+      "id": "F15",
+      "task": "帮我把原标题《关于方案的若干想法》改得更有吸引力。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一标题改写；方案仅为名词引用，无规划动作",
+      "domains": "general"
+    },
+    {
+      "id": "F16",
+      "task": "请用更口语的说法重写：本机将于今晚十点进行系统维护。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语体改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "F17",
+      "task": "给我起三个适合开在大学城里的咖啡馆名字。",
+      "label": 1,
+      "category": "创意",
+      "reason": "单一命名创意意图",
+      "domains": "general"
+    },
+    {
+      "id": "F18",
+      "task": "写一句祝贺同事升职的微信消息。",
+      "label": 1,
+      "category": "写作",
+      "reason": "单一祝福语写作意图",
+      "domains": "general"
+    },
+    {
+      "id": "F19",
+      "task": "把这句英文翻成中文：Let's touch base tomorrow morning.",
+      "label": 1,
+      "category": "翻译",
+      "reason": "单一翻译意图",
+      "domains": "general"
+    },
+    {
+      "id": "F20",
+      "task": "帮我把这段自我介绍缩到 80 字以内。",
+      "label": 1,
+      "category": "缩写",
+      "reason": "单一压缩改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "F21",
+      "task": "请问截至和截止有什么区别？",
+      "label": 1,
+      "category": "问答",
+      "reason": "单一词义辨析意图",
+      "domains": "general"
+    },
+    {
+      "id": "F22",
+      "task": "出门野餐，我记得要带三明治、水果、湿巾，还有那块野餐垫。",
+      "label": 1,
+      "category": "记录",
+      "reason": "物品罗列，无编排动作，单一记录意图",
+      "domains": "general"
+    },
+    {
+      "id": "F23",
+      "task": "把这段通知的语气从命令改成商量。",
+      "label": 1,
+      "category": "改写",
+      "reason": "单一语气改写意图",
+      "domains": "general"
+    },
+    {
+      "id": "F24",
+      "task": "写两条关于下雪天的朋友圈文案。",
+      "label": 1,
+      "category": "文案",
+      "reason": "单一文案创作意图",
+      "domains": "general"
+    },
+    {
+      "id": "F25",
+      "task": "提醒我明天早上先把合同带上再去公司。",
+      "label": 1,
+      "category": "提醒",
+      "reason": "虽有先字但仅单一提醒意图，无第二步任务",
+      "domains": "general"
+    },
+    {
+      "id": "F26",
+      "task": "查一下近三年新能源汽车销量数据，核对来源后汇总成一张对比表。",
+      "label": 3,
+      "category": "检索+校验+代码",
+      "reason": "检索域+校验域（核对）+代码域（汇总成表），三域跨域",
+      "domains": "retrieve+verify+code"
+    },
+    {
+      "id": "F27",
+      "task": "先找出这段代码的三个问题，再给出改好的版本，并说明为什么改。",
+      "label": 3,
+      "category": "代码+校验",
+      "reason": "代码域+校验域（找出问题），两个步骤词支撑",
+      "domains": "code+verify"
+    },
+    {
+      "id": "F28",
+      "task": "请调研竞品的定价策略，验证信息来源，然后给出我们的定价建议。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "检索域+校验域（验证）+规划域（建议），三步编排",
+      "domains": "retrieve+verify+plan"
+    },
+    {
+      "id": "F29",
+      "task": "审核这份合同的付款条款，标出风险点，并起草修订意见。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "校验域（审核/风险）+规划域（修订意见），编排动作支撑",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "F30",
+      "task": "检索最近的市场报告，提取关键趋势，检查数据是否自洽，再写成简报。",
+      "label": 3,
+      "category": "检索+总结+校验",
+      "reason": "检索+总结+校验三域，四个动作",
+      "domains": "retrieve+general+verify"
+    },
+    {
+      "id": "F31",
+      "task": "帮我梳理这个项目的依赖关系，分配负责人，并检查是否有遗漏环节。",
+      "label": 3,
+      "category": "规划+校验",
+      "reason": "规划域（梳理/分配）+校验域（检查），三个编排动作",
+      "domains": "plan+verify"
+    },
+    {
+      "id": "F32",
+      "task": "先分析用户投诉的原因，再分类整理，最后提出改进措施。",
+      "label": 3,
+      "category": "规划编排",
+      "reason": "三步骤词+分析/整理/改进编排动作",
+      "domains": "plan+general"
+    },
+    {
+      "id": "F33",
+      "task": "验证这批订单数据是否有重复，然后把异常记录导出成表格。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "校验域（验证/异常）+代码域（导出成表格）",
+      "domains": "verify+code"
+    },
+    {
+      "id": "F34",
+      "task": "请找出论文里的参考文献错误，核对格式，并补全缺失项。",
+      "label": 3,
+      "category": "检索+校验",
+      "reason": "校验域（找出错误/核对）+检索域（补全需查证）",
+      "domains": "verify+retrieve"
+    },
+    {
+      "id": "F35",
+      "task": "设计一场新人培训：先列目标，再安排课程，最后给出考核方式。",
+      "label": 3,
+      "category": "规划编排",
+      "reason": "三步骤词+设计/安排编排动作，纯规划多步骤",
+      "domains": "plan"
+    },
+    {
+      "id": "F36",
+      "task": "比较三款相机的参数，核实关键数据，然后推荐最适合旅行的一款。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "检索域（参数比较）+校验域（核实）+规划域（推荐）",
+      "domains": "retrieve+verify+plan"
+    },
+    {
+      "id": "F37",
+      "task": "读一下这段代码，指出性能瓶颈，改写后跑一遍验证结果。",
+      "label": 3,
+      "category": "代码+校验",
+      "reason": "代码域+校验域（验证结果），三步编排",
+      "domains": "code+verify"
+    },
+    {
+      "id": "F38",
+      "task": "请检索最新的行业政策，总结变化点，并评估对我们业务的影响。",
+      "label": 3,
+      "category": "检索+总结+规划",
+      "reason": "检索+总结+评估规划三域",
+      "domains": "retrieve+general+plan"
+    },
+    {
+      "id": "F39",
+      "task": "把这份需求拆成开发任务，分配给前端和后端，再排出时间表。",
+      "label": 3,
+      "category": "规划编排",
+      "reason": "拆解/分配/排出三编排动作，纯规划",
+      "domains": "plan"
+    },
+    {
+      "id": "F40",
+      "task": "检查这份报表的数据一致性，发现问题后追溯来源并修正。",
+      "label": 3,
+      "category": "校验+检索",
+      "reason": "校验域（检查/修正）+检索域（追溯来源）",
+      "domains": "verify+retrieve"
+    },
+    {
+      "id": "F41",
+      "task": "分析这段日志里的报错，定位原因，然后写一段修复脚本。",
+      "label": 3,
+      "category": "校验+代码",
+      "reason": "校验域（定位原因）+代码域（写修复脚本）",
+      "domains": "verify+code"
+    },
+    {
+      "id": "F42",
+      "task": "请先核对预算表，再汇总各部门支出，最后标出超支项。",
+      "label": 3,
+      "category": "多步骤+校验",
+      "reason": "三步骤词+核对/汇总/标出，多步骤编排",
+      "domains": "verify+general"
+    },
+    {
+      "id": "F43",
+      "task": "搜集五家供应商的报价，验证资质，整理成对比清单。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "检索域（搜集）+校验域（验证）+规划域（整理清单）",
+      "domains": "retrieve+verify+plan"
+    },
+    {
+      "id": "F44",
+      "task": "优化这个查询函数，验证执行时间，并给出前后对比数据。",
+      "label": 3,
+      "category": "代码+校验",
+      "reason": "代码域（优化）+校验域（验证），编排动作支撑",
+      "domains": "code+verify"
+    },
+    {
+      "id": "F45",
+      "task": "制定一个上线计划：先做灰度，再全量，过程中要监控指标并准备回滚。",
+      "label": 3,
+      "category": "规划+校验",
+      "reason": "三步骤词+制定/监控/回滚，规划域+校验域",
+      "domains": "plan+verify"
+    },
+    {
+      "id": "F46",
+      "task": "审阅这份方案的逻辑，补充没考虑到的边界情况，再给出最终版本。",
+      "label": 3,
+      "category": "校验+规划",
+      "reason": "校验域（审阅/边界）+规划域（方案/最终版本）",
+      "domains": "verify+plan"
+    },
+    {
+      "id": "F47",
+      "task": "帮我查一下这几个术语的准确定义，确认没有歧义后写进术语表。",
+      "label": 3,
+      "category": "检索+校验",
+      "reason": "检索域（查定义）+校验域（确认歧义）",
+      "domains": "retrieve+verify"
+    },
+    {
+      "id": "F48",
+      "task": "先清点库存，再比对采购记录，最后生成一份差异报告。",
+      "label": 3,
+      "category": "多步骤+校验",
+      "reason": "三步骤词+清点/比对/生成，校验域+代码域",
+      "domains": "verify+general"
+    },
+    {
+      "id": "F49",
+      "task": "调研三种实现方式的优劣，验证关键假设，然后选一个写实施方案。",
+      "label": 3,
+      "category": "检索+校验+规划",
+      "reason": "检索域（调研）+校验域（验证）+规划域（方案）",
+      "domains": "retrieve+verify+plan"
+    },
+    {
+      "id": "F50",
+      "task": "请核对这份实验记录的数据，标注异常值，然后重算统计结果并写成报告。",
+      "label": 3,
+      "category": "校验+代码+写作",
+      "reason": "校验域（核对/异常）+代码域（重算）+general（报告）",
+      "domains": "verify+code+general"
+    }
+  ]
+}
