@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lego_slm 难度路由模型 · 一页汇报</title>
+<style>
+  :root{
+    --ink:#1a2233; --sub:#5b6780; --line:#e3e8f0; --bg:#f4f6fa; --card:#ffffff;
+    --blue:#2f6df6; --blue-bg:#eaf1ff; --teal:#0f9b8e; --teal-bg:#e5f7f4;
+    --amber:#d9822b; --amber-bg:#fff3e4; --purple:#7b5cf0; --purple-bg:#f0ebff;
+    --red:#d94b4b; --red-bg:#fdecec;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;padding:28px;display:flex;justify-content:center}
+  .page{width:1280px;background:var(--card);border-radius:18px;padding:34px 40px 30px;box-shadow:0 6px 30px rgba(30,50,90,.08)}
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+  .title h1{font-size:30px;letter-spacing:.5px}
+  .title .sub{font-size:15px;color:var(--sub);margin-top:6px}
+  .badge{background:var(--ink);color:#fff;font-size:13px;padding:7px 14px;border-radius:20px;white-space:nowrap}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+  .kpi{background:var(--bg);border-radius:12px;padding:12px 14px;text-align:center}
+  .kpi .n{font-size:24px;font-weight:700;color:var(--blue)}
+  .kpi .l{font-size:12px;color:var(--sub);margin-top:3px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .sec{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .sec.full{grid-column:1/3}
+  .sec h2{font-size:17px;display:flex;align-items:center;gap:9px;margin-bottom:12px}
+  .sec h2 .num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+  .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+  .flow .step{background:var(--blue-bg);color:var(--blue);padding:7px 10px;border-radius:8px;font-weight:600}
+  .flow .step.g{background:var(--teal-bg);color:var(--teal)}
+  .flow .step.a{background:var(--amber-bg);color:var(--amber)}
+  .flow .arw{color:var(--sub);font-size:14px}
+  ul{list-style:none;font-size:13.5px;line-height:1.65}
+  li{padding-left:16px;position:relative;margin-bottom:5px}
+  li:before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+  li.teal:before{background:var(--teal)} li.amber:before{background:var(--amber)} li.red:before{background:var(--red)}
+  b{color:var(--ink)}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:6px;margin-left:5px;font-weight:600}
+  .tag.b{background:var(--blue-bg);color:var(--blue)} .tag.t{background:var(--teal-bg);color:var(--teal)}
+  .tag.a{background:var(--amber-bg);color:var(--amber)} .tag.r{background:var(--red-bg);color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--sub);font-weight:600;background:var(--bg)}
+  .cmp td:first-child{font-weight:600;width:20%}
+  .weights{display:flex;flex-direction:column;gap:6px}
+  .wrow{display:flex;align-items:center;gap:9px;font-size:12.5px}
+  .wrow .name{width:112px;color:var(--sub)}
+  .wrow .bar{height:13px;background:var(--blue);border-radius:3px}
+  .wrow .val{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+  .note{background:var(--amber-bg);border-left:3px solid var(--amber);padding:9px 12px;border-radius:6px;font-size:12.5px;margin-top:11px;color:#7a4d1c}
+  footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub);display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="title">
+      <h1>lego_slm 难度路由模型</h1>
+      <div class="sub">用极小模型决定"调几个小脑"——可解释、可审计、可边缘部署的算力调度器</div>
+    </div>
+    <div class="badge">技术汇报 · 2026-12-10</div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">96%</div><div class="l">v12 纯泛化准确率 48/50</div></div>
+    <div class="kpi"><div class="n">0</div><div class="l">日常误触发</div></div>
+    <div class="kpi"><div class="n">10 维</div><div class="l">手工特征</div></div>
+    <div class="kpi"><div class="n">38 条</div><div class="l">训练样本</div></div>
+    <div class="kpi"><div class="n">0 依赖</div><div class="l">纯 Python 逻辑回归</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="sec">
+      <h2><span class="num">1</span>如何制作</h2>
+      <ul>
+        <li><b>标注</b>74 条中文任务，标签 1（单块）/ 3（组合），刻意收录长日常与短复杂打破长度伪相关</li>
+        <li><b>切分</b>固定种子分层：train 38 / val 12 / test 16 + 外部基准 6</li>
+        <li><b>训练</b>train 学权重 → val 校准阈值（误触发罚 2 倍，取零损失区间中点）</li>
+        <li><b>迭代 v1→v12</b>每轮建全新冻结集、只测一次基线，按诊断补词，<b>绝不读验证集原句挑词</b></li>
+      </ul>
+      <div class="note">v8 照句补词被证实过拟合 → 已回退并失去纯泛化资格，这是纪律的反面教材。</div>
+    </section>
+
+    <section class="sec">
+      <h2><span class="num">2</span>核心算法</h2>
+      <div class="flow">
+        <span class="step">10维特征</span><span class="arw">→</span>
+        <span class="step">标准化</span><span class="arw">→</span>
+        <span class="step">z=w·x+b</span><span class="arw">→</span>
+        <span class="step">sigmoid</span><span class="arw">→</span>
+        <span class="step g">≥0.443 判 3</span>
+      </div>
+      <div class="weights" style="margin-top:12px">
+        <div class="wrow"><span class="name">actions 编排动作</span><span class="bar" style="width:74%"></span><span class="val">1.23</span></div>
+        <div class="wrow"><span class="name">cross_domain 跨域</span><span class="bar" style="width:66%"></span><span class="val">1.10</span></div>
+        <div class="wrow"><span class="name">steps 步骤词</span><span class="bar" style="width:51%"></span><span class="val">0.85</span></div>
+        <div class="wrow"><span class="name">log_len 长度</span><span class="bar" style="width:17%;background:#aab6cc"></span><span class="val">0.28</span></div>
+      </div>
+      <ul style="margin-top:11px">
+        <li class="amber"><b>规则护栏</b>：单词弱命中无编排支撑 → 一票否决降 1，只做减法不新增误触发</li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <h2><span class="num">3</span>用途</h2>
+      <ul>
+        <li class="teal"><b>调度器</b>：日常走单块省算力，复杂任务激活多块并行</li>
+        <li class="teal"><b>能力卡路由</b>：按技能表选块（日程 / 代码 / 检索 / 校验）</li>
+        <li class="teal"><b>答案融合</b>：qwen2.5:3b 综合多路答案并清洗来源复述</li>
+        <li class="teal"><b>持续成长</b>：grow() 模拟 LoRA 技能扩张，无需重训路由</li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <h2><span class="num">4</span>局限</h2>
+      <ul>
+        <li class="red">二分类，仅输出 1 或 3，无细粒度档位</li>
+        <li class="red">中文关键词驱动，同义/新说法易漏触发（v1→v12 补词根源）</li>
+        <li class="red">训练集仅 38 条，泛化边界窄，v12 剩 2 条裸分不足</li>
+        <li class="red">依赖本地 Ollama，未启动则降级启发式聚合</li>
+        <li class="red">只做决策不生成，答案质量取决于下游小模型</li>
+      </ul>
+    </section>
+
+    <section class="sec full">
+      <h2><span class="num">5</span>与其他模型相比的特点</h2>
+      <table class="cmp">
+        <tr><th>对比对象</th><th>本模型优势</th><th>代价 / 边界</th></tr>
+        <tr><td>大模型端到端调度</td><td>仅 10 个权重 + 1 阈值，零依赖、毫秒级、边缘可跑，决策完全可解释</td><td>不生成内容，需搭配下游模型</td></tr>
+        <tr><td>长度 / 关键词启发式</td><td>明确"长度是弱信号"，以跨域组合与编排动作为主判据，日常误触发降到 0</td><td>依赖人工词典维护</td></tr>
+        <tr><td>BERT 类分类器</td><td>无需预训练模型与 GPU，规则可审计、可一票否决</td><td>仅中文关键词层面语义，paraphrase 鲁棒性弱</td></tr>
+        <tr><td>一般分类器</td><td><b>规则护栏与统计模型解耦</b>：raw_n vs final_n 可独立观测漂移，护栏不污染权重</td><td>需多轮冻结集验证防止过拟合</td></tr>
+      </table>
+    </section>
+  </div>
+
+  <footer>
+    <span>结论：一个"用极小模型做算力调度决策"的工程样本 · 可解释 / 可审计 / 可边缘部署</span>
+    <span>数据来源：lego_slm 源码与 frozen_v12_baseline.json</span>
+  </footer>
+</div>
+</body>
+</html>
