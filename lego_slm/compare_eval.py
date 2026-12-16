@@ -201,7 +201,9 @@ def main() -> None:
     out = ROOT.parent / outname
     answers_out = ROOT.parent / "compare_answers_{}.json".format(version)
 
-    if hashlib.sha256(frozen.read_bytes()).hexdigest() != expected_sha:
+    # 按建集时的 CRLF 落盘口径校验，跨平台一致（详见 ci_check.py 的 _frozen_sha）
+    frozen_bytes = frozen.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    if hashlib.sha256(frozen_bytes).hexdigest() != expected_sha:
         raise SystemExit("冻结集 SHA256 不符，拒绝评测")
 
     if args.from_answers:

@@ -47,11 +47,17 @@ FROZEN_SETS = {
 }
 
 
+def _frozen_sha(path: Path) -> str:
+    """按建集时的 CRLF 落盘口径计算 SHA256，跨平台一致（详见 ci_check.py）。"""
+    data = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def verify_frozen(frozen: Path, expected_sha: str) -> bool:
     if not frozen.exists():
         print("[冻结校验] 缺少 {}".format(frozen.name))
         return False
-    sha = hashlib.sha256(frozen.read_bytes()).hexdigest()
+    sha = _frozen_sha(frozen)
     if sha != expected_sha:
         print("[冻结校验] SHA256 不符！期望 {}，实际 {}".format(expected_sha, sha))
         print("             冻结集不可修改；若确需换集，请新建下一版本并同步更新哈希。")

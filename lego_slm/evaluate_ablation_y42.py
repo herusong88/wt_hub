@@ -58,7 +58,9 @@ def _load_version(tmp: Path, name: str, source: str, model_text: str):
 def _evaluate(model, mod, version: str) -> dict:
     fname, expected_sha = SETS[version]
     path = ROOT / fname
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    # 按建集时的 CRLF 落盘口径校验，跨平台一致（详见 ci_check.py 的 _frozen_sha）
+    fb = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    sha = hashlib.sha256(fb).hexdigest()
     if sha != expected_sha:
         raise SystemExit("[冻结校验失败] {} SHA 不符".format(fname))
     tasks = json.loads(path.read_text(encoding="utf-8"))["tasks"]

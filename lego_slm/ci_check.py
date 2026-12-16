@@ -57,6 +57,18 @@ FROZEN_FORBIDDEN_READERS = (
 )
 
 
+def _frozen_sha(path: Path) -> str:
+    """按建集时的 CRLF 落盘口径计算 SHA256，跨平台一致。
+
+    冻结集由 Windows 建集脚本写入，基准哈希取自 CRLF 字节；而 git blob
+    与 Linux 工作区均为 LF。校验前先统一换行符为 CRLF，使本地与 CI 得到
+    同一哈希，避免因行尾差异误判为冻结集被篡改。
+    """
+    import hashlib
+    data = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def check_frozen() -> list:
     """冻结集只能被 evaluate_frozen.py / compare_eval.py 读取。"""
     import hashlib
@@ -67,7 +79,7 @@ def check_frozen() -> list:
         if not frozen.exists():
             problems.append("缺少 {}".format(fname))
             continue
-        sha = hashlib.sha256(frozen.read_bytes()).hexdigest()
+        sha = _frozen_sha(frozen)
         if sha != expected:
             problems.append("{} SHA256 不符：{}".format(fname, sha))
     for name in FROZEN_FORBIDDEN_READERS:
