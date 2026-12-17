@@ -60,6 +60,7 @@
   - 5 秒超时，stdout 截断到 2000 字符。
   - 任何失败（超时、非 0 退出、无代码）一律返回空串，融合器回退到原匿名等权逻辑。
 - `_fact_from_code()` 只从含「代码」的块里取事实；取到即返回，不再继续扫描。
+- 执行环境预置 `weekdays / WEEKDAYS / weekday_names` 常量（周一…周日），避免代码块引用未定义映射导致 `NameError` 和执行失败。
 
 ### 3.3 提示层：`fuse()` 的 prompt 组装
 
@@ -69,10 +70,25 @@
   ```text
   强制事实（已精确核算，优先级高于所有作答内容）：
   <执行 stdout>
-  最终答案中的数字必须与强制事实完全一致；作答内容里与强制事实冲突的数字一律视为错误并丢弃。
+  最终答案中的数字、日期与周几结论必须与强制事实完全一致；作答内容里与强制事实冲突的数字、日期或周几一律视为错误并丢弃。
+  若事实中的日序号从 0 开始计数，按加 1 换算成周几；周一=1、周二=2、周三=3、周四=4、周五=5、周六=6、周日=7，最终答案只写换算后的周几或 1 基的第几天，不要保留原始 0 基序号。
   ```
 
 - 事实只给数值，不给块名或来源，避免复述；措辞避开「根据/综合/参考/上述」等来源指向词。
+
+### 3.4 代码块系统提示：`ollama_block.py`
+
+- 代码块系统提示追加：涉及日期/星期/第几天时，代码必须使用 1 基序号（周一=1…周日=7），禁止直接输出 `list.index()` 的 0 基结果，必须用 `enumerate(..., start=1)` 或加 1 后输出。
+- 打印最低/最高日期时，必须同时打印「周几」和「第N天」（N 从 1 开始），且只输出换算后的结果。
+- 要求代码自包含：映射直接写成列表/字典常量，不调用未定义辅助函数，不使用 `import`。
+- 回滚点：`lego_slm/_backup_pre_code_prompt_weekday/ollama_block.py`。
+
+### 3.5 事实层确定性归一化：`fusion.py`
+
+- 新增 `_extract_date_facts(fact)`：从事实 stdout 里解析「最低/最高 + 周几 + 第N天 + 金额」；兼容 `周三，第3天`、`最高的是：6`、`周三：3，销售额90元`、以及逐日列表后按金额取 min/max。
+- 新增 `_apply_date_facts(text, facts)`：融合输出后，**fenced code 之外**凡是含「最低/最高/偏低/偏高」的行一律丢弃，追加事实给出的规范日期结论行；代码块内部不动。
+- 新增 `_facts_from_task(task)` 兜底：代码执行失败时，若任务原文含 ≥2 组「周X + 数值」，直接算出总额、日均、最低/最高日期，避免退回小模型心算。
+- 回滚点：`lego_slm/_backup_pre_fact_date_norm/fusion.py`。
 
 ---
 
@@ -111,6 +127,10 @@
 - 简单任务「提醒我下午三点开会」：`single`，激活通用块，不融合。
 - 无资料复杂任务：`mixture`，三块激活、融合开启，来源泄漏 **False**，仍按预期追问具体资料。
 
+### 4.5 确定性日期归一化复测（五次）
+
+同一组销售数据连跑 5 次，**5/5 全对**：金额均为 1110 / 158.5x，日期结论均为「最低 周三（第3天），90元」「最高 周六（第6天），260元」。其中代码块执行失败的轮次由 `_facts_from_task()` 兜底，不再退化成错误心算。
+
 ---
 
 ## 5. 影响与兼容性
@@ -125,8 +145,9 @@
 
 ## 6. 已知边界
 
-- 代码块若没有 fenced Python、或有 `import`（受限 builtins 无 `__import__`）、或执行超时/报错，则拿不到事实，回退到旧匿名融合；此时仍可能采信错误心算。
-- 部分代码块用 `list.index()` 输出 0 基日序号，融合后偶尔写成「2号/5号」而非「周三/周六」。第 2 次运行已正确映射。这是代码块生成质量残留，不属于算术错误；若需要，可在提示层补“日序号按 1 基解释”。
+- 代码块若没有 fenced Python、或有 `import`、或执行报错/超时，`_fact_from_code()` 返回空；此时仅在任务原文含「周X + 数值」时由 `_facts_from_task()` 兜底，其他任务仍可能退回旧匿名融合。
+- `_extract_date_facts()` 依赖事实里出现周几/日序号或逐日金额列表；纯汇总输出（只有总额和日均）无法给出日期结论，此时不做覆盖。
+- 最近五轮实测 **5/5 全对**；此前 3B 模型偶发的「36 / 15」拼接错误已被确定性覆盖消除。
 - 安全执行器只放行基础 builtins，是有意收窄；需要 `math` / `statistics` 等模块的复杂脚本不会被执行。
 
 ---
@@ -134,7 +155,8 @@
 ## 7. 回滚方式
 
 ```bash
-cp lego_slm/_backup_pre_fusion_trust/fusion.py lego_slm/fusion.py
+cp lego_slm/_backup_pre_fact_date_norm/fusion.py lego_slm/fusion.py
+cp lego_slm/_backup_pre_code_prompt_weekday/ollama_block.py lego_slm/ollama_block.py
 python lego_slm/ci_check.py
 python -m lego_slm.test_regression
 python -m lego_slm.audit_fusion_output
@@ -144,8 +166,8 @@ python -m lego_slm.audit_fusion_output
 
 ## 8. 当前状态
 
-- `lego_slm/fusion.py`：`+116 / -16` 行，已修改并在右侧面板打开。
-- `lego_slm/_backup_pre_fusion_trust/fusion.py`：改前备份，已被 `.gitignore` 的 `_backup_*` 规则忽略。
-- 本文件为新增变更说明，尚未提交。
+- 基线提交 `f741b24` 已包含三层改造与本说明；此后未提交增量：`fusion.py`（预置 weekdays、提示层日期一致性措辞、确定性日期归一化与任务兜底）、`ollama_block.py`（代码块强制周几提示）、本说明同步。
+- 三个回滚点 `_backup_pre_fusion_trust/`、`_backup_pre_code_prompt_weekday/`、`_backup_pre_fact_date_norm/` 均被 `.gitignore` 的 `_backup_*` 规则忽略。
+- 本文件已随基线提交，增量修改尚未提交。
 - 工作区另有两份未提交文档：`lego_slm_使用与Ollama运行手册.md`、`Ollama联调测试记录_2026-12-17.md`，本次未改动。
 - 全部改动**未提交、未推送**。

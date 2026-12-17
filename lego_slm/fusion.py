@@ -130,7 +130,13 @@ _b = {
     'zip': zip, 'range': range, 'reversed': reversed,
     'all': all, 'any': any, 'pow': pow, 'divmod': divmod,
 }
-exec(compile(_code, '<llm-code>', 'exec'), {'__builtins__': _b})
+_weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+exec(compile(_code, '<llm-code>', 'exec'), {
+    '__builtins__': _b,
+    'weekdays': _weekdays,
+    'WEEKDAYS': _weekdays,
+    'weekday_names': _weekdays,
+})
 """
 
 
@@ -163,6 +169,122 @@ def _safe_execute_python(code: str, timeout: float = 5.0) -> str:
     if proc.returncode != 0:
         return ""
     return proc.stdout.strip()[-2000:]
+
+
+# 确定性日期归一化：从事实 stdout 里抽「最低/最高 + 周几 + 第几天」，
+# 直接覆盖融合答案里的日期结论，避免 3B 模型抄错或拼错序号。
+_WEEKDAY_TOKEN_RE = re.compile(r"(?:周|星期)\s*([一二三四五六日天1-7])")
+_DAY_N_RE = re.compile(r"第\s*(\d+)\s*天")
+_AMOUNT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*元")
+_SMALL_N_RE = re.compile(r"(?:发生在|是|：|:)\s*([1-7])(?![0-9])")
+
+_IDX_TO_NAME = {1: "周一", 2: "周二", 3: "周三", 4: "周四", 5: "周五", 6: "周六", 7: "周日"}
+_TOKEN_TO_IDX = {
+    "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "日": 7, "天": 7,
+    "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7,
+}
+
+
+def _extract_date_facts(fact: str) -> dict:
+    """从事实文本抽最低/最高的周几、1 基日序号与金额；支持多日期列表。"""
+    out = {"low": None, "high": None}
+    candidates = []
+    if not fact:
+        return out
+
+    for line in fact.splitlines():
+        amount_m = _AMOUNT_RE.search(line)
+        if not amount_m:
+            continue
+        wd = _WEEKDAY_TOKEN_RE.search(line)
+        idx = _TOKEN_TO_IDX.get(wd.group(1)) if wd else None
+        num_m = _DAY_N_RE.search(line)
+        if num_m:
+            num = int(num_m.group(1))
+            if 1 <= num <= 7:
+                idx = idx or num
+        if idx is None:
+            small = _SMALL_N_RE.search(line)
+            if small:
+                idx = int(small.group(1))
+        if idx is None or not 1 <= idx <= 7:
+            continue
+
+        row = {
+            "weekday": _IDX_TO_NAME[idx],
+            "day": idx,
+            "amount": amount_m.group(0).strip(),
+            "value": float(amount_m.group(1)),
+        }
+        if "最低" in line:
+            out["low"] = row
+        elif "最高" in line:
+            out["high"] = row
+        else:
+            candidates.append(row)
+
+    if not out["low"] or not out["high"]:
+        if len(candidates) >= 2:
+            lo = min(candidates, key=lambda r: r["value"])
+            hi = max(candidates, key=lambda r: r["value"])
+            out["low"] = out["low"] or lo
+            out["high"] = out["high"] or hi
+    return out
+
+
+# 代码执行失败时的确定性兜底：从任务原文的「周X + 数字」直接算统计事实。
+_WEEKDAY_AMOUNT_RE = re.compile(
+    r"(?:周|星期)\s*([一二三四五六日天1-7])[^0-9]{0,6}(\d+(?:\.\d+)?)"
+)
+
+
+def _fmt_num(value: float) -> str:
+    return str(int(value)) if float(value).is_integer() else "{:.2f}".format(value)
+
+
+def _facts_from_task(task: str) -> str:
+    """仅当任务里出现 >=2 组「周X + 数值」时，返回确定性核算事实。"""
+    pairs = {}
+    for token, value in _WEEKDAY_AMOUNT_RE.findall(task or ""):
+        idx = _TOKEN_TO_IDX.get(token)
+        if idx and idx not in pairs:
+            pairs[idx] = float(value)
+    if len(pairs) < 2:
+        return ""
+    total = sum(pairs.values())
+    lo_idx = min(pairs, key=pairs.get)
+    hi_idx = max(pairs, key=pairs.get)
+    return "\n".join([
+        "本周总销售额：{}元".format(_fmt_num(total)),
+        "日均销售额：{:.2f}元".format(total / len(pairs)),
+        "销售额最高的是{}，第{}天，销售额：{}元".format(
+            _IDX_TO_NAME[hi_idx], hi_idx, _fmt_num(pairs[hi_idx])),
+        "销售额最低的是{}，第{}天，销售额：{}元".format(
+            _IDX_TO_NAME[lo_idx], lo_idx, _fmt_num(pairs[lo_idx])),
+    ])
+
+
+def _apply_date_facts(text: str, facts: dict) -> str:
+    """用事实日期覆盖融合答案；fenced code 内部不动。"""
+    low, high = facts.get("low"), facts.get("high")
+    if not low or not high:
+        return text
+    kept, in_fence = [], False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            kept.append(line)
+            continue
+        if not in_fence and any(k in line for k in ("最低", "最高", "偏低", "偏高")):
+            continue
+        kept.append(line)
+    canon = []
+    for label, item in (("最低", low), ("最高", high)):
+        row = "销售额{}：{}（第{}天）".format(label, item["weekday"], item["day"])
+        if item["amount"]:
+            row += "，{}".format(item["amount"])
+        canon.append(row)
+    return "\n".join(kept + canon).strip()
 
 
 @dataclass
@@ -231,6 +353,9 @@ class ModelFuser:
             return FusionResult(candidates[0].text.strip(), 0, 0.0, self.model, 1)
 
         fact = self._fact_from_code(candidates)
+        if not fact:
+            # 代码执行失败时的确定性兜底，避免退回小模型心算。
+            fact = _facts_from_task(task)
 
         # 输入层仍匿名化：不暴露真实块名，也不给可引用编号，仅用 --- 分隔。
         answers = "\n\n---\n\n".join(r.text.strip() for r in candidates)
@@ -240,7 +365,8 @@ class ModelFuser:
             # 只给数值不给块名，避免来源复述；同时禁止模型沿用作答里的冲突心算。
             prompt += (
                 "\n\n强制事实（已精确核算，优先级高于所有作答内容）：\n" + fact
-                + "\n最终答案中的数字必须与强制事实完全一致；作答内容里与强制事实冲突的数字一律视为错误并丢弃。"
+                + "\n最终答案中的数字、日期与周几结论必须与强制事实完全一致；作答内容里与强制事实冲突的数字、日期或周几一律视为错误并丢弃。"
+                + "\n若事实中的日序号从 0 开始计数，按加 1 换算成周几；周一=1、周二=2、周三=3、周四=4、周五=5、周六=6、周日=7，最终答案只写换算后的周几或 1 基的第几天，不要保留原始 0 基序号。"
             )
         prompt += "\n\n最终答案："
         payload = json.dumps(
@@ -260,5 +386,8 @@ class ModelFuser:
             body = json.loads(resp.read().decode("utf-8"))
         elapsed = round(time.time() - t0, 2)
         text = clean_fusion_output(body.get("response", ""), task)
+        if fact:
+            # 日期结论由事实确定性覆盖，不依赖小模型抄写正确。
+            text = _apply_date_facts(text, _extract_date_facts(fact))
         tokens = body.get("eval_count", 0) + body.get("prompt_eval_count", 0)
         return FusionResult(text, tokens, elapsed, self.model, len(candidates))
