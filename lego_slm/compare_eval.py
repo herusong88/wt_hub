@@ -26,10 +26,16 @@ ENDPOINT = "http://127.0.0.1:11434/api/generate"
 BIG_MODEL = "qwen3.5:27b"
 JUDGE_MODEL = "qwen3.8:27b"  # 裁判与作答大模型不同，降低自我偏好
 FROZEN_SETS = {
-    "v1": ("frozen_test.json", "compare_results.json",
-           "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c"),
-    "v2": ("frozen_test_v2.json", "compare_results_v2.json",
-           "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec"),
+    "v1": (
+        "frozen_test.json",
+        "compare_results.json",
+        "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c",
+    ),
+    "v2": (
+        "frozen_test_v2.json",
+        "compare_results_v2.json",
+        "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec",
+    ),
 }
 
 JUDGE_SYSTEM = """你是严格的答案评审员。下面是一批任务，每个任务有三份匿名答案（标记 A/B/C）。
@@ -49,19 +55,32 @@ JUDGE_SYSTEM = """你是严格的答案评审员。下面是一批任务，每�
 
 
 def call(model: str, prompt: str, max_tokens: int, timeout: int = 600) -> tuple:
-    payload = json.dumps({
-        "model": model, "prompt": prompt, "stream": False, "think": False,
-        "options": {"temperature": 0.2, "num_predict": max_tokens},
-    }).encode("utf-8")
-    req = urllib.request.Request(ENDPOINT, data=payload, headers={"Content-Type": "application/json"})
+    payload = json.dumps(
+        {
+            "model": model,
+            "prompt": prompt,
+            "stream": False,
+            "think": False,
+            "options": {"temperature": 0.2, "num_predict": max_tokens},
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        ENDPOINT, data=payload, headers={"Content-Type": "application/json"}
+    )
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         body = json.loads(resp.read().decode("utf-8"))
-    return body.get("response", "").strip(), body.get("eval_count", 0) + body.get("prompt_eval_count", 0), round(time.time() - t0, 2)
+    return (
+        body.get("response", "").strip(),
+        body.get("eval_count", 0) + body.get("prompt_eval_count", 0),
+        round(time.time() - t0, 2),
+    )
 
 
 def big_answer(task: str) -> tuple:
-    prompt = "请直接完成以下任务，给出可用的最终答案，不要复述任务，不要客套：\n\n" + task
+    prompt = (
+        "请直接完成以下任务，给出可用的最终答案，不要复述任务，不要客套：\n\n" + task
+    )
     return call(BIG_MODEL, prompt, 512)
 
 
@@ -98,10 +117,23 @@ def build_answers(tasks: list, limit: int) -> list:
         }
 
         ans, tok, lat = big_answer(task)
-        row["big"] = {"answer": ans[:600], "tokens": tok, "latency_s": lat, "model": BIG_MODEL}
-        print("  单块 {:.1f}s/{}tok | 组合 {:.1f}s/{}tok | 27B {:.1f}s/{}tok".format(
-            row["single"]["latency_s"], row["single"]["tokens"],
-            mix_latency, row["mixture"]["tokens"], lat, tok), flush=True)
+        row["big"] = {
+            "answer": ans[:600],
+            "tokens": tok,
+            "latency_s": lat,
+            "model": BIG_MODEL,
+        }
+        print(
+            "  单块 {:.1f}s/{}tok | 组合 {:.1f}s/{}tok | 27B {:.1f}s/{}tok".format(
+                row["single"]["latency_s"],
+                row["single"]["tokens"],
+                mix_latency,
+                row["mixture"]["tokens"],
+                lat,
+                tok,
+            ),
+            flush=True,
+        )
         rows.append(row)
     return rows
 
@@ -122,7 +154,9 @@ def blind_judge(rows: list, batch_size: int = 5) -> dict:
         mapping[r["id"]] = {letters[i]: key for i, key in enumerate(order)}
         seg = ["\n【{}】{}\n".format(r["id"], r["task"])]
         for i, key in enumerate(order):
-            seg.append("{}: {}\n".format(letters[i], r[key]["answer"].replace("\n", " ")))
+            seg.append(
+                "{}: {}\n".format(letters[i], r[key]["answer"].replace("\n", " "))
+            )
         prepared.append((r["id"], "".join(seg)))
 
     scores = {}
@@ -138,8 +172,12 @@ def blind_judge(rows: list, batch_size: int = 5) -> dict:
         except urllib.error.HTTPError as exc:
             if exc.code == 400 and len(items) > 1 and depth < 5:
                 body = exc.read().decode("utf-8", "replace")[:160]
-                print("[裁判] 400 上下文超限，二分重试：{} 条 -> {} + {} | {}".format(
-                    len(items), len(items) // 2, len(items) - len(items) // 2, body), flush=True)
+                print(
+                    "[裁判] 400 上下文超限，二分重试：{} 条 -> {} + {} | {}".format(
+                        len(items), len(items) // 2, len(items) - len(items) // 2, body
+                    ),
+                    flush=True,
+                )
                 mid = len(items) // 2
                 run_batch(items[:mid], depth + 1)
                 run_batch(items[mid:], depth + 1)
@@ -151,21 +189,38 @@ def blind_judge(rows: list, batch_size: int = 5) -> dict:
         start, end = text.find("{"), text.rfind("}")
         if start >= 0 and end > start:
             try:
-                scores.update(json.loads(text[start:end + 1]))
+                scores.update(json.loads(text[start : end + 1]))
             except json.JSONDecodeError as exc:
-                print("[裁判] JSON 解析失败（{} 条批次）: {}".format(len(items), exc), flush=True)
+                print(
+                    "[裁判] JSON 解析失败（{} 条批次）: {}".format(len(items), exc),
+                    flush=True,
+                )
                 print(text[:300], flush=True)
 
     nbatch = (len(prepared) + batch_size - 1) // batch_size
     for i in range(0, len(prepared), batch_size):
-        batch = prepared[i:i + batch_size]
-        print("裁判批次 {}/{}（{} 条）...".format(i // batch_size + 1, nbatch, len(batch)), flush=True)
+        batch = prepared[i : i + batch_size]
+        print(
+            "裁判批次 {}/{}（{} 条）...".format(
+                i // batch_size + 1, nbatch, len(batch)
+            ),
+            flush=True,
+        )
         run_batch(batch)
 
-    print("裁判累计 {:.1f}s | {} tokens | 解析 {}/{} 条".format(
-        lat_total, tok_total, len(scores), len(rows)), flush=True)
-    return {"scores": scores, "mapping": mapping, "tokens": tok_total,
-            "latency_s": lat_total, "raw": "".join(raws[:3])}
+    print(
+        "裁判累计 {:.1f}s | {} tokens | 解析 {}/{} 条".format(
+            lat_total, tok_total, len(scores), len(rows)
+        ),
+        flush=True,
+    )
+    return {
+        "scores": scores,
+        "mapping": mapping,
+        "tokens": tok_total,
+        "latency_s": lat_total,
+        "raw": "".join(raws[:3]),
+    }
 
 
 def summarize(rows: list, judge: dict) -> dict:
@@ -191,9 +246,19 @@ def summarize(rows: list, judge: dict) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=50, help="评测条数，默认 50")
-    ap.add_argument("--v2", action="store_true", help="评测 v2 验证集（默认 v1 诊断集）")
-    ap.add_argument("--judge-only", action="store_true", help="只重跑裁判，复用已有三方答案（裁判 JSON 被截断时用）")
-    ap.add_argument("--from-answers", action="store_true", help="复用中间落盘的三方作答，只重跑裁判（作答已完成但裁判失败时用）")
+    ap.add_argument(
+        "--v2", action="store_true", help="评测 v2 验证集（默认 v1 诊断集）"
+    )
+    ap.add_argument(
+        "--judge-only",
+        action="store_true",
+        help="只重跑裁判，复用已有三方答案（裁判 JSON 被截断时用）",
+    )
+    ap.add_argument(
+        "--from-answers",
+        action="store_true",
+        help="复用中间落盘的三方作答，只重跑裁判（作答已完成但裁判失败时用）",
+    )
     args = ap.parse_args()
     version = "v2" if args.v2 else "v1"
     fname, outname, expected_sha = FROZEN_SETS[version]
@@ -209,28 +274,58 @@ def main() -> None:
     if args.from_answers:
         prev = json.loads(answers_out.read_text(encoding="utf-8"))
         rows = prev["rows"]
-        print("复用 {} 中 {} 条三方作答，仅重跑裁判".format(answers_out.name, len(rows)), flush=True)
+        print(
+            "复用 {} 中 {} 条三方作答，仅重跑裁判".format(answers_out.name, len(rows)),
+            flush=True,
+        )
     elif args.judge_only:
         prev = json.loads(out.read_text(encoding="utf-8"))
-        by_id = {t["id"]: t for t in json.loads(frozen.read_text(encoding="utf-8"))["tasks"]}
+        by_id = {
+            t["id"]: t for t in json.loads(frozen.read_text(encoding="utf-8"))["tasks"]
+        }
         rows = []
         for p in prev["rows"]:
-            rows.append({
-                "id": p["id"], "task": by_id[p["id"]]["task"], "label": p["label"],
-                "single": {k: p["single"][k] for k in ("answer", "tokens", "latency_s")},
-                "mixture": {k: p["mixture"][k] for k in ("answer", "tokens", "latency_s")},
-                "big": {k: p["big"][k] for k in ("answer", "tokens", "latency_s")},
-            })
+            rows.append(
+                {
+                    "id": p["id"],
+                    "task": by_id[p["id"]]["task"],
+                    "label": p["label"],
+                    "single": {
+                        k: p["single"][k] for k in ("answer", "tokens", "latency_s")
+                    },
+                    "mixture": {
+                        k: p["mixture"][k] for k in ("answer", "tokens", "latency_s")
+                    },
+                    "big": {k: p["big"][k] for k in ("answer", "tokens", "latency_s")},
+                }
+            )
         print("复用已有 {} 条三方答案，仅重跑裁判".format(len(rows)), flush=True)
     else:
         data = json.loads(frozen.read_text(encoding="utf-8"))
         rows = build_answers(data["tasks"], min(args.limit, len(data["tasks"])))
         # 作答先落盘：盲评失败时可 --from-answers 复用，避免昂贵的 27B 作答白跑
-        answers_out.write_text(json.dumps({
-            "meta": {"frozen_set": version, "frozen_sha": expected_sha, "n": len(rows)},
-            "rows": rows,
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print("三方作答已落盘: {}（裁判失败可用 --from-answers 复用）".format(answers_out.name), flush=True)
+        answers_out.write_text(
+            json.dumps(
+                {
+                    "meta": {
+                        "frozen_set": version,
+                        "frozen_sha": expected_sha,
+                        "n": len(rows),
+                    },
+                    "rows": rows,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(
+            "三方作答已落盘: {}（裁判失败可用 --from-answers 复用）".format(
+                answers_out.name
+            ),
+            flush=True,
+        )
 
     print("\n开始盲评（{} 条 × 3 方）...".format(len(rows)))
     judge = blind_judge(rows)
@@ -253,16 +348,29 @@ def main() -> None:
         "rows": summary,
         "blind_mapping": judge["mapping"],
     }
-    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
     print("\n=== 盲评汇总（满分 20）===")
-    for label, name in (("single", "单块3B"), ("mixture", "组合3B"), ("big", "大模型27B")):
+    for label, name in (
+        ("single", "单块3B"),
+        ("mixture", "组合3B"),
+        ("big", "大模型27B"),
+    ):
         vals = [r[label]["total"] for r in summary if r[label]["total"] is not None]
         toks = [r[label]["tokens"] for r in summary]
         lats = [r[label]["latency_s"] for r in summary]
         if vals:
-            print("{:<10} 平均分 {:.2f}/20 | 平均 token {:.0f} | 平均延迟 {:.1f}s | n={}".format(
-                name, sum(vals)/len(vals), sum(toks)/len(toks), sum(lats)/len(lats), len(vals)))
+            print(
+                "{:<10} 平均分 {:.2f}/20 | 平均 token {:.0f} | 平均延迟 {:.1f}s | n={}".format(
+                    name,
+                    sum(vals) / len(vals),
+                    sum(toks) / len(toks),
+                    sum(lats) / len(lats),
+                    len(vals),
+                )
+            )
     print("\n结果已写入:", out)
 
 

@@ -27,7 +27,9 @@ COMPLEX = [
 
 def check_server() -> bool:
     try:
-        with urllib.request.urlopen(ENDPOINT.replace("/api/generate", "/api/tags"), timeout=5):
+        with urllib.request.urlopen(
+            ENDPOINT.replace("/api/generate", "/api/tags"), timeout=5
+        ):
             return True
     except (urllib.error.URLError, TimeoutError):
         return False
@@ -61,7 +63,11 @@ def main() -> None:
             )
             print(
                 "[{}] {} | 激活={} | {:.1f}s | tokens={}".format(
-                    mode, "日常" if is_daily else "复杂", plan.selected, elapsed, sum(r.tokens for r in results)
+                    mode,
+                    "日常" if is_daily else "复杂",
+                    plan.selected,
+                    elapsed,
+                    sum(r.tokens for r in results),
                 )
             )
 

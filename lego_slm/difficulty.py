@@ -49,7 +49,9 @@ DOMAIN_PATTERNS: Dict[str, str] = {
 # 均可追溯到 v6 的 Z27/Z31/Z41/Z47/Z48/Z49，非照抄 v7 条目。干跑核查：
 # labels+v1-v5 零新增日常误触发，v6 裸分不足修复 6/9；剩余 Z27/Z35/Z45 仅
 # 单域命中，语义类补词无法覆盖，不照句强补以免过拟合。
-DOMAIN_PATTERNS["verify"] += r"|报价单|保单|保险|责任|考勤|旷工|出勤|名册|物业费|评测|实测|参数|规格|差异|不同点|口径"
+DOMAIN_PATTERNS[
+    "verify"
+] += r"|报价单|保单|保险|责任|考勤|旷工|出勤|名册|物业费|评测|实测|参数|规格|差异|不同点|口径"
 DOMAIN_PATTERNS["code"] += r"|名册|记录表|联系表|差额|分组|明细"
 DOMAIN_PATTERNS["retrieve"] += r"|评测|实测|参数|规格"
 
@@ -101,24 +103,88 @@ DOMAIN_PATTERNS["verify"] += r"|收费|价格|费用|登记"
 DOMAIN_PATTERNS["code"] += r"|记录"
 
 STEP_MARKERS = (
-    "先", "再", "然后", "最后", "接着", "之后", "首先", "其次", "随后", "并", "且", "同时",
+    "先",
+    "再",
+    "然后",
+    "最后",
+    "接着",
+    "之后",
+    "首先",
+    "其次",
+    "随后",
+    "并",
+    "且",
+    "同时",
 )
 
 CLAUSE_RE = re.compile(r"[、，,；;。!！?？:：]")
 
 # 编排型动作：即使没有“先/再/最后”，多个动作并列也说明需要多块协同
 ACTION_VERBS = (
-    "拆解", "分配", "梳理", "制定", "设定", "跟踪", "整理", "安排", "规划",
-    "设计", "检查", "校验", "审核", "检索", "总结", "验证", "实现", "优化",
+    "拆解",
+    "分配",
+    "梳理",
+    "制定",
+    "设定",
+    "跟踪",
+    "整理",
+    "安排",
+    "规划",
+    "设计",
+    "检查",
+    "校验",
+    "审核",
+    "检索",
+    "总结",
+    "验证",
+    "实现",
+    "优化",
     # 同义扩展：v1 诊断出的跨域编排动词同义表达（非照抄冻结集句子）
-    "拆成", "切成", "核实", "确认", "排查", "查证", "搜集", "收集", "对比",
-    "归纳", "评估", "导出", "重算", "策划", "核对", "找原因", "找问题",
+    "拆成",
+    "切成",
+    "核实",
+    "确认",
+    "排查",
+    "查证",
+    "搜集",
+    "收集",
+    "对比",
+    "归纳",
+    "评估",
+    "导出",
+    "重算",
+    "策划",
+    "核对",
+    "找原因",
+    "找问题",
     # v4 补词（来自 v3 诊断的编排动词，具体而非宽泛单字）：
-    "审阅", "审查", "细读", "通读", "研读", "核查",
-    "标出", "圈出", "指出", "挑出", "剔除", "揪出", "摘出",
-    "汇总", "统计", "重新算", "归堆", "找出", "提建议", "提意见", "拟", "起草",
+    "审阅",
+    "审查",
+    "细读",
+    "通读",
+    "研读",
+    "核查",
+    "标出",
+    "圈出",
+    "指出",
+    "挑出",
+    "剔除",
+    "揪出",
+    "摘出",
+    "汇总",
+    "统计",
+    "重新算",
+    "归堆",
+    "找出",
+    "提建议",
+    "提意见",
+    "拟",
+    "起草",
     # v5 补词（v3 诊断 W28/W42 编排动作，进入特征，需重训）：
-    "逐项", "说说", "提点", "列个",
+    "逐项",
+    "说说",
+    "提点",
+    "列个",
 )
 
 # 主题名词抑制：概括/改写类任务里，"方案/清单/资料"常是被处理的对象，
@@ -134,20 +200,62 @@ TOPIC_ONLY_NOUNS = {"方案", "清单", "资料"}
 # extract_features 的 actions 特征，不改模型分数、不改阈值、无需重训。
 # 词表来自通用语言学的编排动词，非照抄任何冻结集整句；v3 仅用于验证泛化。
 GUARD_ACTION_EXTRA = (
-    "审阅", "审查", "审一遍", "审一下", "标出", "标注", "圈出", "指出",
-    "拟", "起草", "草拟", "通读", "细读", "想想", "考虑", "琢磨", "对照",
-    "比一比", "比比", "出一份", "给出", "钻空子",
+    "审阅",
+    "审查",
+    "审一遍",
+    "审一下",
+    "标出",
+    "标注",
+    "圈出",
+    "指出",
+    "拟",
+    "起草",
+    "草拟",
+    "通读",
+    "细读",
+    "想想",
+    "考虑",
+    "琢磨",
+    "对照",
+    "比一比",
+    "比比",
+    "出一份",
+    "给出",
+    "钻空子",
     # v4 补词（来自 v3 诊断 W41/W46/W50 的编排说法；只放宽护栏判据，不改分数）：
-    "归归类", "归堆", "找出", "找齐", "挑出", "挑出来", "剔除", "揪出", "摘出",
-    "统计", "汇总", "重新算", "重算", "附上", "逐条列", "列清楚",
-    "提建议", "提意见", "画成", "看看", "研读", "细看",
+    "归归类",
+    "归堆",
+    "找出",
+    "找齐",
+    "挑出",
+    "挑出来",
+    "剔除",
+    "揪出",
+    "摘出",
+    "统计",
+    "汇总",
+    "重新算",
+    "重算",
+    "附上",
+    "逐条列",
+    "列清楚",
+    "提建议",
+    "提意见",
+    "画成",
+    "看看",
+    "研读",
+    "细看",
     # v5 补词（v3 诊断 W28/W42 编排动作，只放宽护栏判据，不改分数）：
-    "逐项", "说说", "提点", "列个",
+    "逐项",
+    "说说",
+    "提点",
+    "列个",
     # v6 补词（v3 诊断 W29/W32 逐项列举+产出物编排的口语同义，只放宽护栏判据）：
     # X29「一条条列清楚…写份要点」≈ W29「逐条列出来…拟谈判要点」；
     # X32「一条条写出来…配测试数据」≈ W32「逐个列出来…设计测试用例」。
     # 两词在 labels/v1/v2/v3/v4 中零日常命中、只命中组合任务，不误伤假组合探针。
-    "一条条", "写出来",
+    "一条条",
+    "写出来",
     # Y28 修法（用户指定「写几条」；只放宽护栏判据，不改特征/分数/阈值）：
     # Y28「一条条列明白…写几条谈判时能用的话」与 X29/X32 同构，裸判已是组合，
     # 但护栏动作只有「一条条」一个、未达 actions>=2 被误降。补「写几条」后放行。
@@ -158,8 +266,17 @@ GUARD_ACTION_EXTRA = (
     # 「说清楚/捋清楚/写两点」不在表内、无编排支撑被误降单块。补的是通用口语
     # 编排同义，只放宽护栏判据、不进特征、不改分数。干跑：假组合探针误放行 0 条，
     # labels+v1-v5 零新增日常误触发。
-    "说清楚", "讲清楚", "捋清楚", "理清楚", "梳理明白", "条理清楚",
-    "条分缕析", "写两句", "写两点", "写几点", "列两点",
+    "说清楚",
+    "讲清楚",
+    "捋清楚",
+    "理清楚",
+    "梳理明白",
+    "条理清楚",
+    "条分缕析",
+    "写两句",
+    "写两点",
+    "写几点",
+    "列两点",
     # v9 诊断补词：v7 Q41「逐项捋顺」同义，仅放宽护栏，不改特征/分数/阈值。
     "捋明白",
     # v11 诊断补词：见前文 code/plan 补词注释；原表只有「归归类」，补「归类」仅放宽护栏。
@@ -171,7 +288,9 @@ GUARD_ACTION_EXTRA = (
 # 因「先…再」两步词裸分飙到 0.864 被误判为组合。规则：以提醒/记录开头、
 # 且核心动作是「带上/记得/别忘了」某物的日常任务，强制单块。
 # 经核查覆盖 labels/v1/v2/v3/v4 共 9 条，全部为 label=1 日常，无误伤真组合。
-REMIND_DAILY_RE = re.compile(r"^(提醒我|记一下|设个提醒|备忘录|到点提醒).{0,12}(带|拿|别忘了|记得)")
+REMIND_DAILY_RE = re.compile(
+    r"^(提醒我|记一下|设个提醒|备忘录|到点提醒).{0,12}(带|拿|别忘了|记得)"
+)
 
 # 搁置类日常抑制护栏（2026-12-07，v7 阶段）：
 # 依据 frozen_test_v6 诊断 Z37「协议先搁着，下周再谈」/ Z39「合同的事先放着，等法务回来再讲」：
@@ -192,7 +311,9 @@ HOLD_OFF_DAILY_RE = re.compile(
 def extract_features(task: str) -> List[float]:
     """返回 10 维特征向量，刻意弱化长度权重，强调意图组合与步骤结构。"""
     text = task.strip()
-    domains = [name for name, pat in DOMAIN_PATTERNS.items() if re.search(pat, text, re.I)]
+    domains = [
+        name for name, pat in DOMAIN_PATTERNS.items() if re.search(pat, text, re.I)
+    ]
     steps = sum(text.count(m) for m in STEP_MARKERS)
     clauses = len(CLAUSE_RE.findall(text))
     actions = sum(1 for v in ACTION_VERBS if v in text)
@@ -206,22 +327,30 @@ def extract_features(task: str) -> List[float]:
 
     verbs = len(set(domains))
     return [
-        math.log1p(len(text)) / 5.0,        # 0: 长度（弱信号）
-        float(verbs),                       # 1: 不同意图域数量
-        float(steps),                       # 2: 步骤连接词数量
-        float(clauses),                     # 3: 子句数量
+        math.log1p(len(text)) / 5.0,  # 0: 长度（弱信号）
+        float(verbs),  # 1: 不同意图域数量
+        float(steps),  # 2: 步骤连接词数量
+        float(clauses),  # 3: 子句数量
         1.0 if "code" in domains else 0.0,  # 4: 代码意图
-        1.0 if "verify" in domains else 0.0,# 5: 校验意图
-        1.0 if "retrieve" in domains else 0.0,# 6: 检索意图
+        1.0 if "verify" in domains else 0.0,  # 5: 校验意图
+        1.0 if "retrieve" in domains else 0.0,  # 6: 检索意图
         1.0 if "plan" in domains else 0.0,  # 7: 规划意图
-        float(len(domains) >= 2),           # 8: 跨域组合标志
-        float(actions),                     # 9: 编排型动作动词数量
+        float(len(domains) >= 2),  # 8: 跨域组合标志
+        float(actions),  # 9: 编排型动作动词数量
     ]
 
 
 FEATURE_NAMES = [
-    "log_len", "domains", "steps", "clauses",
-    "code", "verify", "retrieve", "plan", "cross_domain", "actions",
+    "log_len",
+    "domains",
+    "steps",
+    "clauses",
+    "code",
+    "verify",
+    "retrieve",
+    "plan",
+    "cross_domain",
+    "actions",
 ]
 
 
@@ -275,7 +404,9 @@ def _sigmoid(z: float) -> float:
     return e / (1.0 + e)
 
 
-def standardize(rows: Sequence[Sequence[float]]) -> Tuple[List[List[float]], List[float], List[float]]:
+def standardize(
+    rows: Sequence[Sequence[float]],
+) -> Tuple[List[List[float]], List[float], List[float]]:
     n = len(rows[0])
     means = [sum(r[j] for r in rows) / len(rows) for j in range(n)]
     stds = []
@@ -337,7 +468,7 @@ def calibrate_threshold(
         for s, lab in scores:
             if lab == 1:  # 日常：应低于阈值，误触发重罚
                 loss += max(0.0, s - t + margin) * 2.0
-            else:         # 复杂：应高于阈值
+            else:  # 复杂：应高于阈值
                 loss += max(0.0, t - s + margin)
         losses.append((loss, t))
     best_loss = min(loss for loss, _ in losses)
@@ -362,11 +493,19 @@ class DifficultyModel:
         self.means = list(means)
         self.stds = list(stds)
         self.threshold = threshold
-        self.prev_threshold = prev_threshold  # 上次校准阈值，用于漂移报告中的 delta 指标
+        self.prev_threshold = (
+            prev_threshold  # 上次校准阈值，用于漂移报告中的 delta 指标
+        )
 
     def score(self, task: str) -> float:
         f = extract_features(task)
-        z = sum(self.w[j] * (f[j] - self.means[j]) / self.stds[j] for j in range(len(self.w))) + self.b
+        z = (
+            sum(
+                self.w[j] * (f[j] - self.means[j]) / self.stds[j]
+                for j in range(len(self.w))
+            )
+            + self.b
+        )
         return _sigmoid(z)
 
     def raw_predict_n(self, task: str) -> int:
@@ -383,8 +522,8 @@ class DifficultyModel:
             "task": task,
             "score": score,
             "threshold": self.threshold,
-            "raw_n": raw,       # 裸模型判定
-            "final_n": final,   # 护栏后判定
+            "raw_n": raw,  # 裸模型判定
+            "final_n": final,  # 护栏后判定
             "intervened": bool(reason),  # 护栏是否改判
             "reason": reason,
         }
@@ -409,18 +548,26 @@ class DifficultyModel:
         }
 
     def save(self, path: Path = MODEL_PATH) -> None:
-        path.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        path.write_text(
+            json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
     @classmethod
     def load(cls, path: Path = MODEL_PATH) -> "DifficultyModel":
         d = json.loads(path.read_text(encoding="utf-8"))
         return cls(
-            d["weights"], d["bias"], d["means"], d["stds"], d["threshold"],
+            d["weights"],
+            d["bias"],
+            d["means"],
+            d["stds"],
+            d["threshold"],
             d.get("prev_threshold"),
         )
 
 
-def train_from_rows(rows: Sequence[Sequence[float]], labels: Sequence[int]) -> DifficultyModel:
+def train_from_rows(
+    rows: Sequence[Sequence[float]], labels: Sequence[int]
+) -> DifficultyModel:
     """训练权重；阈值先取 0.5，随后由 calibrate_threshold 用真实数据覆盖。"""
     w, b = fit_logistic(rows, labels)
     _, means, stds = standardize(rows)

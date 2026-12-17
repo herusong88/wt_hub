@@ -89,7 +89,11 @@ class Orchestrator:
         if n == 1:
             selected = self.router.select(self.blocks, task, 1)
             results = [b.run(task, context) for b in selected]
-            return Plan("single", task, [b.name for b in selected], 1), results, results[0].text
+            return (
+                Plan("single", task, [b.name for b in selected], 1),
+                results,
+                results[0].text,
+            )
         chosen = self.router.select(self.blocks, task, n)
         with ThreadPoolExecutor(max_workers=len(chosen)) as pool:
             results = list(pool.map(lambda b: b.run(task, context), chosen))
@@ -97,7 +101,13 @@ class Orchestrator:
             try:
                 fused = self.fuser.fuse(task, results)
                 return (
-                    Plan("mixture", task, [b.name for b in chosen], len(chosen), fused=True),
+                    Plan(
+                        "mixture",
+                        task,
+                        [b.name for b in chosen],
+                        len(chosen),
+                        fused=True,
+                    ),
                     results,
                     fused.text,
                 )

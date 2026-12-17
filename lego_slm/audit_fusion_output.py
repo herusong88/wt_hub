@@ -40,9 +40,7 @@ LEAD_RE = re.compile(
     r"|^[^。]{4,120}[。]\s*以下是(?:综合后的?)?(?:答案|回答|结果)[：:]"
 )
 # prompt 收尾标记残影
-MARK_RE = re.compile(
-    r"^\*{0,2}(?:最终答案|最终回答|最终输出|答案)\*{0,2}\s*[：:]\s*"
-)
+MARK_RE = re.compile(r"^\*{0,2}(?:最终答案|最终回答|最终输出|答案)\*{0,2}\s*[：:]\s*")
 
 
 def leading_echo_ratio(task: str, answer: str) -> float:
@@ -76,8 +74,12 @@ def audit_row(row: dict) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="抽查真实答案的清洗残留")
-    parser.add_argument("--file", type=Path, default=DEFAULT_RESULT, help="基准结果 JSON")
-    parser.add_argument("--limit", type=int, default=0, help="随机抽查条数，0=全部组合答案")
+    parser.add_argument(
+        "--file", type=Path, default=DEFAULT_RESULT, help="基准结果 JSON"
+    )
+    parser.add_argument(
+        "--limit", type=int, default=0, help="随机抽查条数，0=全部组合答案"
+    )
     parser.add_argument("--seed", type=int, default=None, help="随机种子，便于复现抽样")
     args = parser.parse_args()
 
@@ -96,8 +98,11 @@ def main() -> int:
         picked = mix
 
     print("抽查文件: {}".format(args.file))
-    print("组合答案 {} 条，本次抽查 {} 条（复述阈值 {:.2f}）\n".format(
-        len(mix), len(picked), ECHO_MIN_RATIO))
+    print(
+        "组合答案 {} 条，本次抽查 {} 条（复述阈值 {:.2f}）\n".format(
+            len(mix), len(picked), ECHO_MIN_RATIO
+        )
+    )
 
     counts = {"leak": 0, "lead": 0, "mark": 0, "echo": 0, "empty": 0}
     bad = 0
@@ -121,20 +126,33 @@ def main() -> int:
             flags.append("残留复述={:.3f}".format(a["echo"]))
         if a["empty"]:
             flags.append("空答案")
-        print("[{}] {} | {} | 复述相似度 {:.3f} | {}".format(
-            "PASS" if a["ok"] else "FAIL",
-            row.get("type", "?"),
-            row["task"][:32],
-            a["echo"],
-            "无残留" if not flags else "、".join(flags),
-        ))
+        print(
+            "[{}] {} | {} | 复述相似度 {:.3f} | {}".format(
+                "PASS" if a["ok"] else "FAIL",
+                row.get("type", "?"),
+                row["task"][:32],
+                a["echo"],
+                "无残留" if not flags else "、".join(flags),
+            )
+        )
         print("     答案: {}".format(row["answer"][:88].replace("\n", " ")))
 
     n = len(picked)
     print("\n汇总：{}/{} 条干净，{} 条异常".format(n - bad, n, bad))
-    print("来源标识 {}/{} | 引导语 {}/{} | 标记 {}/{} | 残留复述 {}/{} | 空答案 {}/{}".format(
-        counts["leak"], n, counts["lead"], n, counts["mark"], n,
-        counts["echo"], n, counts["empty"], n))
+    print(
+        "来源标识 {}/{} | 引导语 {}/{} | 标记 {}/{} | 残留复述 {}/{} | 空答案 {}/{}".format(
+            counts["leak"],
+            n,
+            counts["lead"],
+            n,
+            counts["mark"],
+            n,
+            counts["echo"],
+            n,
+            counts["empty"],
+            n,
+        )
+    )
     return 1 if bad else 0
 
 

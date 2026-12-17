@@ -44,21 +44,33 @@ def main() -> None:
         fplan, fresults, fused_answer = fuse_orch.run(task, force_n=3)
         fuse_latency = round(time.time() - t0, 2)
         fuse_tokens = sum(r.tokens for r in fresults)
-        print("  真模型融合 | {:.1f}s | tokens={} (+{}) | 额外耗时={:.1f}s | 融合块={}".format(
-            fuse_latency, fuse_tokens, fuser.model,
-            fuse_latency - heur_latency, len(fresults)))
+        print(
+            "  真模型融合 | {:.1f}s | tokens={} (+{}) | 额外耗时={:.1f}s | 融合块={}".format(
+                fuse_latency,
+                fuse_tokens,
+                fuser.model,
+                fuse_latency - heur_latency,
+                len(fresults),
+            )
+        )
 
-        rows.append({
-            "task": task,
-            "selected": plan.selected,
-            "heuristic": {"answer": heur_answer, "latency_s": heur_latency, "tokens": heur_tokens},
-            "fusion": {
-                "answer": fused_answer,
-                "latency_s": fuse_latency,
-                "tokens": fuse_tokens,
-                "model": fuser.model,
-            },
-        })
+        rows.append(
+            {
+                "task": task,
+                "selected": plan.selected,
+                "heuristic": {
+                    "answer": heur_answer,
+                    "latency_s": heur_latency,
+                    "tokens": heur_tokens,
+                },
+                "fusion": {
+                    "answer": fused_answer,
+                    "latency_s": fuse_latency,
+                    "tokens": fuse_tokens,
+                    "model": fuser.model,
+                },
+            }
+        )
 
     OUT.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
     print("\n结果已写入:", OUT)

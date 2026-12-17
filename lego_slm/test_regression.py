@@ -26,7 +26,6 @@ CASES = [
     ("把这句话改得更正式：下周我们再讨论这个方案。", 1, "id6：改写+方案"),
     ("帮我记一下购物清单：牛奶、鸡蛋、面包和水果。", 1, "id22：清单单词命中"),
     ("查一下资料。", 1, "retrieve单词命中，无校验/编排"),
-
     # ── 2. 真组合不误伤（护栏不得拦）─────────────────────────────
     ("查询资料、核对数据并输出总结。", 3, "id54：补词典后 retrieve+verify 双域"),
     ("查资料、核对数据并输出总结。", 3, "id54改写：retrieve单词+verify，双域不拦"),
@@ -35,7 +34,6 @@ CASES = [
     ("写代码并校验结果。", 3, "code+verify 双域"),
     ("审核方案，补充边界条件，给出改进思路。", 3, "verify+plan 双域"),
     ("设计流程：先拆解需求，再分配任务，最后给出步骤清单。", 3, "多步骤编排"),
-
     # ── 3. 日常任务不误触发 ─────────────────────────────────────
     ("提醒我明天早上八点吃药。", 1, "纯提醒"),
     ("今天天气不错，写一条简短的朋友圈文案。", 1, "纯文案"),
@@ -52,8 +50,12 @@ def check_dataset_consistency() -> int:
         got = MODEL.predict_n(x["task"])
         if got != want:
             bad += 1
-            print("  [FAIL] id{} 预测{} 期望{} | {}".format(x["id"], got, want, x["task"]))
-    print("数据集一致性: {}/{} 通过".format(len(data["tasks"]) - bad, len(data["tasks"])))
+            print(
+                "  [FAIL] id{} 预测{} 期望{} | {}".format(x["id"], got, want, x["task"])
+            )
+    print(
+        "数据集一致性: {}/{} 通过".format(len(data["tasks"]) - bad, len(data["tasks"]))
+    )
     return bad
 
 
@@ -61,12 +63,21 @@ def check_intervention_api() -> int:
     """审计接口：intervene 字段须自洽，raw_predict_n 须与分数一致。"""
     t = "帮我总结一句话：这个方案下周再讨论。"
     info = MODEL.intervene(t)
-    ok = (info["intervened"] and info["raw_n"] == info["final_n"]
-          and info["raw_n"] == MODEL.raw_predict_n(t)
-          and abs(info["score"] - MODEL.score(t)) < 1e-12)
-    print("审计接口: {} | 裸n={} 终n={} score={:.3f} | {}".format(
-        "PASS" if ok else "FAIL", info["raw_n"], info["final_n"],
-        info["score"], info["reason"]))
+    ok = (
+        info["intervened"]
+        and info["raw_n"] == info["final_n"]
+        and info["raw_n"] == MODEL.raw_predict_n(t)
+        and abs(info["score"] - MODEL.score(t)) < 1e-12
+    )
+    print(
+        "审计接口: {} | 裸n={} 终n={} score={:.3f} | {}".format(
+            "PASS" if ok else "FAIL",
+            info["raw_n"],
+            info["final_n"],
+            info["score"],
+            info["reason"],
+        )
+    )
     return 0 if ok else 1
 
 
@@ -83,10 +94,15 @@ def check_drift_probes() -> int:
         info = MODEL.intervene(task)
         ok = info["raw_n"] == 1 and info["final_n"] == 1
         bad += not ok
-        print("  [{}] 裸n={} 终n={} score={:.3f} | {}".format(
-            "PASS" if ok else "FAIL", info["raw_n"], info["final_n"],
-            info["score"], task
-        ))
+        print(
+            "  [{}] 裸n={} 终n={} score={:.3f} | {}".format(
+                "PASS" if ok else "FAIL",
+                info["raw_n"],
+                info["final_n"],
+                info["score"],
+                task,
+            )
+        )
     return bad
 
 
@@ -110,11 +126,17 @@ def check_threshold_margin() -> int:
     d_margin = MODEL.threshold - max_daily
     c_margin = min_complex - MODEL.threshold
     ok = d_margin >= 0.10 and c_margin >= 0.10
-    print("阈值余量: {} | 阈值 {:.3f} | 日常余量 {:.3f}（裸判正确样本） | 复杂余量 {:.3f}".format(
-        "PASS" if ok else "FAIL", MODEL.threshold, d_margin, c_margin))
+    print(
+        "阈值余量: {} | 阈值 {:.3f} | 日常余量 {:.3f}（裸判正确样本） | 复杂余量 {:.3f}".format(
+            "PASS" if ok else "FAIL", MODEL.threshold, d_margin, c_margin
+        )
+    )
     if guarded_daily:
-        print("  护栏兜底日常 {} 条（裸判组合→终判单块，由漂移报告掩盖误判数监控，不计入裸分余量）".format(
-            len(guarded_daily)))
+        print(
+            "  护栏兜底日常 {} 条（裸判组合→终判单块，由漂移报告掩盖误判数监控，不计入裸分余量）".format(
+                len(guarded_daily)
+            )
+        )
     return 0 if ok else 1
 
 
@@ -125,8 +147,11 @@ def check_threshold_history() -> int:
         return 1
     delta = abs(MODEL.threshold - MODEL.prev_threshold)
     ok = delta <= MAX_THRESHOLD_SHIFT
-    print("阈值历史: {} | 上次 {:.3f} 当前 {:.3f} delta {:.3f}".format(
-        "PASS" if ok else "FAIL", MODEL.prev_threshold, MODEL.threshold, delta))
+    print(
+        "阈值历史: {} | 上次 {:.3f} 当前 {:.3f} delta {:.3f}".format(
+            "PASS" if ok else "FAIL", MODEL.prev_threshold, MODEL.threshold, delta
+        )
+    )
     return 0 if ok else 1
 
 
@@ -138,10 +163,16 @@ def main() -> None:
         guard = guard_reason(task)
         ok = got == want
         passed += ok
-        print("  [{}] n={} score={:.3f} guard={} | {} | {}".format(
-            "PASS" if ok else "FAIL", got, MODEL.score(task),
-            "是" if guard else "否", desc, task[:30]
-        ))
+        print(
+            "  [{}] n={} score={:.3f} guard={} | {} | {}".format(
+                "PASS" if ok else "FAIL",
+                got,
+                MODEL.score(task),
+                "是" if guard else "否",
+                desc,
+                task[:30],
+            )
+        )
     print("边界案例: {}/{} 通过\n".format(passed, len(CASES)))
 
     bad = check_dataset_consistency()
@@ -151,10 +182,13 @@ def main() -> None:
     margin_bad = check_threshold_margin()
     history_bad = check_threshold_history()
     # 词典契约：核对类动词必须在 verify 域，否则 id54 会退化成单词弱命中
-    assert all(w in DOMAIN_PATTERNS["verify"] for w in ("核对", "比对", "校对")), \
-        "verify 词典缺少核对类动词"
+    assert all(
+        w in DOMAIN_PATTERNS["verify"] for w in ("核对", "比对", "校对")
+    ), "verify 词典缺少核对类动词"
 
-    total_fail = (len(CASES) - passed) + bad + api_bad + drift_bad + margin_bad + history_bad
+    total_fail = (
+        (len(CASES) - passed) + bad + api_bad + drift_bad + margin_bad + history_bad
+    )
     print("\n总计: {} 个失败".format(total_fail) if total_fail else "\n全部通过 ✅")
     if total_fail:
         raise SystemExit(1)

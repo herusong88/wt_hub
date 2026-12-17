@@ -26,7 +26,7 @@ LABELS = Path(__file__).resolve().parent / "labels.json"
 
 # 已知的历史边界案例（id18 已删，保留同类句作探针）
 PROBES = [
-    "帮我总结一句话：这个方案下周再讨论。",   # 原 id18
+    "帮我总结一句话：这个方案下周再讨论。",  # 原 id18
     "总结一下这个方案。",
     "把这句话改得更正式：下周我们再讨论这个方案。",  # id6
     "帮我记一下购物清单：牛奶、鸡蛋、面包和水果。",  # id22
@@ -62,37 +62,47 @@ def main() -> None:
         print("  （无）")
     for h in ds_hits:
         flag = "⚠ 掩盖漂移" if h["raw_n"] == 3 else " 裸模型已判单块"
-        print("  {} score={:.3f} 裸n={}→终n={} | {}".format(
-            flag, h["score"], h["raw_n"], h["final_n"], h["task"][:32]
-        ))
+        print(
+            "  {} score={:.3f} 裸n={}→终n={} | {}".format(
+                flag, h["score"], h["raw_n"], h["final_n"], h["task"][:32]
+            )
+        )
 
     # 2. 历史边界探针——这才是漂移的重点
     probe_hits = scan(PROBES)
     drifted = [h for h in probe_hits if h["raw_n"] == 3]
-    print("\n【2】历史边界探针（{} 条）护栏介入: {} 条，其中掩盖漂移: {} 条".format(
-        len(PROBES), len(probe_hits), len(drifted)
-    ))
+    print(
+        "\n【2】历史边界探针（{} 条）护栏介入: {} 条，其中掩盖漂移: {} 条".format(
+            len(PROBES), len(probe_hits), len(drifted)
+        )
+    )
     for h in probe_hits:
         flag = "⚠ 漂移被挡" if h["raw_n"] == 3 else "  裸判正确"
         rel = "超阈值" if h["score"] >= h["threshold"] else "低于阈值"
-        print("  {} score={:.3f} ({}{:.3f}) 裸n={}→终n={}".format(
-            flag, h["score"], rel, h["threshold"], h["raw_n"], h["final_n"]
-        ))
+        print(
+            "  {} score={:.3f} ({}{:.3f}) 裸n={}→终n={}".format(
+                flag, h["score"], rel, h["threshold"], h["raw_n"], h["final_n"]
+            )
+        )
         print("      {} | {}".format(h["reason"], h["task"]))
 
     # 3. 外部基准探针——真实 Ollama 基准，此前未纳入漂移扫描
     ext_tasks = [t for t, _, _ in EXTERNAL_ROWS]
     ext_hits = scan(ext_tasks)
     ext_drift = [h for h in ext_hits if h["raw_n"] == 3]
-    print("\n【3】外部基准探针（{} 条）护栏介入: {} 条，其中掩盖漂移: {} 条".format(
-        len(ext_tasks), len(ext_hits), len(ext_drift)
-    ))
+    print(
+        "\n【3】外部基准探针（{} 条）护栏介入: {} 条，其中掩盖漂移: {} 条".format(
+            len(ext_tasks), len(ext_hits), len(ext_drift)
+        )
+    )
     for h in ext_hits:
         flag = "⚠ 漂移被挡" if h["raw_n"] == 3 else "  裸判正确"
         rel = "超阈值" if h["score"] >= h["threshold"] else "低于阈值"
-        print("  {} score={:.3f} ({}{:.3f}) 裸n={}→终n={}".format(
-            flag, h["score"], rel, h["threshold"], h["raw_n"], h["final_n"]
-        ))
+        print(
+            "  {} score={:.3f} ({}{:.3f}) 裸n={}→终n={}".format(
+                flag, h["score"], rel, h["threshold"], h["raw_n"], h["final_n"]
+            )
+        )
         print("      {} | {}".format(h["reason"], h["task"]))
 
     # 4. 漂移量化——只有"护栏改判且裸模型判组合"才算掩盖漂移
@@ -102,17 +112,32 @@ def main() -> None:
     unique_intervene = len({h["task"] for h in ds_hits + probe_hits + ext_hits})
 
     print("\n【4】漂移指标")
-    print("  护栏介入总数        : {} 条（数据集 {} + 历史探针 {} + 外部基准 {}）".format(
-        total_intervene, len(ds_hits), len(probe_hits), len(ext_hits)))
+    print(
+        "  护栏介入总数        : {} 条（数据集 {} + 历史探针 {} + 外部基准 {}）".format(
+            total_intervene, len(ds_hits), len(probe_hits), len(ext_hits)
+        )
+    )
     print("  唯一介入任务        : {} 条（跨集合去重）".format(unique_intervene))
-    print("  其中真正掩盖误判    : {} 条  ← 裸模型判组合、被护栏降为单块".format(total_drift))
+    print(
+        "  其中真正掩盖误判    : {} 条  ← 裸模型判组合、被护栏降为单块".format(
+            total_drift
+        )
+    )
     print("    · 数据集内        : {} 条".format(len(ds_drift)))
     print("    · 历史探针        : {} 条".format(len(drifted)))
     print("    · 外部基准        : {} 条".format(len(ext_drift)))
-    wrong_raw = sum(1 for x in data["tasks"]
-                    if MODEL.raw_predict_n(x["task"]) != (1 if x["label"] == 1 else 3))
-    print("  数据集裸模型准确率  : {}/{} = {:.1%}（无护栏）".format(
-        len(data["tasks"]) - wrong_raw, len(data["tasks"]), 1 - wrong_raw / len(data["tasks"])))
+    wrong_raw = sum(
+        1
+        for x in data["tasks"]
+        if MODEL.raw_predict_n(x["task"]) != (1 if x["label"] == 1 else 3)
+    )
+    print(
+        "  数据集裸模型准确率  : {}/{} = {:.1%}（无护栏）".format(
+            len(data["tasks"]) - wrong_raw,
+            len(data["tasks"]),
+            1 - wrong_raw / len(data["tasks"]),
+        )
+    )
     print("  数据集护栏后准确率  : 100%（最终判定安全）")
     # 余量口径（2026-12-08 修订）：日常侧只统计裸判正确的样本；裸判组合、
     # 靠护栏拉回单块的日常样本是刻意补入的训练难例，其裸分越线由上方
@@ -124,10 +149,26 @@ def main() -> None:
     daily_scores = [MODEL.score(t) for t in daily_tasks if t not in guarded_daily]
     complex_scores = [MODEL.score(x["task"]) for x in data["tasks"] if x["label"] == 3]
     max_daily, min_complex = max(daily_scores), min(complex_scores)
-    print("  最高日常 / 最低复杂: {:.3f} / {:.3f}（日常仅裸判正确样本）".format(max_daily, min_complex))
-    print("  护栏兜底日常        : {} 条（裸判组合→终判单块，见上方掩盖误判数）".format(len(guarded_daily)))
-    print("  日常侧余量          : {:.3f}（阈值 - 最高裸判正确日常）".format(MODEL.threshold - max_daily))
-    print("  复杂侧余量          : {:.3f}（最低复杂 - 阈值）".format(min_complex - MODEL.threshold))
+    print(
+        "  最高日常 / 最低复杂: {:.3f} / {:.3f}（日常仅裸判正确样本）".format(
+            max_daily, min_complex
+        )
+    )
+    print(
+        "  护栏兜底日常        : {} 条（裸判组合→终判单块，见上方掩盖误判数）".format(
+            len(guarded_daily)
+        )
+    )
+    print(
+        "  日常侧余量          : {:.3f}（阈值 - 最高裸判正确日常）".format(
+            MODEL.threshold - max_daily
+        )
+    )
+    print(
+        "  复杂侧余量          : {:.3f}（最低复杂 - 阈值）".format(
+            min_complex - MODEL.threshold
+        )
+    )
     if MODEL.prev_threshold is None:
         print("  阈值相对上次变动    : N/A（模型未记录上次阈值）")
     else:
@@ -137,12 +178,19 @@ def main() -> None:
             flag = "  [提醒] 超过上限 {:.3f}".format(ALERT_THRESHOLD_SHIFT)
         elif delta > MAX_THRESHOLD_SHIFT:
             flag = "  [警告] 超过允许变动 {:.3f}".format(MAX_THRESHOLD_SHIFT)
-        print("  上次 / 当前阈值     : {:.3f} / {:.3f}".format(
-            MODEL.prev_threshold, MODEL.threshold))
+        print(
+            "  上次 / 当前阈值     : {:.3f} / {:.3f}".format(
+                MODEL.prev_threshold, MODEL.threshold
+            )
+        )
         print("  阈值相对上次变动    : {:.3f}{}".format(delta, flag))
     print("\n解读：历史探针与外部基准的漂移已通过主题名词抑制修复，裸模型判单块。")
     if ds_drift:
-        print("      数据集内 {} 条裸判组合被护栏兜底（多为刻意补入的搁置难例），".format(len(ds_drift)))
+        print(
+            "      数据集内 {} 条裸判组合被护栏兜底（多为刻意补入的搁置难例），".format(
+                len(ds_drift)
+            )
+        )
     else:
         print("      数据集内 0 条裸判组合被护栏兜底，裸模型已能自行判对，")
     print("      由上方掩盖误判数持续量化；余量断言只统计裸判正确样本，")

@@ -69,33 +69,53 @@ def probe(items, ids=None):
         task = it["task"]
         info = MODEL.intervene(task)
         cf_final, cf_reason = _final_without_hold_off(task)
-        rows.append({
-            "id": it["id"],
-            "scenario": _scenario(info["reason"]),
-            "base_score": it["score"],
-            "score": info["score"],
-            "raw": info["raw_n"],
-            "final": info["final_n"],
-            "cf_final": cf_final,
-            "cf_reason": cf_reason,
-            "reason": info["reason"],
-            "want": it["want"],
-            # 基线 score 保留 4 位小数，容差按基线精度取 5e-5
-            "score_ok": abs(info["score"] - it["score"]) < 5e-5,
-            "ok": info["final_n"] == it["want"],
-            "task": task,
-        })
+        rows.append(
+            {
+                "id": it["id"],
+                "scenario": _scenario(info["reason"]),
+                "base_score": it["score"],
+                "score": info["score"],
+                "raw": info["raw_n"],
+                "final": info["final_n"],
+                "cf_final": cf_final,
+                "cf_reason": cf_reason,
+                "reason": info["reason"],
+                "want": it["want"],
+                # 基线 score 保留 4 位小数，容差按基线精度取 5e-5
+                "score_ok": abs(info["score"] - it["score"]) < 5e-5,
+                "ok": info["final_n"] == it["want"],
+                "task": task,
+            }
+        )
     return rows
 
 
 def print_table(rows):
-    print("{:<5} {:<10} {:<8} {:<8} {:<10} {:<11} {:<8} {:<6}".format(
-        "ID", "场景", "基线分", "重放分", "raw→final", "去护栏final", "分数一致", "判定"))
+    print(
+        "{:<5} {:<10} {:<8} {:<8} {:<10} {:<11} {:<8} {:<6}".format(
+            "ID",
+            "场景",
+            "基线分",
+            "重放分",
+            "raw→final",
+            "去护栏final",
+            "分数一致",
+            "判定",
+        )
+    )
     for r in rows:
-        print("{:<5} {:<10} {:<8.4f} {:<8.4f} {:<10} {:<11} {:<8} {:<6}".format(
-            r["id"], r["scenario"], r["base_score"], r["score"],
-            "{}→{}".format(r["raw"], r["final"]), str(r["cf_final"]),
-            "是" if r["score_ok"] else "否", "PASS" if r["ok"] else "FAIL"))
+        print(
+            "{:<5} {:<10} {:<8.4f} {:<8.4f} {:<10} {:<11} {:<8} {:<6}".format(
+                r["id"],
+                r["scenario"],
+                r["base_score"],
+                r["score"],
+                "{}→{}".format(r["raw"], r["final"]),
+                str(r["cf_final"]),
+                "是" if r["score_ok"] else "否",
+                "PASS" if r["ok"] else "FAIL",
+            )
+        )
         print("      理由: {}".format(r["reason"] or "(无)"))
         print("      {}".format(r["task"]))
 
@@ -117,8 +137,11 @@ def main():
     rows = probe(items, None if args.all else ids)
 
     print("=== 搁置护栏真实分数试跑（数据源：frozen_v10_baseline.json）===")
-    print("模型 md5: {} (基线记录 {}) | 阈值 {:.3f} | 试跑 {} 条".format(
-        md5, base_md5, MODEL.threshold, len(rows)))
+    print(
+        "模型 md5: {} (基线记录 {}) | 阈值 {:.3f} | 试跑 {} 条".format(
+            md5, base_md5, MODEL.threshold, len(rows)
+        )
+    )
     if md5 != base_md5:
         print("[警告] 当前模型 md5 与基线记录不一致，分数对齐检查可能失败。")
     print()
@@ -130,14 +153,24 @@ def main():
     bad_score = [r for r in rows if not r["score_ok"]]
 
     print()
-    print("汇总：护栏拉回 {} 条（{}），反事实掉回组合 {} 条（{}），"
-          "真编排放行 {} 条".format(
-              len(intervened), ",".join(r["id"] for r in intervened) or "无",
-              len(rescued), ",".join(r["id"] for r in rescued) or "无",
-              sum(1 for r in rows if r["raw"] == 3 and r["final"] == 3)))
-    print("判定 {}PASS / {}FAIL | 分数与基线一致 {}/{}".format(
-        len(rows) - len(bad_verdict), len(bad_verdict),
-        len(rows) - len(bad_score), len(rows)))
+    print(
+        "汇总：护栏拉回 {} 条（{}），反事实掉回组合 {} 条（{}），"
+        "真编排放行 {} 条".format(
+            len(intervened),
+            ",".join(r["id"] for r in intervened) or "无",
+            len(rescued),
+            ",".join(r["id"] for r in rescued) or "无",
+            sum(1 for r in rows if r["raw"] == 3 and r["final"] == 3),
+        )
+    )
+    print(
+        "判定 {}PASS / {}FAIL | 分数与基线一致 {}/{}".format(
+            len(rows) - len(bad_verdict),
+            len(bad_verdict),
+            len(rows) - len(bad_score),
+            len(rows),
+        )
+    )
     if bad_verdict or bad_score:
         print("[FAIL] 判定或分数偏离基线，请检查护栏改动与模型状态。")
         raise SystemExit(1)

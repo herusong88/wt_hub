@@ -56,8 +56,8 @@ MIN_AFTER_STRIP = 5
 
 # 开头任务复述：模型常把原始任务改述一遍再作答。手里有 task 原文，
 # 直接与答案首句做相似度比对即可精准识别，不必靠正则猜句子结构。
-ECHO_MIN_RATIO = 0.70          # 真复述 0.80~0.87，正文反例 <=0.52
-ECHO_MIN_TASK_LEN = 10         # 太短的任务不判断，避免误伤
+ECHO_MIN_RATIO = 0.70  # 真复述 0.80~0.87，正文反例 <=0.52
+ECHO_MIN_TASK_LEN = 10  # 太短的任务不判断，避免误伤
 TASK_ECHO_SENT_RE = re.compile(
     r"^(.*?(?:[。！？!?\n]+|(?:比如|例如|如下|以下)[：:]|：(?=[\"'“])))"
 )
@@ -81,7 +81,7 @@ def strip_task_echo(text: str, task: str) -> str:
         m = TASK_ECHO_SENT_RE.match(cur)
         if not m:
             break
-        rest = cur[m.end():].strip()
+        rest = cur[m.end() :].strip()
         if not rest or len(rest) < MIN_AFTER_STRIP:
             break
         sim = SequenceMatcher(None, task_key, _purify_for_compare(m.group(1))).ratio()
@@ -178,10 +178,31 @@ _DAY_N_RE = re.compile(r"第\s*(\d+)\s*天")
 _AMOUNT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*元")
 _SMALL_N_RE = re.compile(r"(?:发生在|是|：|:)\s*([1-7])(?![0-9])")
 
-_IDX_TO_NAME = {1: "周一", 2: "周二", 3: "周三", 4: "周四", 5: "周五", 6: "周六", 7: "周日"}
+_IDX_TO_NAME = {
+    1: "周一",
+    2: "周二",
+    3: "周三",
+    4: "周四",
+    5: "周五",
+    6: "周六",
+    7: "周日",
+}
 _TOKEN_TO_IDX = {
-    "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "日": 7, "天": 7,
-    "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7,
+    "一": 1,
+    "二": 2,
+    "三": 3,
+    "四": 4,
+    "五": 5,
+    "六": 6,
+    "日": 7,
+    "天": 7,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
 }
 
 
@@ -254,14 +275,18 @@ def _facts_from_task(task: str) -> str:
     total = sum(pairs.values())
     lo_idx = min(pairs, key=pairs.get)
     hi_idx = max(pairs, key=pairs.get)
-    return "\n".join([
-        "本周总销售额：{}元".format(_fmt_num(total)),
-        "日均销售额：{:.2f}元".format(total / len(pairs)),
-        "销售额最高的是{}，第{}天，销售额：{}元".format(
-            _IDX_TO_NAME[hi_idx], hi_idx, _fmt_num(pairs[hi_idx])),
-        "销售额最低的是{}，第{}天，销售额：{}元".format(
-            _IDX_TO_NAME[lo_idx], lo_idx, _fmt_num(pairs[lo_idx])),
-    ])
+    return "\n".join(
+        [
+            "本周总销售额：{}元".format(_fmt_num(total)),
+            "日均销售额：{:.2f}元".format(total / len(pairs)),
+            "销售额最高的是{}，第{}天，销售额：{}元".format(
+                _IDX_TO_NAME[hi_idx], hi_idx, _fmt_num(pairs[hi_idx])
+            ),
+            "销售额最低的是{}，第{}天，销售额：{}元".format(
+                _IDX_TO_NAME[lo_idx], lo_idx, _fmt_num(pairs[lo_idx])
+            ),
+        ]
+    )
 
 
 def _apply_date_facts(text: str, facts: dict) -> str:
@@ -324,8 +349,7 @@ class ModelFuser:
         if not self.trust_blocks:
             return results
         trusted = [
-            r for r in results
-            if any(name in r.block for name in self.trust_blocks)
+            r for r in results if any(name in r.block for name in self.trust_blocks)
         ]
         return trusted or results
 
@@ -364,7 +388,8 @@ class ModelFuser:
             # 事实放在紧邻「最终答案」之前，并明确优先级：
             # 只给数值不给块名，避免来源复述；同时禁止模型沿用作答里的冲突心算。
             prompt += (
-                "\n\n强制事实（已精确核算，优先级高于所有作答内容）：\n" + fact
+                "\n\n强制事实（已精确核算，优先级高于所有作答内容）：\n"
+                + fact
                 + "\n最终答案中的数字、日期与周几结论必须与强制事实完全一致；作答内容里与强制事实冲突的数字、日期或周几一律视为错误并丢弃。"
                 + "\n若事实中的日序号从 0 开始计数，按加 1 换算成周几；周一=1、周二=2、周三=3、周四=4、周五=5、周六=6、周日=7，最终答案只写换算后的周几或 1 基的第几天，不要保留原始 0 基序号。"
             )

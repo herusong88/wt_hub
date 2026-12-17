@@ -20,3 +20,10 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: black
+        name: black（Python 代码格式化）
+        entry: python -m black
+        language: system
+        types: [python]
+        # 排除历史回滚备份与验收快照目录，避免格式化冻结的历史代码。
+        exclude: '(^|/)(_backup_[^/]*|[^/]*\.ref)/'

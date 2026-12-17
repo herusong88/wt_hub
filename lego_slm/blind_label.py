@@ -18,7 +18,10 @@ FROZEN = ROOT / "frozen_test.json"
 OUT = ROOT / "frozen_blind.json"
 ENDPOINT = "http://127.0.0.1:11434/api/generate"
 import os
-MODEL = os.environ.get("BLIND_MODEL", "qwen3.5:27b")  # 显存受限时可 BLIND_MODEL=qwen3:4b
+
+MODEL = os.environ.get(
+    "BLIND_MODEL", "qwen3.5:27b"
+)  # 显存受限时可 BLIND_MODEL=qwen3:4b
 
 SYSTEM = """你是标注员。请按下面的规范，把每个任务判为 1（单块）或 3（组合），只输出数字。
 
@@ -38,15 +41,26 @@ SYSTEM = """你是标注员。请按下面的规范，把每个任务判为 1（
 
 
 def call_model(prompt: str) -> tuple:
-    payload = json.dumps({
-        "model": MODEL, "prompt": prompt, "stream": False, "think": False,
-        "options": {"temperature": 0.0, "num_predict": 400},
-    }).encode("utf-8")
-    req = urllib.request.Request(ENDPOINT, data=payload, headers={"Content-Type": "application/json"})
+    payload = json.dumps(
+        {
+            "model": MODEL,
+            "prompt": prompt,
+            "stream": False,
+            "think": False,
+            "options": {"temperature": 0.0, "num_predict": 400},
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        ENDPOINT, data=payload, headers={"Content-Type": "application/json"}
+    )
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=600) as resp:
         body = json.loads(resp.read().decode("utf-8"))
-    return body.get("response", ""), round(time.time() - t0, 1), body.get("eval_count", 0)
+    return (
+        body.get("response", ""),
+        round(time.time() - t0, 1),
+        body.get("eval_count", 0),
+    )
 
 
 def kappa(pairs: list) -> float:
@@ -64,21 +78,83 @@ def kappa(pairs: list) -> float:
 
 def main() -> None:
     import argparse
+
     ap = argparse.ArgumentParser()
-    ap.add_argument("--v2", action="store_true", help="标注 frozen_test_v2.json（默认 v1）")
-    ap.add_argument("--v3", action="store_true", help="标注 frozen_test_v3.json（默认 v1）")
-    ap.add_argument("--v4", action="store_true", help="标注 frozen_test_v4.json（默认 v1）")
-    ap.add_argument("--v5", action="store_true", help="标注 frozen_test_v5.json（默认 v1）")
-    ap.add_argument("--v6", action="store_true", help="标注 frozen_test_v6.json（默认 v1）")
-    ap.add_argument("--v7", action="store_true", help="标注 frozen_test_v7.json（默认 v1）")
-    ap.add_argument("--v8", action="store_true", help="标注 frozen_test_v8.json（默认 v1）")
-    ap.add_argument("--v9", action="store_true", help="标注 frozen_test_v9.json（默认 v1）")
-    ap.add_argument("--v10", action="store_true", help="标注 frozen_test_v10.json（默认 v1）")
-    ap.add_argument("--v11", action="store_true", help="标注 frozen_test_v11.json（默认 v1）")
-    ap.add_argument("--v12", action="store_true", help="标注 frozen_test_v12.json（默认 v1）")
+    ap.add_argument(
+        "--v2", action="store_true", help="标注 frozen_test_v2.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v3", action="store_true", help="标注 frozen_test_v3.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v4", action="store_true", help="标注 frozen_test_v4.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v5", action="store_true", help="标注 frozen_test_v5.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v6", action="store_true", help="标注 frozen_test_v6.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v7", action="store_true", help="标注 frozen_test_v7.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v8", action="store_true", help="标注 frozen_test_v8.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v9", action="store_true", help="标注 frozen_test_v9.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v10", action="store_true", help="标注 frozen_test_v10.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v11", action="store_true", help="标注 frozen_test_v11.json（默认 v1）"
+    )
+    ap.add_argument(
+        "--v12", action="store_true", help="标注 frozen_test_v12.json（默认 v1）"
+    )
     args = ap.parse_args()
-    version = ("v12" if args.v12 else ("v11" if args.v11 else ("v10" if args.v10 else ("v9" if args.v9 else ("v8" if args.v8 else ("v7" if args.v7 else ("v6" if args.v6 else ("v5" if args.v5 else ("v4" if args.v4 else (
-        "v3" if args.v3 else ("v2" if args.v2 else "v1")))))))))))
+    version = (
+        "v12"
+        if args.v12
+        else (
+            "v11"
+            if args.v11
+            else (
+                "v10"
+                if args.v10
+                else (
+                    "v9"
+                    if args.v9
+                    else (
+                        "v8"
+                        if args.v8
+                        else (
+                            "v7"
+                            if args.v7
+                            else (
+                                "v6"
+                                if args.v6
+                                else (
+                                    "v5"
+                                    if args.v5
+                                    else (
+                                        "v4"
+                                        if args.v4
+                                        else (
+                                            "v3"
+                                            if args.v3
+                                            else ("v2" if args.v2 else "v1")
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
     files = {
         "v1": ("frozen_test.json", "frozen_blind.json"),
         "v2": ("frozen_test_v2.json", "frozen_blind_v2.json"),
@@ -109,10 +185,15 @@ def main() -> None:
     pairs = []
     for t in tasks:
         blind = int(found[t["id"]]) if t["id"] in found else None
-        rows.append({
-            "id": t["id"], "task": t["task"], "main": t["label"], "blind": blind,
-            "agree": blind == t["label"] if blind is not None else None,
-        })
+        rows.append(
+            {
+                "id": t["id"],
+                "task": t["task"],
+                "main": t["label"],
+                "blind": blind,
+                "agree": blind == t["label"] if blind is not None else None,
+            }
+        )
         if blind is not None:
             pairs.append((t["label"], blind))
 
@@ -123,22 +204,40 @@ def main() -> None:
         "meta": {
             "created": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "frozen_set": "frozen_test_" + version,
-            "model": MODEL, "latency_s": elapsed, "tokens": tokens,
-            "count": len(tasks), "parsed": valid, "missing": missing,
+            "model": MODEL,
+            "latency_s": elapsed,
+            "tokens": tokens,
+            "count": len(tasks),
+            "parsed": valid,
+            "missing": missing,
             "agreement": round(agree_n / valid, 4) if valid else 0.0,
             "kappa": round(kappa(pairs), 4) if valid else 0.0,
             "raw_response": text[:2000],
         },
         "rows": rows,
     }
-    out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("解析 {}/{} | 一致 {}/{} = {:.1%} | Kappa {:.3f}".format(
-        valid, len(tasks), agree_n, valid, out["meta"]["agreement"], out["meta"]["kappa"]))
+    out_path.write_text(
+        json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        "解析 {}/{} | 一致 {}/{} = {:.1%} | Kappa {:.3f}".format(
+            valid,
+            len(tasks),
+            agree_n,
+            valid,
+            out["meta"]["agreement"],
+            out["meta"]["kappa"],
+        )
+    )
     if missing:
         print("未解析:", missing)
     disagreements = [r for r in rows if r["agree"] is False]
     for r in disagreements:
-        print("  分歧 {} 主={} 盲={} | {}".format(r["id"], r["main"], r["blind"], r["task"]))
+        print(
+            "  分歧 {} 主={} 盲={} | {}".format(
+                r["id"], r["main"], r["blind"], r["task"]
+            )
+        )
     print("结果已写入:", out_path)
 
 

@@ -33,9 +33,7 @@ CHECKS = [
     ("标注文档阈值同步", [PY, "-m", "lego_slm.gen_annotation_doc", "--check"], True),
 ]
 
-MARGIN_RE = re.compile(
-    r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)"
-)
+MARGIN_RE = re.compile(r"(日常侧余量|复杂侧余量)\s*:\s*(-?\d+\.\d+)")
 
 FROZEN_SETS = {
     "frozen_test.json": "b5df6cddf2b7e56469bc49cf9948ecb9fe9c4ba54824d9243e6f665c9c473d1c",
@@ -53,7 +51,10 @@ FROZEN_SETS = {
 }
 # 这些脚本在训练/调参/回归/漂移阶段运行，绝不允许读取任一冻结集
 FROZEN_FORBIDDEN_READERS = (
-    "train_router.py", "test_regression.py", "drift_report.py", "gen_annotation_doc.py",
+    "train_router.py",
+    "test_regression.py",
+    "drift_report.py",
+    "gen_annotation_doc.py",
 )
 
 
@@ -65,6 +66,7 @@ def _frozen_sha(path: Path) -> str:
     同一哈希，避免因行尾差异误判为冻结集被篡改。
     """
     import hashlib
+
     data = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     return hashlib.sha256(data).hexdigest()
 
@@ -94,7 +96,12 @@ def check_frozen() -> list:
 
 def run(cmd: list) -> subprocess.CompletedProcess:
     return subprocess.run(
-        cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace"
+        cmd,
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
 
 
@@ -150,7 +157,9 @@ def main() -> int:
             print("  FAIL:", p)
         failures.append("冻结集完整性检查失败")
     else:
-        print("  v1/v2/v3/v4/v5/v6/v7/v8/v9/v10/v11/v12 SHA256 一致，训练/回归脚本未读取任一冻结集，PASS")
+        print(
+            "  v1/v2/v3/v4/v5/v6/v7/v8/v9/v10/v11/v12 SHA256 一致，训练/回归脚本未读取任一冻结集，PASS"
+        )
 
     print("\n" + "=" * 68)
     if failures:

@@ -25,9 +25,18 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 
 SETS = {
-    "v2": ("frozen_test_v2.json", "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec"),
-    "v4": ("frozen_test_v4.json", "c602b18c79aad34431667fbfd7e40f6093573bb76617eb4e22e8cfded6ddda8c"),
-    "v5": ("frozen_test_v5.json", "efef7916bda9e35a6b77d413165c7ec2b523b3f7b48e22d2f7bb5f4770569f02"),
+    "v2": (
+        "frozen_test_v2.json",
+        "8e3b595f5b66e561f48d452479d2b0e6a6dc16a80c053fdb94995c9e5476a7ec",
+    ),
+    "v4": (
+        "frozen_test_v4.json",
+        "c602b18c79aad34431667fbfd7e40f6093573bb76617eb4e22e8cfded6ddda8c",
+    ),
+    "v5": (
+        "frozen_test_v5.json",
+        "efef7916bda9e35a6b77d413165c7ec2b523b3f7b48e22d2f7bb5f4770569f02",
+    ),
 }
 WATCH = {"v4": ("X42",), "v5": ("Y42",)}
 
@@ -35,7 +44,8 @@ WATCH = {"v4": ("X42",), "v5": ("Y42",)}
 def _git_show(rel: str, rev: str = "0718d56") -> str:
     return subprocess.check_output(
         ["git", "-C", str(REPO), "show", "{}:{}".format(rev, rel)],
-        text=True, encoding="utf-8",
+        text=True,
+        encoding="utf-8",
     )
 
 
@@ -44,13 +54,17 @@ def _load_version(tmp: Path, name: str, source: str, model_text: str):
     d.mkdir()
     (d / "difficulty.py").write_text(source, encoding="utf-8")
     (d / "difficulty_model.json").write_text(model_text, encoding="utf-8")
-    spec = importlib.util.spec_from_file_location("difficulty_" + name, d / "difficulty.py")
+    spec = importlib.util.spec_from_file_location(
+        "difficulty_" + name, d / "difficulty.py"
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     model = mod.DifficultyModel.load(d / "difficulty_model.json")
     # 内容哈希：忽略 Windows CRLF 与 git LF 的差异，只看权重/阈值是否真的不同
     content_md5 = hashlib.md5(
-        json.dumps(json.loads(model_text), sort_keys=True, ensure_ascii=False).encode("utf-8")
+        json.dumps(json.loads(model_text), sort_keys=True, ensure_ascii=False).encode(
+            "utf-8"
+        )
     ).hexdigest()[:12]
     return model, mod, content_md5
 
@@ -81,19 +95,21 @@ def _evaluate(model, mod, version: str) -> dict:
             complex_miss += got == 1
         if t["id"] in WATCH.get(version, ()):
             watched[t["id"]] = {
-                "task": t["task"], "score": round(info["score"], 3),
-                "raw": info["raw_n"], "final": info["final_n"],
+                "task": t["task"],
+                "score": round(info["score"], 3),
+                "raw": info["raw_n"],
+                "final": info["final_n"],
                 "matched_domains": [
-                    name for name, pat in mod.DOMAIN_PATTERNS.items()
+                    name
+                    for name, pat in mod.DOMAIN_PATTERNS.items()
                     if re.search(pat, t["task"], re.I)
                 ],
-                "actions": [
-                    v for v in mod.ACTION_VERBS if v in t["task"]
-                ],
+                "actions": [v for v in mod.ACTION_VERBS if v in t["task"]],
             }
     return {
         "accuracy": "{}/{}={:.1%}".format(hit, len(tasks), hit / len(tasks)),
-        "hit": hit, "total": len(tasks),
+        "hit": hit,
+        "total": len(tasks),
         "daily_false": "{}/{}".format(daily_false, daily_total),
         "complex_miss": "{}/{}".format(complex_miss, complex_total),
         "threshold": round(model.threshold, 3),
@@ -107,7 +123,9 @@ def main() -> None:
 
     # 仅回退 X42 照句补词：plan 域两词 + 动作表「列个」（特征表、护栏表各一处）
     src_removed = src_current.replace("|筹划|物料|定主题|排流程", "|筹划|物料")
-    src_removed = src_removed.replace('"逐项", "说说", "提点", "列个",', '"逐项", "说说", "提点",')
+    src_removed = src_removed.replace(
+        '"逐项", "说说", "提点", "列个",', '"逐项", "说说", "提点",'
+    )
     assert src_removed != src_current, "回退替换未生效，请检查 difficulty.py 词形"
     assert "定主题|排流程" not in src_removed and '"列个"' not in src_removed
 
@@ -123,8 +141,12 @@ def main() -> None:
         tmp = Path(td)
         versions = {
             "current": _load_version(tmp, "current", src_current, model_current),
-            "x42_terms_removed": _load_version(tmp, "x42_terms_removed", src_removed, model_current),
-            "v4_baseline": _load_version(tmp, "v4_baseline", src_baseline, model_baseline),
+            "x42_terms_removed": _load_version(
+                tmp, "x42_terms_removed", src_removed, model_current
+            ),
+            "v4_baseline": _load_version(
+                tmp, "v4_baseline", src_baseline, model_baseline
+            ),
         }
         for name, (model, mod, md5) in versions.items():
             out["versions"][name] = {"model_md5": md5, "sets": {}}
@@ -132,13 +154,23 @@ def main() -> None:
             for ver in ("v2", "v4", "v5"):
                 r = _evaluate(model, mod, ver)
                 out["versions"][name]["sets"][ver] = r
-                print("  {} {} | 误触发 {} | 漏触发 {}".format(
-                    ver, r["accuracy"], r["daily_false"], r["complex_miss"]))
+                print(
+                    "  {} {} | 误触发 {} | 漏触发 {}".format(
+                        ver, r["accuracy"], r["daily_false"], r["complex_miss"]
+                    )
+                )
                 for wid, info in r["watched"].items():
-                    print("    [{}] score={} raw={} final={} 域={} 动作={} | {}".format(
-                        wid, info["score"], info["raw"], info["final"],
-                        "+".join(info["matched_domains"]) or "无",
-                        "+".join(info["actions"]) or "无", info["task"]))
+                    print(
+                        "    [{}] score={} raw={} final={} 域={} 动作={} | {}".format(
+                            wid,
+                            info["score"],
+                            info["raw"],
+                            info["final"],
+                            "+".join(info["matched_domains"]) or "无",
+                            "+".join(info["actions"]) or "无",
+                            info["task"],
+                        )
+                    )
 
     dest = ROOT / "ablation_y42_result.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")

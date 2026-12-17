@@ -7,7 +7,9 @@ from .block import Block
 
 
 class Router:
-    def __init__(self, alpha: float = 1.0, beta: float = 0.1, gamma: float = 0.02) -> None:
+    def __init__(
+        self, alpha: float = 1.0, beta: float = 0.1, gamma: float = 0.02
+    ) -> None:
         self.alpha = alpha
         self.beta = beta
         self.gamma = gamma

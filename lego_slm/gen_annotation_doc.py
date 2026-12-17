@@ -49,7 +49,9 @@ def sync_threshold(text: str, threshold: float) -> tuple[str, int]:
         hits += n
 
     if hits == 0:
-        raise RuntimeError("未匹配到任何「当前生效阈值」上下文，文档格式可能已变，拒绝写入")
+        raise RuntimeError(
+            "未匹配到任何「当前生效阈值」上下文，文档格式可能已变，拒绝写入"
+        )
 
     # 历史数字计数必须保持不变，防止误伤
     for hist in HISTORICAL_NUMBERS:
@@ -66,10 +68,17 @@ def sync_threshold(text: str, threshold: float) -> tuple[str, int]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="就地同步标注文档的生效阈值")
-    parser.add_argument("--threshold", type=float, default=None,
-                        help="目标阈值；默认从 difficulty_model.json 读取")
-    parser.add_argument("--check", action="store_true",
-                        help="只检查是否已同步，不写文件；不一致时退出码 1")
+    parser.add_argument(
+        "--threshold",
+        type=float,
+        default=None,
+        help="目标阈值；默认从 difficulty_model.json 读取",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="只检查是否已同步，不写文件；不一致时退出码 1",
+    )
     args = parser.parse_args()
 
     threshold = args.threshold if args.threshold is not None else load_threshold()
@@ -82,12 +91,18 @@ def main() -> None:
         return
 
     if args.check:
-        print("阈值未同步: 文档为旧值，目标 {:.3f}（{} 处上下文）".format(threshold, hits))
+        print(
+            "阈值未同步: 文档为旧值，目标 {:.3f}（{} 处上下文）".format(threshold, hits)
+        )
         sys.exit(1)
 
     # 字节级写回，保持原有换行风格
     OUT.write_bytes(updated.encode("utf-8"))
-    print("已同步阈值 -> {:.3f}（{} 处上下文），就地替换，未重新生成".format(threshold, hits))
+    print(
+        "已同步阈值 -> {:.3f}（{} 处上下文），就地替换，未重新生成".format(
+            threshold, hits
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -28,7 +28,14 @@ def main() -> None:
     for task in tasks:
         plan, results, final = orch.run(task)
         print("任务:", task)
-        print("模式:", plan.mode, "| 激活块:", plan.selected, "| 算力单位:", plan.cost_units)
+        print(
+            "模式:",
+            plan.mode,
+            "| 激活块:",
+            plan.selected,
+            "| 算力单位:",
+            plan.cost_units,
+        )
         print(final)
         print("-" * 64)
 
